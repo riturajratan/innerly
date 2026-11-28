@@ -1,5 +1,5 @@
-import {dimensionProfile,itemReflections} from './innerly-v1-insights.mjs?v=dimensions-1';
-import {workbookQuestions,workbookChoices} from './innerly-v1-model.mjs?v=mh-14';
+import {dimensionProfile,itemReflections} from './innerly-v1-insights.mjs?v=languages-1';
+import {workbookQuestions,workbookChoices} from './innerly-v1-model.mjs?v=languages-1';
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const say=(l,en,hi)=>l==='hi'?hi:en;
 export const categoryColors=['#456fe8','#8060c9','#168b89','#b87814','#b4558a','#3d7886'];

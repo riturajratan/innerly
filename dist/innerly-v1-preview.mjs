@@ -1,7 +1,7 @@
 import {dimensionGraphic,dimensionTitles,dimensionObservation} from './dimension-infographics.mjs?v=report-3';
 import {responsePositionGraph,previewResponseDetail,categoryColors} from './response-graphs.mjs?v=report-3';
-import {workbookDimensions,frequencyCounts} from './innerly-v1-model.mjs?v=mh-14';
-import {displayLanguage,languageName} from './mental-language.mjs?v=mh-14';
+import {workbookDimensions,frequencyCounts} from './innerly-v1-model.mjs?v=languages-1';
+import {displayLanguage,languageName} from './mental-language.mjs?v=languages-1';
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const say=(l,en,hi)=>l==='hi'?hi:en;
 export const FREE_DIMENSIONS=['dimension-1','dimension-5'];

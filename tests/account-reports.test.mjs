@@ -72,3 +72,12 @@ test('account-first history hides storage choices and keeps unsynced legacy repo
  assert.match(html,/Your check-ins save automatically to your account/);assert.match(html,/Earlier reports \(1\)/);assert.match(html,/data-cloud-open="cloud_saved"/);assert.match(html,/data-cloud-save="old_report"/);
  const guest=personalReportMarkup(old,[old]);assert.doesNotMatch(guest,/Saved on this device|Save on this device|Saved automatically in this browser|data-action="save"/);
 });
+
+test('comparison does not mix original and revised wording',()=>{
+ const original=report('original');
+ const newer={...report('revised'),version:'innerly-workbook-v2'};
+ assert.equal(comparisonData([original,newer]).rows.length,1);
+ assert.equal(consolidatedComparisonData(original,newer),null);
+ const newer2={...newer,id:'revised_2'};
+ assert.equal(comparisonData([original,newer,newer2]).rows.length,2);
+});

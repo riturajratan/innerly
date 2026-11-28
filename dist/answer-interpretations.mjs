@@ -1,4 +1,4 @@
-import {itemReflections} from './innerly-v1-insights.mjs?v=dimensions-1';
+import {itemReflections} from './innerly-v1-insights.mjs?v=languages-1';
 
 // Editorial interpretations, not diagnoses or inferred personality traits.
 // Each pair describes the existing guidance category, including reverse-worded

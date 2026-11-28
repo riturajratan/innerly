@@ -1,5 +1,5 @@
-import {workbookChoices,workbookQuestions,frequencyCounts} from './innerly-v1-model.mjs?v=mh-14';
-import {workbookTimeline} from './innerly-v1-insights.mjs?v=report-3';
+import {workbookChoices,workbookQuestions,frequencyCounts} from './innerly-v1-model.mjs?v=languages-1';
+import {workbookTimeline} from './innerly-v1-insights.mjs?v=languages-1';
 import {simulatedComparison} from './report-benchmark.mjs?v=1';
 
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

@@ -1,8 +1,8 @@
-import {questionUI,growthCaption} from './mental-language.mjs?v=mh-14';
-import {INNERLY_V1_VERSION,QUESTION_COUNT,workbookQuestions,workbookChoices,validWorkbookResponse,completeWorkbook,makeWorkbookReport} from './innerly-v1-model.mjs?v=mh-14';
+import {questionUI,growthCaption} from './mental-language.mjs?v=languages-1';
+import {CURRENT_WORKBOOK_VERSION,QUESTION_COUNT,workbookQuestions,workbookChoices,validWorkbookResponse,completeWorkbook,makeWorkbookReport} from './innerly-v1-model.mjs?v=languages-1';
 export const REFLECTION_COUNT=QUESTION_COUNT;
 export const QUESTION_TOTAL=QUESTION_COUNT;
-export const FLOW_VERSION=INNERLY_V1_VERSION;
+export const FLOW_VERSION=CURRENT_WORKBOOK_VERSION;
 export const questionBank=workbookQuestions;
 export const questionChoices=(index,language='en')=>workbookChoices(language);
 export const validQuestionResponse=validWorkbookResponse;

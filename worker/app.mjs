@@ -2,6 +2,7 @@ import {adminFeedbackPhoto,feedbackAdmin,publicTestimonials,publicTestimonialPho
 import {deliverFeedback} from './feedback-notifications.mjs';
 import {submitFeedback} from './feedback.mjs';
 import {draftRequest} from './drafts.mjs';
+import {isWorkbookVersion} from '../dist/workbook-version.mjs';
 import { source } from '../dist/innerly-v1-questions.mjs';
 import { clerkConfig } from '../dist/clerk-config.mjs';
 import { authenticate, HttpError, fail, jsonBody, objectFields, id, seconds, encryptReport, decryptReport, digest, rateLimit } from './security.mjs';
@@ -13,7 +14,7 @@ const languages = new Set(['en','hi','zh','es','fr','ar','bn','pt','ru','ur','id
 export const CONSENT_VERSION = 'cloud-reports-v1';
 export function validateReport(value, now) {
   objectFields(value, ['clientId', 'version', 'language', 'answers', 'assessedAt', 'consent']);
-  if (!id(value.clientId) || value.version !== source.version || !languages.has(value.language) ||
+  if (!id(value.clientId) || !isWorkbookVersion(value.version) || !languages.has(value.language) ||
     !Array.isArray(value.answers) || value.answers.length !== source.questions.length ||
     !value.answers.every(v => Number.isInteger(v) && v >= 0 && v <= 4)) fail(400, 'invalid_report');
   if (value.consent !== CONSENT_VERSION) fail(400, 'cloud_storage_consent_required');

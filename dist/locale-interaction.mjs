@@ -1,0 +1,28 @@
+const keys=['from','to','copy','copied','analysisAsk','analysisText','decline','allow','email','name','message','send'];
+const rows={
+ en:'Before|After|Copy|Copied.|Help us understand site visits?|Optional analytics counts public visits, check-ins and recent anonymous activity. Your answers, reports and identity stay private.|No thanks|Allow analytics|Email|Name|Message|Send',
+ hi:'पहले|बाद में|कॉपी करें|कॉपी हो गया।|साइट पर आने वालों को समझने में मदद करेंगे?|वैकल्पिक एनालिटिक्स सार्वजनिक पेज के दौरे, चेक-इन और हाल की अनाम गतिविधि गिनता है। आपके जवाब, रिपोर्ट और पहचान निजी रहते हैं।|नहीं, धन्यवाद|एनालिटिक्स की अनुमति दें|ईमेल|नाम|संदेश|भेजें',
+ es:'Antes|Después|Copiar|Copiado.|¿Nos ayudas a entender las visitas al sitio?|La analítica opcional cuenta las visitas públicas, las reflexiones y la actividad anónima reciente. Tus respuestas, informes e identidad siguen siendo privados.|No, gracias|Permitir analítica|Correo electrónico|Nombre|Mensaje|Enviar',
+ fr:'Avant|Après|Copier|Copié.|Nous aidez-vous à comprendre les visites du site ?|La mesure facultative compte les visites publiques, les bilans et l’activité anonyme récente. Vos réponses, rapports et identité restent privés.|Non merci|Autoriser la mesure|E-mail|Nom|Message|Envoyer',
+ de:'Vorher|Nachher|Kopieren|Kopiert.|Hilfst du uns, die Nutzung der Website zu verstehen?|Optionale Analysen zählen öffentliche Besuche, Reflexionen und aktuelle anonyme Aktivitäten. Deine Antworten, Berichte und Identität bleiben privat.|Nein, danke|Analyse erlauben|E-Mail|Name|Nachricht|Senden',
+ pt:'Antes|Depois|Copiar|Copiado.|Você pode nos ajudar a entender as visitas ao site?|A análise opcional conta visitas públicas, reflexões e atividades anônimas recentes. Suas respostas, relatórios e identidade permanecem privados.|Não, obrigado|Permitir análise|E-mail|Nome|Mensagem|Enviar',
+ it:'Prima|Dopo|Copia|Copiato.|Ci aiuti a capire come viene usato il sito?|Le analisi facoltative contano le visite alle pagine pubbliche, le riflessioni e le attività anonime recenti. Risposte, rapporti e identità restano privati.|No, grazie|Consenti analisi|Email|Nome|Messaggio|Invia',
+ ru:'До|После|Копировать|Скопировано.|Поможете понять, как пользуются сайтом?|Необязательная аналитика считает посещения публичных страниц, отчёты и недавнюю анонимную активность. Ваши ответы, отчёты и личность остаются закрытыми.|Нет, спасибо|Разрешить аналитику|Эл. почта|Имя|Сообщение|Отправить',
+ ar:'قبل|بعد|نسخ|تم النسخ.|هل تساعدنا على فهم زيارات الموقع؟|تحصي التحليلات الاختيارية زيارات الصفحات العامة وجلسات التأمل والنشاط المجهول الحديث. تظل إجاباتك وتقاريرك وهويتك خاصة.|لا، شكرًا|السماح بالتحليلات|البريد الإلكتروني|الاسم|الرسالة|إرسال',
+ ur:'پہلے|بعد میں|کاپی کریں|کاپی ہو گیا۔|کیا آپ سائٹ کے استعمال کو سمجھنے میں ہماری مدد کریں گے؟|اختیاری تجزیات عوامی صفحات کے دورے، جائزوں اور حالیہ گمنام سرگرمی کو گنتے ہیں۔ آپ کے جواب، رپورٹیں اور شناخت نجی رہتے ہیں۔|نہیں، شکریہ|تجزیات کی اجازت دیں|ای میل|نام|پیغام|بھیجیں',
+ bn:'আগে|পরে|কপি করুন|কপি হয়েছে।|সাইটের ব্যবহার বুঝতে আমাদের সাহায্য করবেন?|ঐচ্ছিক বিশ্লেষণ প্রকাশ্য পেজে আসা, আত্মপর্যালোচনা ও সাম্প্রতিক বেনামি কার্যকলাপ গণনা করে। আপনার উত্তর, রিপোর্ট ও পরিচয় ব্যক্তিগত থাকে।|না, ধন্যবাদ|বিশ্লেষণের অনুমতি দিন|ইমেইল|নাম|বার্তা|পাঠান',
+ zh:'之前|之后|复制|已复制。|愿意帮助我们了解网站使用情况吗？|可选的网站分析会统计公共页面访问、反思记录次数和近期匿名活动。你的回答、报告和身份信息仍保持私密。|不用了，谢谢|允许分析|电子邮箱|姓名|留言|发送',
+ ja:'前|後|コピー|コピーしました。|サイトの利用状況を知るためにご協力いただけますか？|任意のアクセス解析では、公開ページへの訪問数、振り返りの回数、直近の匿名の利用状況を集計します。回答、レポート、個人を特定できる情報は非公開です。|許可しない|解析を許可|メール|名前|メッセージ|送信',
+ ko:'이전|이후|복사|복사했습니다.|사이트 이용 현황을 파악하도록 도와주시겠어요?|선택적 분석은 공개 페이지 방문과 성찰 횟수, 최근 익명 활동을 집계합니다. 응답과 리포트, 신원은 비공개로 유지됩니다.|괜찮아요|분석 허용|이메일|이름|메시지|보내기',
+ id:'Sebelum|Sesudah|Salin|Tersalin.|Bantu kami memahami penggunaan situs?|Analitik opsional menghitung kunjungan ke halaman publik, jumlah refleksi, dan aktivitas anonim baru-baru ini. Jawaban, laporan, dan identitasmu tetap privat.|Tidak, terima kasih|Izinkan analitik|Email|Nama|Pesan|Kirim',
+ vi:'Trước|Sau|Sao chép|Đã sao chép.|Bạn có thể giúp chúng tôi hiểu cách trang web được sử dụng không?|Phân tích tùy chọn đếm lượt xem trang công khai, số lượt tự nhìn lại và hoạt động ẩn danh gần đây. Câu trả lời, báo cáo và danh tính của bạn được giữ riêng tư.|Không, cảm ơn|Cho phép phân tích|Email|Tên|Tin nhắn|Gửi',
+ tr:'Önce|Sonra|Kopyala|Kopyalandı.|Site ziyaretlerini anlamamıza yardımcı olur musun?|İsteğe bağlı analiz, herkese açık sayfa ziyaretlerini, değerlendirmeleri ve yakın zamandaki anonim etkinliği sayar. Yanıtların, raporların ve kimliğin gizli kalır.|Hayır, teşekkürler|Analize izin ver|E-posta|Ad|Mesaj|Gönder',
+ mr:'आधी|नंतर|प्रत करा|प्रत झाली.|साइटचा वापर समजून घेण्यास मदत कराल का?|ऐच्छिक विश्लेषण सार्वजनिक पानांच्या भेटी, आत्मपरीक्षणे आणि अलीकडील अनामिक वापर मोजते. तुमची उत्तरे, अहवाल आणि ओळख खाजगी राहतात.|नको, धन्यवाद|विश्लेषणाला परवानगी द्या|ईमेल|नाव|संदेश|पाठवा',
+ ta:'முன்பு|பிறகு|நகலெடு|நகலெடுக்கப்பட்டது.|தளப் பயன்பாட்டைப் புரிந்துகொள்ள உதவுவீர்களா?|விருப்பப் பகுப்பாய்வு பொது பக்க வருகைகள், சுய சிந்தனைப் பதிவுகள், சமீபத்திய அடையாளமற்ற செயல்பாடு ஆகியவற்றைக் கணக்கிடுகிறது. உங்கள் பதில்கள், அறிக்கைகள், அடையாளம் தனிப்பட்டவையாக இருக்கும்.|வேண்டாம், நன்றி|பகுப்பாய்வை அனுமதி|மின்னஞ்சல்|பெயர்|செய்தி|அனுப்பு',
+ te:'ముందు|తర్వాత|కాపీ చేయండి|కాపీ అయింది.|సైట్ వినియోగాన్ని అర్థం చేసుకోవడంలో సహాయపడతారా?|ఐచ్ఛిక విశ్లేషణ పబ్లిక్ పేజీ సందర్శనలు, స్వీయ పరిశీలనల సంఖ్య, ఇటీవల జరిగిన అజ్ఞాత కార్యకలాపాన్ని లెక్కిస్తుంది. మీ సమాధానాలు, నివేదికలు, గుర్తింపు గోప్యంగా ఉంటాయి.|వద్దు, ధన్యవాదాలు|విశ్లేషణకు అనుమతించండి|ఈమెయిల్|పేరు|సందేశం|పంపండి',
+};
+export function interactions(language){
+ const parts=(rows[language]||rows.en).split('|');
+ if(parts.length!==keys.length)throw new Error('Incomplete interactions for '+language);
+ return Object.fromEntries(keys.map((key,i)=>[key,parts[i]]));
+}

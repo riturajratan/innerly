@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {source} from '../dist/innerly-v1-questions.mjs';
-import {INNERLY_V1_VERSION,workbookDimensions,frequencyCounts,readWorkbookReports,skipChoice,questionnaireLocale} from '../dist/innerly-v1-model.mjs';
+import {INNERLY_V1_VERSION,CURRENT_WORKBOOK_VERSION,workbookQuestionsFor,workbookDimensions,frequencyCounts,readWorkbookReports,skipChoice,questionnaireLocale} from '../dist/innerly-v1-model.mjs';
 import {QUESTION_TOTAL,FLOW_VERSION,questionBank,questionChoices,completeFlow,makeFlowReport,growthState,nextFlowQuestion} from '../dist/checkin-flow.mjs';
 import {makeReflectionReport,readReflectionReports} from '../dist/reflection60-model.mjs';
 import {makeCheckin,readSavedCheckins} from '../dist/mental-model.mjs';
@@ -11,8 +11,11 @@ import {quizMarkup,mentalHomeMarkup,reportMarkup} from '../dist/mental-views.mjs
 const full=(n=2)=>Array(36).fill(n),meta={id:'workbook-test',createdAt:'2026-11-09T12:00:00Z',language:'en'};
 test('active bank preserves the workbook IDs, exact English order, six dimensions and frequency scale',()=>{
  assert.deepEqual(source,JSON.parse(fs.readFileSync(new URL('../dist/innerly-v1-source.json',import.meta.url),'utf8')));
- assert.equal(QUESTION_TOTAL,36);assert.equal(FLOW_VERSION,INNERLY_V1_VERSION);
- assert.deepEqual(questionBank.map(q=>[q.id,q.texts.en]),source.questions.map(q=>[q.id,q.en]));
+ assert.equal(QUESTION_TOTAL,36);assert.equal(FLOW_VERSION,CURRENT_WORKBOOK_VERSION);
+ assert.deepEqual(workbookQuestionsFor(INNERLY_V1_VERSION).map(q=>[q.id,q.texts.en]),source.questions.map(q=>[q.id,q.en]));
+ const revised=fs.readFileSync(new URL('../copy/workbook-v2-locales/en.txt',import.meta.url),'utf8').trim().split('\n');
+ assert.deepEqual(questionBank.map(q=>q.texts.en),revised);
+ assert.deepEqual(questionBank.map(q=>q.id),source.questions.map(q=>q.id));
  assert.equal(new Set(questionBank.map(q=>q.id)).size,36);assert.ok(questionBank.every(q=>!q.optional));
  assert.deepEqual(questionChoices(0),['Never','Rarely','Sometimes','Often','Almost Always']);
  assert.equal(skipChoice('en'),'Not Applicable / Prefer to Skip');

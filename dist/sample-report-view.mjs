@@ -1,5 +1,5 @@
-import {workbookReportMarkup} from './innerly-v1-views.mjs?v=brand-1';
-import {displayLanguage} from './mental-language.mjs?v=mh-14';
+import {workbookReportMarkup} from './innerly-v1-views.mjs?v=languages-1';
+import {displayLanguage} from './mental-language.mjs?v=languages-1';
 const say=(l,en,hi)=>l==='hi'?hi:en;
 export function sampleReportMarkup({report,history=[],language='en',preset='mixed',view='snapshot',selection={}}){
  const l=displayLanguage(language);

@@ -1,4 +1,4 @@
-import {workbookDimensions,workbookQuestions,frequencyCounts,validWorkbookResponse,validWorkbookReport} from './innerly-v1-model.mjs?v=mh-14';
+import {workbookDimensions,workbookQuestions,frequencyCounts,validWorkbookResponse,validWorkbookReport} from './innerly-v1-model.mjs?v=languages-1';
 
 // Descriptive views only: retain the original ordinal response for every item.
 // Do not add, average or reverse-score mixed positive/negative statements.
@@ -15,7 +15,7 @@ export function workbookTimeline(report,saved=[],questionIndex=0) {
  if(!validWorkbookReport(report)||!Number.isInteger(questionIndex)||questionIndex<0||questionIndex>=workbookQuestions.length)return [];
  const seen=new Set(),cutoff=Date.parse(report.createdAt);
  return [report,...saved].filter(r=>{
-  if(!validWorkbookReport(r)||r.language!==report.language||Date.parse(r.createdAt)>cutoff||seen.has(r.id))return false;
+  if(!validWorkbookReport(r)||r.language!==report.language||r.version!==report.version||Date.parse(r.createdAt)>cutoff||seen.has(r.id))return false;
   seen.add(r.id);return true;
  }).sort((a,b)=>Date.parse(a.createdAt)-Date.parse(b.createdAt)||a.id.localeCompare(b.id))
  .slice(-8).map(r=>({id:r.id,createdAt:r.createdAt,value:validWorkbookResponse(r.answers[questionIndex],questionIndex)?r.answers[questionIndex]:null,current:r.id===report.id}));

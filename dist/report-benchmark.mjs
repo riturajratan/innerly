@@ -1,4 +1,4 @@
-import {validWorkbookResponse,INNERLY_V1_VERSION} from './innerly-v1-model.mjs?v=mh-14';
+import {validWorkbookResponse,INNERLY_V1_VERSION} from './innerly-v1-model.mjs?v=languages-1';
 
 // Deliberately synthetic histograms, not observations, norms, or clinical scores.
 // Each row contains 100 fictional frequency responses: Never through Almost Always.

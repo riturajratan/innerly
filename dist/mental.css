@@ -187,3 +187,39 @@
  .kym-testimonials .kym-testimonial-card{padding:18px}
  .kym-testimonials .kym-testimonial-avatar{width:52px;height:52px}
 }
+
+.locale-section,.locale-report{max-width:1050px;margin:32px auto;padding:24px;border:1px solid #dce6ea;border-radius:18px;background:#f8fafb}
+.locale-section h2,.locale-report h2{margin-block-end:12px}
+.locale-section p,.locale-report p{margin-block:8px 14px}
+.locale-tiles,.locale-dimensions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-block:16px}
+.locale-tile{margin:0;padding:12px 16px;border-radius:12px;background:#edf5f2;border:1px solid #dce9e1}
+.locale-tile.focus{background:#fff7eb;border-color:#eddcc6}
+.locale-tile.varies{background:#f4eff9;border-color:#e9e1f1}
+.locale-tile dd{margin:0;color:#243957;font-size:26px;font-weight:700}
+.locale-dimensions{padding-inline-start:24px;font-size:16px}
+.locale-actions{display:flex;flex-wrap:wrap;gap:10px;margin-block:16px}
+.locale-answer-area{margin-block:12px;border:1px solid #dbe6eb;border-radius:12px;background:white}
+.locale-answer-area summary{padding:12px 16px;font-weight:600;cursor:pointer}
+.locale-answer-area li{margin:8px 16px;line-height:1.6}
+.locale-answer-area li strong{display:block;color:#2d696b}
+@media(max-width:700px){
+ .locale-section,.locale-report{padding:16px}
+ .locale-tiles,.locale-dimensions{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .locale-home .in-hero h1{font-size:clamp(27px,7vw,44px);letter-spacing:normal;overflow-wrap:break-word}
+}
+@media print{
+ .locale-actions{display:none}
+ .locale-report,.locale-section{max-width:none;margin:0;padding:0;border:0;background:white}
+ .locale-answer-area{break-inside:avoid}
+}
+.localized-public-report{margin:16px;min-width:0}
+body:has(.localized-public-report) .report-layout{display:block}
+body:has(.localized-public-report) .report-sidebar{display:none}
+.report-main[hidden]{display:none!important}
+.locale-comparison-bars{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-block:16px}
+.locale-comparison-bars section{background:white;border:1px solid #e0e9ee;padding:10px;border-radius:12px}
+.locale-comparison-bars h3{font-size:15px;margin-block-end:7px}
+.locale-comparison-bars section>div{display:grid;grid-template-columns:minmax(40px,auto) minmax(30px,1fr) 24px;gap:6px;align-items:center;font-size:13px}
+.locale-comparison-bars meter{width:100%}
+.locale-guide{display:grid;gap:10px;padding-inline-start:27px}
+.locale-guide li{padding-inline-start:4px;line-height:1.7}

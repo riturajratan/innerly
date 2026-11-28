@@ -1,12 +1,13 @@
 import {workbookReportPreview} from './innerly-v1-preview.mjs?v=report-4';
-import {innerlyHome} from './innerly-home.mjs?v=community-1';
-import {INNERLY_V1_VERSION,questionnaireLocale} from './innerly-v1-model.mjs?v=mh-14';
-import {workbookReportMarkup,workbookSample} from './innerly-v1-views.mjs?v=brand-1';
+import {localizedHomeMarkup,usesLocalizedView} from './localized-views.mjs';
+import {innerlyHome} from './innerly-home.mjs?v=languages-1';
+import {CURRENT_WORKBOOK_VERSION,isWorkbookVersion,questionnaireLocale,workbookQuestionsFor} from './innerly-v1-model.mjs?v=languages-1';
+import {workbookReportMarkup,workbookSample} from './innerly-v1-views.mjs?v=languages-1';
 import {REFLECTION60_VERSION} from './reflection60-model.mjs';
 import {reflectionReportMarkup,reflectionSample} from './reflection60-views.mjs?v=brand-1';
-import {questionUI,batchCopy,coverageNotice,translationNotice,timeframe,contextNote,displayLanguage,languageName} from './mental-language.mjs?v=mh-14';
+import {questionUI,batchCopy,coverageNotice,translationNotice,timeframe,contextNote,displayLanguage,languageName} from './mental-language.mjs?v=languages-1';
 import {feelingVisual,relationshipSource} from './feeling-explorer.mjs?v=mh-14';
-import {questionBank,questionChoices,QUESTION_TOTAL,REFLECTION_COUNT,validQuestionResponse,completedCount,growthMarkup,growthState} from './checkin-flow.mjs?v=mh-14';
+import {questionChoices,QUESTION_TOTAL,REFLECTION_COUNT,validQuestionResponse,completedCount,growthMarkup,growthState} from './checkin-flow.mjs?v=languages-1';
 import {traits as reflectionTraits,scoreAnswers as reflectionScores} from './model.mjs';
 import {hindiTraits} from './hi-report.mjs';
 import {checkinQuestions,answerOptions,frequency,PHQ_SOURCE,screenScores,compatibleHistory,supportLevel,suggestedSteps,stepContent} from './mental-model.mjs?v=mh-14';
@@ -37,13 +38,13 @@ export function sampleReport(view='snapshot',l='en'){return workbookSample(view,
 export function themeMarkup(key='stress',l='en'){
  const c=(themes[key]||themes.stress)[l];return `<div class="mh-theme-story"><div class="mh-theme-copy"><span class="mh-kicker">${say(l,'START WITH WHAT YOU NOTICE','जिस बात पर ध्यान जाए, वहीं से शुरू करें')}</span><h3>${c[1]}</h3><p>${c[2]}</p></div><div class="mh-theme-action"><div><span class="mh-kicker">${say(l,'ONE GENTLE START','एक छोटी शुरुआत')}</span><p>${c[3]}</p>${key==='relationships'?`<a class="mh-guidance-source" href="${relationshipSource}" target="_blank" rel="noopener">${say(l,'Relationships & wellbeing · NHS','रिश्ते और wellbeing · NHS')} ↗</a>`:''}</div></div><button class="mh-secondary" data-action="begin">${say(l,'Start My Test','अपना टेस्ट शुरू करें')} →</button></div>${feelingVisual(key,l)}`;
 }
-export function mentalHomeMarkup({language='en'}={}){return innerlyHome({language,mission:innerlyMission[displayLanguage(language)]});}
-export function quizMarkup(answers,l='en',savedDraft=false){
+export function mentalHomeMarkup({language='en'}={}){if(usesLocalizedView(language))return localizedHomeMarkup(language);return innerlyHome({language,mission:innerlyMission[displayLanguage(language)]});}
+export function quizMarkup(answers,l='en',savedDraft=false,version=CURRENT_WORKBOOK_VERSION){
  const done=completedCount(answers),percent=growthState(answers).percent,t=(key,en,hi)=>questionUI(l,key,en,hi);
  return `<section class="mh-checkin"><div class="mh-quiz-top"><div><p class="mh-kicker">${t('Questions','YOUR PRIVATE CHECK-IN','आपका निजी CHECK-IN')}</p><h1>${t('A little closer to yourself.','A little closer to yourself.','खुद के थोड़ा और करीब।')}</h1></div><button class="mh-link" data-action="home">${t('Explore','Back home','होम पर जाएँ')}</button></div>
  <div class="mh-progress"><div class="mh-progress-layout">${growthMarkup(answers,l)}<div class="mh-progress-summary"><strong id="mh-progress-percent">${percent}<span>%</span></strong><span>${t('complete','complete','पूरा')}</span><small id="mh-progress-label">${done} / ${QUESTION_TOTAL}</small></div></div><progress id="mh-progress" value="${done}" max="${QUESTION_TOTAL}" aria-label="${t('completed','Questions completed','पूरे हुए सवाल')}" aria-valuetext="${percent}% · ${done} / ${QUESTION_TOTAL}"></progress><div class="mh-progress-tools"><button data-action="review" class="mh-link">${t('Questions','Review answers','जवाब देखें')}</button><button data-action="break" class="mh-pause-button" ${done?'':'disabled'}>${t('Save & take a break','Save & take a break','सेव करें और विराम लें')} <span aria-hidden="true">Ⅱ</span></button></div><span class="mh-draft-status" id="mh-draft-status" role="status">${savedDraft?t('saved','Saved in this browser','इसी browser में सेव है'):''}</span></div>
  <p class="mh-flow-help">${['en','hi'].includes(l)?say(l,'Choose how often each statement describes you.','चुनें कि हर बात आप पर कितनी बार लागू होती है।'):batchCopy(l).help}</p>
- <div class="mh-question-list">${questionBank.map((q,i)=>{const reflection=true;return `<fieldset id="mh-q-${i}" class="mh-question${validQuestionResponse(answers[i],i)?' answered':''}"><legend><span class="mh-q-number">${i+1}.</span> ${esc(q.texts[l])}</legend>
+ <div class="mh-question-list">${workbookQuestionsFor(version).map((q,i)=>{const reflection=true;return `<fieldset id="mh-q-${i}" class="mh-question${validQuestionResponse(answers[i],i)?' answered':''}"><legend><span class="mh-q-number">${i+1}.</span> ${esc(q.texts[l])}</legend>
  ${reflection?`<div class="mh-scale-ends" aria-hidden="true"><span>${esc(questionChoices(i,l)[0])}</span><span>${esc(questionChoices(i,l)[4])}</span></div>`:''}
  <div class="mh-options${reflection?' mh-reflection-options':q.options?' mh-context-options':''}">${questionChoices(i,l).map((text,v)=>`<label><input type="radio" name="mental-${i}" value="${v}" data-answer="${i}" ${answers[i]===v?'checked':''}><span class="mh-choice-dot" aria-hidden="true"></span><span class="mh-frequency-caption">${esc(text)}</span></label>`).join('')}</div></fieldset>`;}).join('')}</div>
  <p class="mh-form-message" id="mh-form-message" role="status"></p><div class="mh-quiz-actions"><button class="mh-secondary" data-action="unanswered">${t('Answer remaining questions →','Go to an unanswered question','बाकी सवाल पर जाएँ')} ↑</button><button class="mh-primary" data-action="finish">${t('See results','See my report','मेरी report देखें')} →</button></div>
@@ -57,8 +58,8 @@ export function screeningDetail(report,key,l='en'){
  const score=screenScores(report.answers)[key],name=key==='anxiety'?'GAD-2':'PHQ-2';return `<strong>${name}: ${score} / 6</strong><p>${say(l,score>=3?'This reaches the screening threshold for further assessment. Consider discussing these symptoms with a qualified professional.':'This is below the screening threshold. It does not rule out a mental-health condition; seek support if you are concerned or daily life is affected.',score>=3?'यह आगे जाँच के लिए screening सीमा तक पहुँचता है। इन लक्षणों पर किसी योग्य पेशेवर से बात करें।':'यह screening सीमा से नीचे है। इससे mental-health condition न होने की पुष्टि नहीं होती। चिंता हो या रोज़मर्रा पर असर हो तो मदद लें।')}</p>`;
 }
 export function reportMarkup(report,saved,l='en',view='snapshot',selection={}){
- if(report.version===INNERLY_V1_VERSION&&!selection.unlocked)return workbookReportPreview(report,l,selection.preview);
- if(report.version===INNERLY_V1_VERSION)return workbookReportMarkup(report,l,view,selection.dimension||'dimension-1',saved.some(r=>r.id===report.id),saved,selection.question??0);
+ if(isWorkbookVersion(report.version)&&!selection.unlocked)return workbookReportPreview(report,l,selection.preview);
+ if(isWorkbookVersion(report.version))return workbookReportMarkup(report,l,view,selection.dimension||'dimension-1',saved.some(r=>r.id===report.id),saved,selection.question??0);
  if(report.version===REFLECTION60_VERSION)return reflectionReportMarkup(report,l,view,'structure',saved.some(r=>r.id===report.id));
  l=displayLanguage(l);
  const s=screenScores(report.answers),level=supportLevel(report),history=[...saved.filter(r=>r.id!==report.id),report],steps=suggestedSteps(report),date=new Date(report.createdAt).toLocaleDateString(l,{day:'numeric',month:'long',year:'numeric'});

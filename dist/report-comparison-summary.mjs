@@ -1,4 +1,4 @@
-import {completeWorkbook,INNERLY_V1_VERSION} from './innerly-v1-model.mjs';
+import {completeWorkbook,isWorkbookVersion} from './innerly-v1-model.mjs';
 import {reportSnapshot,reportAreas,reportCategories,escapeHTML as esc} from './report-concept-view.mjs';
 
 const keys=['support','focus','varies'];
@@ -7,7 +7,7 @@ const countItems=items=>Object.fromEntries(keys.map(key=>[key,items.filter(item=
 const difference=value=>value>0?`+${value}`:String(value);
 
 export function consolidatedComparisonData(before,after){
- if(!before||!after||before.version!==INNERLY_V1_VERSION||before.version!==after.version||before.language!==after.language||!completeWorkbook(before.answers)||!completeWorkbook(after.answers))return null;
+ if(!before||!after||!isWorkbookVersion(before.version)||before.version!==after.version||before.language!==after.language||!completeWorkbook(before.answers)||!completeWorkbook(after.answers))return null;
  const start=reportSnapshot(before.answers),end=reportSnapshot(after.answers);
  const delta=Object.fromEntries(keys.map(key=>[key,end.counts[key]-start.counts[key]]));
  return {before:start.counts,after:end.counts,delta,areas:start.areas.map((area,i)=>({

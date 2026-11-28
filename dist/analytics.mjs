@@ -1,5 +1,7 @@
 // GA4 measures consented public-page visits only. No answers, account identifiers,
 // report events, query strings or hash fragments enter the analytics payload.
+import {interactions} from './locale-interaction.mjs';
+import {siteCopy} from './site-copy.mjs';
 export const MEASUREMENT_ID='G-RCRXJ28CSM';
 export const ANALYTICS_CHOICE='knowyourmind-analytics-v3';
 
@@ -14,7 +16,7 @@ const publicPages=new Map([['/','Know Your Mind'],['/how-it-works','How it works
 export function publicPage(url){const parsed=new URL(url),path=parsed.pathname.replace(/\.html$/,'').replace(/\/$/,'')||'/';return parsed.hostname==='knowyourmind.ai'&&!['view','account','start','new'].some(key=>parsed.searchParams.has(key))&&publicPages.has(path)?{page_location:parsed.origin+path,page_title:publicPages.get(path)}:null;}
 export function installAnalytics({window:win,document:doc,storage}={}){
  let choice;try{storage=storage||win.localStorage;choice=storage.getItem(ANALYTICS_CHOICE)||(storage.getItem('knowyourmind-analytics-v2')==='no'||storage.getItem('knowyourmind-analytics-v1')==='no'?'no':null);}catch{}
- let active=!doc.body.classList.contains('mh-home-page'),loaded=false,lastPage=null,banner;
+ let active=!doc.body.classList.contains('mh-home-page'),loaded=false,lastPage=null,banner,bannerLanguage;
  const disabled='ga-disable-'+MEASUREMENT_ID;
  win[disabled]=true;
  function send(){win.dataLayer=win.dataLayer||[];win.dataLayer.push(arguments);}
@@ -36,14 +38,16 @@ export function installAnalytics({window:win,document:doc,storage}={}){
   if(next==='no')for(const part of doc.cookie.split(';')){const name=part.trim().split('=')[0];if(/^_ga(?:_|$)/.test(name))for(const domain of ['',`; Domain=${win.location.hostname}`,`; Domain=.${win.location.hostname}`])doc.cookie=`${name}=; Max-Age=0; Path=/${domain}; SameSite=Lax; Secure`;}
  }
  function preferences(){
-  banner?.remove();banner=doc.createElement('section');banner.className='analytics-choice';banner.setAttribute('aria-label','Analytics preferences');
-  banner.innerHTML='<div><strong>Help us understand site visits?</strong><p>Optional analytics counts public visits, check-ins and recent anonymous activity. Your answers, reports and identity stay private.</p></div><div class="analytics-choice-actions"><button data-analytics="no">No thanks</button><button data-analytics="yes">Allow analytics</button></div>';
+  const language=doc.documentElement?.lang||'en',c=interactions(language);
+  bannerLanguage=language;
+  banner?.remove();banner=doc.createElement('section');banner.className='analytics-choice';banner.setAttribute('aria-label',siteCopy(language).analytics);
+  banner.innerHTML=`<div><strong>${c.analysisAsk}</strong><p>${c.analysisText}</p></div><div class="analytics-choice-actions"><button data-analytics="no">${c.decline}</button><button data-analytics="yes">${c.allow}</button></div>`;
   banner.addEventListener('click',event=>{const value=event.target.closest('[data-analytics]')?.dataset.analytics;if(value)choose(value);});doc.body.append(banner);
  }
  doc.addEventListener('click',event=>{if(event.target.closest('[data-analytics-preferences]'))preferences();});
  win.addEventListener('storage',event=>{if(event.key===ANALYTICS_CHOICE){choose(event.newValue,false);}});
  if(!choice&&active&&publicPage(win.location.href))preferences();sync();
- return {setPublicView(value){active=!!value;if(!active){banner?.remove();banner=null;}else if(!choice&&!banner&&publicPage(win.location.href))preferences();sync();},preferences};
+ return {setPublicView(value){active=!!value;if(!active){banner?.remove();banner=null;}else if(!choice&&(!banner||bannerLanguage!==(doc.documentElement?.lang||'en'))&&publicPage(win.location.href))preferences();sync();},preferences};
 }
 if(typeof window!=='undefined'&&typeof document!=='undefined'){
  const analytics=installAnalytics({window,document});

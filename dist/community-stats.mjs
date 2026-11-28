@@ -1,6 +1,6 @@
-import {ANALYTICS_CHOICE} from './analytics.mjs?v=community-1';
+import {secondaryCopy} from './site-secondary-copy.mjs';
+import {ANALYTICS_CHOICE} from './analytics.mjs?v=languages-1';
 
-const say=(language,en,hi)=>language==='hi'?hi:en;
 const MINUTE=60_000;
 let token=null, lastPulse=0;
 
@@ -25,7 +25,7 @@ export function mountCommunityStats(root,language){
  const abort=new AbortController();
  const completed=section.querySelector('[data-total-completed]');
  const active=section.querySelector('[data-total-active]');
- const format=new Intl.NumberFormat(language==='hi'?'hi-IN':'en-IN');
+ const format=new Intl.NumberFormat(language==='en'?'en-IN':language);
  async function update(){
   if(document.hidden)return;
   try{
@@ -48,9 +48,10 @@ export function mountCommunityStats(root,language){
 }
 
 export function communityStatsMarkup(language){
- return `<section class="in-community-stats" data-community-stats hidden aria-label="${say(language,'Community check-in activity','समुदाय की check-in गतिविधि')}">
- <ul><li hidden><strong data-total-completed></strong><span>${say(language,'check-ins completed','पूरे हुए check-ins')}</span></li>
- <li hidden><strong data-total-active></strong><span>${say(language,'active in the last 5 min','पिछले 5 मिनट में सक्रिय')}</span></li></ul>
- <p>${say(language,'Counts are based on visitors who allow analytics.','गिनती में वे लोग शामिल हैं जो analytics की अनुमति देते हैं।')}</p>
+ const c=secondaryCopy(language);
+ return `<section class="in-community-stats" data-community-stats hidden aria-label="${c.counts}">
+ <ul><li hidden><strong data-total-completed></strong><span>${c.complete}</span></li>
+ <li hidden><strong data-total-active></strong><span>${c.recent}</span></li></ul>
+ <p>${c.counts}</p>
  </section>`;
 }

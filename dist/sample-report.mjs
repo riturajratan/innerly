@@ -1,4 +1,4 @@
-import {makeWorkbookReport} from './innerly-v1-model.mjs?v=mh-14';
+import {makeWorkbookReport} from './innerly-v1-model.mjs?v=languages-1';
 const examples={
  mixed:[[0,1,2,3,4,2],[3,2,1,4,1,3],[2,3,1,2,4,3],[4,1,2,3,2,4],[3,1,2,2,4,3],[2,3,4,1,3,4]],
  sometimes:Array.from({length:6},()=>[2,2,1,2,3,2]),

@@ -1,5 +1,7 @@
-import {supportedLanguage} from './mental-language.mjs?v=mh-14';
-import {FLOW_VERSION,QUESTION_TOTAL,validQuestionResponse,completedCount,nextFlowQuestion} from './checkin-flow.mjs?v=mh-14';
+import {supportedLanguage} from './mental-language.mjs?v=languages-1';
+import {FLOW_VERSION,QUESTION_TOTAL,validQuestionResponse,completedCount,nextFlowQuestion} from './checkin-flow.mjs?v=languages-1';
+
+import {isWorkbookVersion} from './workbook-version.mjs';
 
 export const DRAFT_STORAGE='innerly-workbook-v1-draft';
 
@@ -8,12 +10,12 @@ export const DRAFT_STORAGE='innerly-workbook-v1-draft';
 export function readDraft(raw){
  try{
   const d=JSON.parse(raw);
-  if(!d||d.version!==FLOW_VERSION||!supportedLanguage(d.language)||!Number.isFinite(Date.parse(d.savedAt))||!Array.isArray(d.answers)||d.answers.length!==QUESTION_TOTAL)return null;
+  if(!d||!isWorkbookVersion(d.version)||!supportedLanguage(d.language)||!Number.isFinite(Date.parse(d.savedAt))||!Array.isArray(d.answers)||d.answers.length!==QUESTION_TOTAL)return null;
   if(!d.answers.every((v,i)=>v===null||v==='skip'||validQuestionResponse(v,i)))return null;
   // Same questions and scale: previously skipped items now need an answer.
   const answers=d.answers.map(v=>v==='skip'?null:v);
   if(completedCount(answers)===0)return null;
-  return {version:FLOW_VERSION,language:d.language,savedAt:d.savedAt,answers};
+  return {version:d.version,language:d.language,savedAt:d.savedAt,answers};
  }catch{return null;}
 }
 

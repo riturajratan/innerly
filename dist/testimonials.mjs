@@ -1,3 +1,5 @@
+import {siteCopy} from './site-copy.mjs';
+
 const owner={
  name:'Rituraj',
  message:'I really liked how Know Your Mind helps you understand what you’re feeling. It feels good to see your thoughts reflected clearly and understand why you feel the way you do.',
@@ -29,7 +31,7 @@ export async function mountTestimonials(root,language='en'){
  section.className='kym-testimonials';
  const heading=document.createElement('h2');
  heading.id='home-testimonials-title';
- heading.textContent=language==='hi'?'लोग क्या कहते हैं':'What people say';
+ heading.textContent=siteCopy(language).creator;
  section.setAttribute('aria-labelledby',heading.id);
  const grid=document.createElement('div');
  grid.className='kym-testimonial-grid';
@@ -39,6 +41,7 @@ export async function mountTestimonials(root,language='en'){
   card.className='kym-testimonial-card';
   const quote=document.createElement('blockquote');
   quote.textContent=item.message;
+  if(item===owner){quote.lang='en';quote.dir='ltr';}else quote.dir='auto';
   const caption=document.createElement('figcaption');
   const avatar=document.createElement('span');
   avatar.className='kym-testimonial-avatar';

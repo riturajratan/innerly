@@ -1,6 +1,6 @@
 import {categoryColors} from './response-graphs.mjs?v=report-3';
-import {dimensionProfile} from './innerly-v1-insights.mjs?v=dimensions-1';
-import {workbookChoices,workbookQuestions,workbookDimensions} from './innerly-v1-model.mjs?v=mh-14';
+import {dimensionProfile} from './innerly-v1-insights.mjs?v=languages-1';
+import {workbookChoices,workbookQuestions,workbookDimensions} from './innerly-v1-model.mjs?v=languages-1';
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const say=(l,en,hi)=>l==='hi'?hi:en;
 export const dimensionTitles=[

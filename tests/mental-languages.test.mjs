@@ -2,6 +2,8 @@ import {test} from 'node:test';import assert from 'node:assert/strict';
 import {languages,resolveQuestionLanguage,languageDirection,displayLanguage,coverageNotice} from '../dist/mental-language.mjs';
 import {questionnaireLocales,readWorkbookReports as readReflectionReports,frequencyCounts as responseCounts} from '../dist/innerly-v1-model.mjs';
 import {questionBank,questionChoices,makeFlowReport} from '../dist/checkin-flow.mjs';
+import {localizedHomeMarkup,localizedPublicMarkup,localizedReportMarkup} from '../dist/localized-views.mjs';
+import {siteCopy} from '../dist/site-copy.mjs';
 import {makeDraft,readDraft} from '../dist/checkin-draft.mjs';
 import {quizMarkup,reportMarkup,sampleReport,esc} from '../dist/mental-views.mjs';
 const meta={id:'languages-test',createdAt:'2026-11-08T10:00:00Z'},answers=Array.from({length:36},(_,i)=>i%5);
@@ -22,4 +24,18 @@ test('all 20 languages survive partial draft save and restore with all questions
 test('question UI and EN/HI report fallback render safely for every language',()=>{
  for(const {code,name} of languages){const html=quizMarkup(Array(36).fill(null),code);assert.equal((html.match(/<fieldset/g)||[]).length,36);assert.doesNotMatch(html,/undefined|NaN/);assert.ok(html.includes(esc(coverageNotice(code))));assert.doesNotMatch(html,/reflection-support|mh-support|data-skip=/);
  const report=makeFlowReport(answers,{...meta,language:code});for(const view of ['snapshot','days','journey']){const text=reportMarkup(report,[report],code,view);assert.doesNotMatch(text,/undefined|NaN|PHQ-4|mh-support|Tele MANAS/);if(code!=='en')assert.ok(text.includes(name));}assert.doesNotMatch(sampleReport('days',code),/undefined|NaN/);assert.equal(displayLanguage(code),code==='hi'?'hi':'en');}
+});
+
+test('all supported languages show revised copy in the localized homepage, sample and report',()=>{
+ for(const {code} of languages){
+  const labels=siteCopy(code);
+  const html=localizedHomeMarkup(code);
+  assert.ok(html.includes(esc(labels.start)));
+  assert.ok(localizedPublicMarkup('/faq',code).includes(esc(labels.faq)));
+  const report=makeFlowReport(answers,{...meta,language:code});
+  const body=localizedReportMarkup(report,code);
+  assert.ok(body.includes(esc(questionBank[0].texts[code])));
+  assert.equal((body.match(/<li>/g)||[]).length,36);
+  assert.doesNotMatch(body,/undefined|NaN/);
+ }
 });

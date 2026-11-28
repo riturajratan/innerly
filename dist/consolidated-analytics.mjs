@@ -1,4 +1,4 @@
-import {workbookChoices} from './innerly-v1-model.mjs?v=mh-14';
+import {workbookChoices} from './innerly-v1-model.mjs?v=languages-1';
 
 // Counts only: preserve the original frequency and the existing interpretation
 // for each statement. No averaging, reverse-scoring or population inference.

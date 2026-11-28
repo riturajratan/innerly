@@ -1,7 +1,7 @@
 import {mountAnswerMap} from './answer-map.mjs?v=2';
 import {mountReportDetails} from './report-details.mjs?v=1';
 import {reportSnapshot} from './report-concept-view.mjs?v=brand-1';
-import {personalQuestionMarkup} from './personal-report-view.mjs?v=brand-1';
+import {personalQuestionMarkup} from './personal-report-view.mjs?v=languages-1';
 import {mountQuestionExplorer} from './question-explorer.mjs?v=7';
 
 export function mountPersonalReport(root,report,history=[],language='en'){
@@ -24,7 +24,7 @@ export function mountPersonalReport(root,report,history=[],language='en'){
  function openQuestion(index,trigger){
   if(!Number.isInteger(index)||index<0||index>=36)return;
   selected=index;if(trigger&&!dialog.contains(trigger))lastTrigger=trigger;
-  dialog.innerHTML=personalQuestionMarkup(snapshot,index,l);
+  dialog.innerHTML=personalQuestionMarkup(snapshot,index,l,report.version);
   if(!dialog.open)dialog.showModal();else dialog.querySelector('.close-dialog').focus();
  }
  mountReportDetails(root,{signal});

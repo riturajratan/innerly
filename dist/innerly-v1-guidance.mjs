@@ -1,5 +1,5 @@
-import {dimensionProfile, itemReflections} from './innerly-v1-insights.mjs?v=dimensions-1';
-import {workbookChoices} from './innerly-v1-model.mjs?v=mh-14';
+import {dimensionProfile, itemReflections} from './innerly-v1-insights.mjs?v=languages-1';
+import {workbookChoices} from './innerly-v1-model.mjs?v=languages-1';
 
 // Editorial guidance for individual statements. These directions do not create scores.
 const challenges = new Set(['Q03', 'Q07', 'Q09', 'Q11', 'Q14', 'Q16', 'Q20', 'Q21', 'Q23', 'Q26', 'Q28', 'Q32', 'Q34']);

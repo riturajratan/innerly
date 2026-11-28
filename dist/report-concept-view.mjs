@@ -4,7 +4,7 @@ import {answerInterpretation} from './answer-interpretations.mjs?v=1';
 import {reportHighlightsMarkup,consolidatedDetailsMarkup,consolidatedGuidanceMarkup,overallReportSummary} from './consolidated-insights.mjs?v=8';
 import {siteHeaderMarkup} from './site-header-view.mjs?v=brand-1';
 import {questionExplorerMarkup} from './question-explorer.mjs?v=7';
-import {workbookDimensions, workbookQuestions, workbookChoices, completeWorkbook, makeWorkbookReport} from './innerly-v1-model.mjs?v=mh-14';
+import {workbookDimensions, workbookQuestions, workbookChoices, completeWorkbook, makeWorkbookReport} from './innerly-v1-model.mjs?v=languages-1';
 import {workbookAreaGuidance} from './innerly-v1-guidance.mjs?v=report-5';
 
 export const sampleProfiles = {
