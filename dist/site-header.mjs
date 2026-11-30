@@ -1,4 +1,4 @@
-import {mountActivityNotice} from './activity-notice.mjs?v=6';
+import {mountActivityNotice} from './activity-notice.mjs?v=7';
 import './header-layout.mjs?v=1';
 import {createLanguagePicker,localizeSiteChrome} from './site-language-ui.mjs';
 import {preferredSiteLanguage} from './site-copy.mjs';

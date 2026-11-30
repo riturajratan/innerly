@@ -11,14 +11,27 @@ export function mountActivityNotice(){
  const notice=document.createElement('aside');
  notice.className='kym-activity-notice';
  notice.hidden=true;
- const text=document.createElement('span');text.setAttribute('data-nosnippet','');
+ const logo=document.createElement('img');
+ logo.className='kym-activity-logo';
+ logo.src=new URL('./assets/innerly-mark.svg?v=5',import.meta.url).href;
+ logo.alt='';
+ logo.width=32;
+ logo.height=32;
+ const content=document.createElement('div');
+ content.className='kym-activity-content';
+ content.setAttribute('data-nosnippet','');
+ const label=document.createElement('span');
+ label.className='kym-activity-label';
+ const text=document.createElement('span');
+ text.className='kym-activity-message';
+ content.append(label,text);
  const dismiss=document.createElement('button');
  dismiss.type='button';
  dismiss.textContent='×';
- notice.append(text,dismiss);
+ notice.append(logo,content,dismiss);
  document.body.append(notice);
  const css=document.createElement('link');
- css.rel='stylesheet';css.href='/activity-notice.css?v=4';document.head.append(css);
+ css.rel='stylesheet';css.href='/activity-notice.css?v=5';document.head.append(css);
  let active=INITIAL_ACTIVITY_EXAMPLE;
  const canShow=()=>!document.hidden&&!document.body.classList.contains('mh-in-checkin')&&!document.querySelector('dialog[open]');
  function update(){
@@ -26,8 +39,9 @@ export function mountActivityNotice(){
   const language=document.documentElement.lang||'en';
   const copy=activityCopy(language);
   const count=new Intl.NumberFormat(language).format(active);
-  const next=`${copy.testData} · ${count} ${copy.takingTest}`;
+  const next=`${count} ${copy.takingTest}`;
   if(text.textContent!==next)text.textContent=next;
+  if(label.textContent!==copy.testData)label.textContent=copy.testData;
   dismiss.setAttribute('aria-label',copy.dismiss);
   notice.hidden=false;
  }

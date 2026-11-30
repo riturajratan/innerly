@@ -1,5 +1,26 @@
-.kym-activity-notice{position:fixed;left:16px;inset-block-end:max(16px,env(safe-area-inset-bottom));z-index:39;display:flex;align-items:center;gap:6px;box-sizing:border-box;max-width:min(315px,calc(100vw - 94px));padding:5px 6px 5px 12px;border:1px solid #dce6e1;border-radius:12px;background:#f4faf7;color:#23493d;font:600 12px/1.4 system-ui,sans-serif;box-shadow:0 4px 14px #162f2429}
-.kym-activity-notice[hidden],.mh-in-checkin .kym-activity-notice,body:has(dialog[open]) .kym-activity-notice,body:has(.cl-modalBackdrop) .kym-activity-notice,body:has(.analytics-choice) .kym-activity-notice{display:none!important}
-.kym-activity-notice button{flex:none;min-width:36px;min-height:36px;border:0;border-radius:8px;color:inherit;background:transparent;font:600 18px/1 system-ui,sans-serif}
+.kym-activity-notice{
+ position:fixed;left:16px;inset-block-end:max(16px,env(safe-area-inset-bottom));z-index:39;
+ display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:9px;
+ box-sizing:border-box;width:max-content;min-width:min(255px,calc(100vw - 94px));max-width:min(340px,calc(100vw - 94px));
+ padding:7px;border:1px solid #d3e3dd;border-radius:16px;background:linear-gradient(115deg,#fff,#f3faf6);
+ color:#23493d;font:600 13px/1.35 system-ui,sans-serif;box-shadow:0 6px 20px #162f241f;
+}
+.kym-activity-logo{
+ display:block;box-sizing:content-box;width:32px;height:32px;padding:3px;object-fit:contain;
+ border:1px solid #dce8e2;border-radius:10px;background:#fff;
+}
+.kym-activity-content{display:grid;justify-items:start;gap:3px}
+.kym-activity-label{padding:1px 6px;border-radius:6px;background:#e3efe8;color:#365d4d;font-size:11px;line-height:1.35}
+.kym-activity-message{overflow-wrap:anywhere}
+.kym-activity-notice button{
+ width:36px;height:36px;padding:0;border:0;border-radius:9px;color:inherit;
+ background:transparent;font:600 19px/1 system-ui,sans-serif;cursor:pointer;
+}
 .kym-activity-notice button:hover{background:#e2efe9}
+.kym-activity-notice button:focus-visible{outline:2px solid #457b6a;outline-offset:-2px}
+.kym-activity-notice[hidden],.mh-in-checkin .kym-activity-notice,body:has(dialog[open]) .kym-activity-notice,body:has(.cl-modalBackdrop) .kym-activity-notice,body:has(.analytics-choice) .kym-activity-notice{display:none!important}
+@media(max-width:380px){
+ .kym-activity-notice{gap:6px}
+ .kym-activity-logo{width:27px;height:27px}
+}
 @media print{.kym-activity-notice{display:none!important}}
