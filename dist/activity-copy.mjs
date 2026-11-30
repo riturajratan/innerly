@@ -22,26 +22,26 @@ const rows={
 };
 export const activityCopy=language=>rows[language]||rows.en;
 
-const previews={
- en:['Sample activity','These are sample counts.'],
- hi:['गतिविधि का नमूना','ये आँकड़े उदाहरण के लिए हैं।'],
- es:['Actividad de muestra','Estas cifras son ilustrativas.'],
- fr:['Exemple d’activité','Ces chiffres sont donnés à titre d’exemple.'],
- de:['Beispielaktivität','Diese Zahlen dienen als Beispiel.'],
- pt:['Exemplo de atividade','Estes números são ilustrativos.'],
- it:['Esempio di attività','Questi numeri sono illustrativi.'],
- ru:['Пример активности','Эти числа приведены для примера.'],
- ar:['مثال على النشاط','هذه الأرقام للتوضيح.'],
- ur:['سرگرمی کی مثال','یہ اعداد و شمار بطور مثال ہیں۔'],
- bn:['কার্যকলাপের নমুনা','এই সংখ্যাগুলো উদাহরণ হিসেবে দেখানো হয়েছে।'],
- zh:['活动示例','这些数字仅供示例。'],
- ja:['利用状況の例','表示している数字は一例です。'],
- ko:['활동 예시','표시된 수치는 예시입니다.'],
- id:['Contoh aktivitas','Angka ini hanya sebagai ilustrasi.'],
- vi:['Ví dụ về hoạt động','Các số liệu này chỉ dùng để minh họa.'],
- tr:['Etkinlik örneği','Bu sayılar örnek amaçlıdır.'],
- mr:['सक्रियतेचे उदाहरण','हे आकडे उदाहरणासाठी आहेत.'],
- ta:['செயல்பாட்டின் எடுத்துக்காட்டு','இந்த எண்ணிக்கைகள் எடுத்துக்காட்டுக்காகக் கொடுக்கப்பட்டுள்ளன.'],
- te:['కార్యకలాపాల ఉదాహరణ','ఈ సంఖ్యలు ఉదాహరణ కోసం మాత్రమే.'],
+const sampleNotes={
+ en:'These are sample counts.',
+ hi:'ये आँकड़े उदाहरण के लिए हैं।',
+ es:'Estas cifras son ilustrativas.',
+ fr:'Ces chiffres sont donnés à titre d’exemple.',
+ de:'Diese Zahlen dienen als Beispiel.',
+ pt:'Estes números são ilustrativos.',
+ it:'Questi numeri sono illustrativi.',
+ ru:'Эти числа приведены для примера.',
+ ar:'هذه الأرقام للتوضيح.',
+ ur:'یہ اعداد و شمار بطور مثال ہیں۔',
+ bn:'এই সংখ্যাগুলো উদাহরণ হিসেবে দেখানো হয়েছে।',
+ zh:'这些数字仅供示例。',
+ ja:'表示している数字は一例です。',
+ ko:'표시된 수치는 예시입니다.',
+ id:'Angka ini hanya sebagai ilustrasi.',
+ vi:'Các số liệu này chỉ dùng để minh họa.',
+ tr:'Bu sayılar örnek amaçlıdır.',
+ mr:'हे आकडे उदाहरणासाठी आहेत.',
+ ta:'இந்த எண்ணிக்கைகள் எடுத்துக்காட்டுக்காகக் கொடுக்கப்பட்டுள்ளன.',
+ te:'ఈ సంఖ్యలు ఉదాహరణ కోసం మాత్రమే.',
 };
-export const activityPreview=language=>previews[language]||previews.en;
+export const activitySampleNote=language=>sampleNotes[language]||sampleNotes.en;

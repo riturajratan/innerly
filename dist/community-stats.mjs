@@ -1,5 +1,5 @@
 import {demoActiveCount,demoCommunityTotals,demoInterval} from './activity-demo.mjs';
-import {activityCopy,activityPreview} from './activity-copy.mjs?v=2';
+import {activityCopy,activitySampleNote} from './activity-copy.mjs?v=3';
 import {secondaryCopy} from './site-secondary-copy.mjs';
 import {ANALYTICS_CHOICE} from './analytics.mjs?v=languages-1';
 
@@ -40,6 +40,6 @@ export function communityStatsMarkup(language){
  <ul><li><strong data-total-completed>${format.format(demoCommunityTotals.completed)}</strong><span>${c.complete}</span></li>
  <li><strong data-total-active>${format.format(demoActiveCount(0))}</strong><span>${activityCopy(language)[2]}</span></li>
  <li><strong data-total-positive>${format.format(demoCommunityTotals.positiveFeedback)}</strong><span>${activityCopy(language)[0]}</span></li></ul>
- <p id="kym-activity-context" class="in-community-note">${activityPreview(language)[1]}</p>
+ <p id="kym-activity-context" class="in-community-note">${activitySampleNote(language)}</p>
  </section>`;
 }
