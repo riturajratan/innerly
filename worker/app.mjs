@@ -1,4 +1,4 @@
-import {adminFeedbackPhoto,feedbackAdmin,publicTestimonials,publicTestimonialPhoto,isFeedbackAdmin} from './feedback-admin.mjs';
+import {adminFeedbackPhoto,countPublicPositiveFeedback,feedbackAdmin,publicTestimonials,publicTestimonialPhoto,isFeedbackAdmin} from './feedback-admin.mjs';
 import {deliverFeedback} from './feedback-notifications.mjs';
 import {submitFeedback} from './feedback.mjs';
 import {draftRequest} from './drafts.mjs';
@@ -75,8 +75,11 @@ export function createApp({ authenticateUser = authenticate, fetcher = fetch, no
           return await recordCheckinPresence(request, env, now());
         }
         if (request.method === 'GET' && path === '/api/checkin-stats') {
-          const stats = await readPublicCheckinStats(env.DB, now());
-          return new Response(JSON.stringify(stats), {headers:{
+          const [stats, positiveFeedback] = await Promise.all([
+            readPublicCheckinStats(env.DB, now()),
+            countPublicPositiveFeedback(env.DB),
+          ]);
+          return new Response(JSON.stringify({...stats,positiveFeedback}), {headers:{
             'Content-Type':'application/json; charset=utf-8',
             'Cache-Control':'public, max-age=30',
             'X-Content-Type-Options':'nosniff'

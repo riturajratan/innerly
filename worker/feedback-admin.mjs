@@ -1,12 +1,17 @@
 import {fail,jsonBody,objectFields,id} from './security.mjs';
 export function isFeedbackAdmin(env,userId){return (env.FEEDBACK_ADMIN_USER_IDS||'').split(',').map(s=>s.trim()).filter(Boolean).includes(userId);}
 const TESTIMONIAL_VERSIONS="'testimonial-name-message-v1','testimonial-name-message-v2'";
+const PUBLIC_FEEDBACK=`kind='love' AND testimonial_consent=1 AND consent_version IN (${TESTIMONIAL_VERSIONS}) AND review_status='approved'`;
 export async function publicTestimonials(env){
- const rows=await env.DB.prepare(`SELECT id,name,message,photo_key,testimonial_photo_consent FROM feedback WHERE kind='love' AND testimonial_consent=1 AND consent_version IN (${TESTIMONIAL_VERSIONS}) AND review_status='approved' ORDER BY reviewed_at DESC,id DESC LIMIT 3`).all();
+ const rows=await env.DB.prepare(`SELECT id,name,message,photo_key,testimonial_photo_consent FROM feedback WHERE ${PUBLIC_FEEDBACK} ORDER BY reviewed_at DESC,id DESC LIMIT 3`).all();
  return {testimonials:rows.results.map(({id,name,message,photo_key,testimonial_photo_consent})=>({name,message,...(photo_key&&testimonial_photo_consent===1?{photoUrl:`/api/testimonial-photo/${id}`}:{})}))};
 }
+export async function countPublicPositiveFeedback(db){
+ const {count}=await db.prepare(`SELECT COUNT(*) AS count FROM feedback WHERE ${PUBLIC_FEEDBACK}`).first();
+ return count;
+}
 export async function publicTestimonialPhoto(env,feedbackId){
- const row=await env.DB.prepare(`SELECT photo_key,photo_content_type FROM feedback WHERE id=? AND kind='love' AND testimonial_consent=1 AND testimonial_photo_consent=1 AND consent_version IN (${TESTIMONIAL_VERSIONS}) AND review_status='approved'`).bind(feedbackId).first();
+ const row=await env.DB.prepare(`SELECT photo_key,photo_content_type FROM feedback WHERE id=? AND ${PUBLIC_FEEDBACK} AND testimonial_photo_consent=1`).bind(feedbackId).first();
  if(!row?.photo_key||!env.FEEDBACK_MEDIA)fail(404,'photo_not_found');
  const object=await env.FEEDBACK_MEDIA.get(row.photo_key);if(!object)fail(404,'photo_not_found');
  return new Response(object.body,{headers:{'Content-Type':row.photo_content_type||'application/octet-stream','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'none'; sandbox",'Cross-Origin-Resource-Policy':'same-origin'}});

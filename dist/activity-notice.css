@@ -1,6 +1,5 @@
 .kym-activity-notice{position:fixed;left:16px;inset-block-end:max(16px,env(safe-area-inset-bottom));z-index:39;display:flex;align-items:center;gap:6px;box-sizing:border-box;max-width:min(315px,calc(100vw - 94px));padding:5px 6px 5px 12px;border:1px solid #dce6e1;border-radius:12px;background:#f4faf7;color:#23493d;font:600 12px/1.4 system-ui,sans-serif;box-shadow:0 4px 14px #162f2429}
 .kym-activity-notice[hidden],.mh-in-checkin .kym-activity-notice,body:has(dialog[open]) .kym-activity-notice,body:has(.cl-modalBackdrop) .kym-activity-notice,body:has(.analytics-choice) .kym-activity-notice{display:none!important}
-.kym-activity-note{display:block;margin-block-start:1px;color:#486257;font-size:11px;font-weight:400}
 .kym-activity-notice button{flex:none;min-width:36px;min-height:36px;border:0;border-radius:8px;color:inherit;background:transparent;font:600 18px/1 system-ui,sans-serif}
 .kym-activity-notice button:hover{background:#e2efe9}
 @media print{.kym-activity-notice{display:none!important}}

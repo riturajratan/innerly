@@ -29,5 +29,6 @@ packs where available, with custom Urdu and Marathi copy for common Google and
 email sign-in steps. Provider-hosted screens and provider emails have their own
 language settings.
 
-The public activity notice and homepage figures are illustrative. They are
-marked as example figures in every language and are independent of analytics.
+The public homepage uses recorded opt-in check-in totals and counts feedback
+that has been approved for public display. The activity notice appears only
+when at least three opted-in sessions were active in the last five minutes.

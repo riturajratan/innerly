@@ -274,7 +274,6 @@ body.mh-home-page{background:#fff;color:#172c50}
 }
 .in-community-stats li span{display:flex;align-items:baseline;gap:8px;overflow-wrap:anywhere}
 .in-community-stats li span::before{content:'';flex:none;width:13px;height:3px;border-radius:3px;background:var(--stat-accent);align-self:center}
-.in-community-stats .in-community-note{margin:9px 0 0;color:#52677b;font-size:.7rem;text-align:center}
 @media(max-width:620px){
  .in-community-stats ul{grid-template-columns:1fr;gap:8px}
  .in-community-stats li{grid-template-columns:minmax(7rem,max-content) minmax(0,1fr);align-items:center;min-height:64px;padding:14px 16px;gap:8px;border-radius:14px}

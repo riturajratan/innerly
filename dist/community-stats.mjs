@@ -1,5 +1,5 @@
-import {demoActiveCount,demoCommunityTotals,demoInterval} from './activity-demo.mjs';
-import {activityCopy,activitySampleNote} from './activity-copy.mjs?v=3';
+import {subscribePublicActivity} from './public-activity.mjs';
+import {activityCopy} from './activity-copy.mjs?v=4';
 import {secondaryCopy} from './site-secondary-copy.mjs';
 import {ANALYTICS_CHOICE} from './analytics.mjs?v=languages-1';
 
@@ -24,22 +24,25 @@ export function pulseCheckinActivity(){
 export function mountCommunityStats(root,language){
  const section=root.querySelector('[data-community-stats]');
  if(!section)return ()=>{};
- const active=section.querySelector('[data-total-active]');
+ const totals={
+  completed:section.querySelector('[data-total-completed]'),
+  active:section.querySelector('[data-total-active]'),
+  positiveFeedback:section.querySelector('[data-total-positive]'),
+ };
  const format=new Intl.NumberFormat(language);
- function update(){if(!document.hidden)active.textContent=format.format(demoActiveCount());}
- const timer=setInterval(update,demoInterval);
- document.addEventListener('visibilitychange',update);
- update();
- return ()=>{clearInterval(timer);document.removeEventListener('visibilitychange',update);};
+ return subscribePublicActivity(stats=>{
+  for(const [kind,element] of Object.entries(totals)){
+   const value=stats?.[kind];
+   element.textContent=value==null?'—':format.format(value);
+  }
+ });
 }
 
 export function communityStatsMarkup(language){
  const c=secondaryCopy(language);
- const format=new Intl.NumberFormat(language);
- return `<section class="in-community-stats" data-community-stats data-nosnippet aria-describedby="kym-activity-context">
- <ul><li><strong data-total-completed>${format.format(demoCommunityTotals.completed)}</strong><span>${c.complete}</span></li>
- <li><strong data-total-active>${format.format(demoActiveCount(0))}</strong><span>${activityCopy(language)[2]}</span></li>
- <li><strong data-total-positive>${format.format(demoCommunityTotals.positiveFeedback)}</strong><span>${activityCopy(language)[0]}</span></li></ul>
- <p id="kym-activity-context" class="in-community-note">${activitySampleNote(language)}</p>
+ return `<section class="in-community-stats" data-community-stats data-nosnippet>
+ <ul><li><strong data-total-completed>—</strong><span>${c.complete}</span></li>
+ <li><strong data-total-active>—</strong><span>${c.recent}</span></li>
+ <li><strong data-total-positive>—</strong><span>${activityCopy(language)[0]}</span></li></ul>
  </section>`;
 }
