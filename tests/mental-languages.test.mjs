@@ -6,7 +6,7 @@ import {localizedHomeMarkup,localizedPublicMarkup,localizedReportMarkup} from '.
 import {siteCopy} from '../dist/site-copy.mjs';
 import {loadExtendedCopy,localizedGuidance} from '../dist/extended-copy.mjs';
 import {demoActiveCount,demoInterval} from '../dist/activity-demo.mjs';
-import {exampleLabel} from '../dist/activity-copy.mjs';
+import {activityPreview} from '../dist/activity-copy.mjs';
 import {makeDraft,readDraft} from '../dist/checkin-draft.mjs';
 import {quizMarkup,reportMarkup,sampleReport,esc} from '../dist/mental-views.mjs';
 const meta={id:'languages-test',createdAt:'2026-11-08T10:00:00Z'},answers=Array.from({length:36},(_,i)=>i%5);
@@ -14,7 +14,7 @@ test('localized public examples and extended copy cover every site language',asy
  assert.equal(demoInterval,5000);
  assert.notEqual(demoActiveCount(0),demoActiveCount(demoInterval));
  for(const {code} of languages){
-  assert.ok(localizedHomeMarkup(code).includes(exampleLabel(code)));
+  assert.ok(localizedHomeMarkup(code).includes(activityPreview(code)[1]));
   if(code==='en')continue;
   const copy=await loadExtendedCopy(code);
   assert.ok(copy?.ui['Read the English version'],code);

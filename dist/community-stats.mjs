@@ -1,5 +1,5 @@
 import {demoActiveCount,demoCommunityTotals,demoInterval} from './activity-demo.mjs';
-import {activityCopy,exampleLabel} from './activity-copy.mjs';
+import {activityCopy,activityPreview} from './activity-copy.mjs?v=2';
 import {secondaryCopy} from './site-secondary-copy.mjs';
 import {ANALYTICS_CHOICE} from './analytics.mjs?v=languages-1';
 
@@ -36,10 +36,10 @@ export function mountCommunityStats(root,language){
 export function communityStatsMarkup(language){
  const c=secondaryCopy(language);
  const format=new Intl.NumberFormat(language);
- return `<section class="in-community-stats" data-community-stats data-nosnippet aria-label="${exampleLabel(language)}">
- <span class="kym-demo-tag">${exampleLabel(language)}</span>
+ return `<section class="in-community-stats" data-community-stats data-nosnippet aria-describedby="kym-activity-context">
  <ul><li><strong data-total-completed>${format.format(demoCommunityTotals.completed)}</strong><span>${c.complete}</span></li>
  <li><strong data-total-active>${format.format(demoActiveCount(0))}</strong><span>${activityCopy(language)[2]}</span></li>
  <li><strong data-total-positive>${format.format(demoCommunityTotals.positiveFeedback)}</strong><span>${activityCopy(language)[0]}</span></li></ul>
+ <p id="kym-activity-context" class="in-community-note">${activityPreview(language)[1]}</p>
  </section>`;
 }

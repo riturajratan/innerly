@@ -1,5 +1,5 @@
 import {demoActiveCount,demoInterval} from './activity-demo.mjs';
-import {activityCopy,exampleLabel} from './activity-copy.mjs';
+import {activityCopy,activityPreview} from './activity-copy.mjs?v=2';
 
 const DISMISSED='kym-activity-dismissed';
 const paths=new Set(['/', '/index', '/how-it-works','/faq','/report-preview','/report-demo','/self-reflection-check-in','/journaling-prompts-for-overthinking','/privacy','/terms']);
@@ -12,22 +12,21 @@ export function mountActivityNotice(){
  notice.className='kym-activity-notice';
  notice.hidden=true;
  const text=document.createElement('span');text.setAttribute('data-nosnippet','');
- const tag=document.createElement('span');tag.className='kym-demo-tag';tag.setAttribute('data-nosnippet','');
  const dismiss=document.createElement('button');
  dismiss.type='button';
  dismiss.textContent='×';
- notice.append(tag,text,dismiss);
+ notice.append(text,dismiss);
  document.body.append(notice);
  const css=document.createElement('link');
- css.rel='stylesheet';css.href='/activity-notice.css?v=1';document.head.append(css);
+ css.rel='stylesheet';css.href='/activity-notice.css?v=2';document.head.append(css);
  let timer,stopped=false,last='';
  const canShow=()=>!stopped&&!document.hidden&&!document.body.classList.contains('mh-in-checkin')&&!document.querySelector('dialog[open]');
  function update(){
   if(!canShow()){notice.hidden=true;return;}
   const language=document.documentElement.lang||'en';
-  const next=new Intl.NumberFormat(language).format(demoActiveCount())+' '+activityCopy(language)[2];
+  const activity=new Intl.NumberFormat(language).format(demoActiveCount())+' '+activityCopy(language)[2];
+  const next=activityPreview(language)[0]+' · '+activity;
   if(next!==last){text.textContent=next;last=next;}
-  tag.textContent=exampleLabel(language);
   dismiss.setAttribute('aria-label',activityCopy(language)[1]);
   notice.hidden=false;
  }

@@ -22,11 +22,26 @@ const rows={
 };
 export const activityCopy=language=>rows[language]||rows.en;
 
-const exampleLabels={
- en:'Example figures',hi:'उदाहरण के आँकड़े',es:'Cifras de ejemplo',fr:'Chiffres illustratifs',
- de:'Beispielzahlen',pt:'Números ilustrativos',it:'Dati a titolo di esempio',ru:'Примерные данные',
- ar:'أرقام توضيحية',ur:'مثالی اعداد و شمار',bn:'উদাহরণস্বরূপ পরিসংখ্যান',zh:'示例数据',
- ja:'参考用の例示データ',ko:'예시 수치',id:'Angka ilustrasi',vi:'Số liệu minh họa',
- tr:'Örnek sayılar',mr:'उदाहरणार्थ आकडेवारी',ta:'எடுத்துக்காட்டு எண்ணிக்கைகள்',te:'ఉదాహరణ గణాంకాలు',
+const previews={
+ en:['Sample activity','These are sample counts.'],
+ hi:['गतिविधि का नमूना','ये आँकड़े उदाहरण के लिए हैं।'],
+ es:['Actividad de muestra','Estas cifras son ilustrativas.'],
+ fr:['Exemple d’activité','Ces chiffres sont donnés à titre d’exemple.'],
+ de:['Beispielaktivität','Diese Zahlen dienen als Beispiel.'],
+ pt:['Exemplo de atividade','Estes números são ilustrativos.'],
+ it:['Esempio di attività','Questi numeri sono illustrativi.'],
+ ru:['Пример активности','Эти числа приведены для примера.'],
+ ar:['مثال على النشاط','هذه الأرقام للتوضيح.'],
+ ur:['سرگرمی کی مثال','یہ اعداد و شمار بطور مثال ہیں۔'],
+ bn:['কার্যকলাপের নমুনা','এই সংখ্যাগুলো উদাহরণ হিসেবে দেখানো হয়েছে।'],
+ zh:['活动示例','这些数字仅供示例。'],
+ ja:['利用状況の例','表示している数字は一例です。'],
+ ko:['활동 예시','표시된 수치는 예시입니다.'],
+ id:['Contoh aktivitas','Angka ini hanya sebagai ilustrasi.'],
+ vi:['Ví dụ về hoạt động','Các số liệu này chỉ dùng để minh họa.'],
+ tr:['Etkinlik örneği','Bu sayılar örnek amaçlıdır.'],
+ mr:['सक्रियतेचे उदाहरण','हे आकडे उदाहरणासाठी आहेत.'],
+ ta:['செயல்பாட்டின் எடுத்துக்காட்டு','இந்த எண்ணிக்கைகள் எடுத்துக்காட்டுக்காகக் கொடுக்கப்பட்டுள்ளன.'],
+ te:['కార్యకలాపాల ఉదాహరణ','ఈ సంఖ్యలు ఉదాహరణ కోసం మాత్రమే.'],
 };
-export const exampleLabel=language=>exampleLabels[language]||exampleLabels.en;
+export const activityPreview=language=>previews[language]||previews.en;
