@@ -1,11 +1,56 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createApp, CONSENT_VERSION } from '../../worker/app.mjs';
+import { prepareCheckinImport } from '../../scripts/prepare-checkin-import.mjs';
 import { environment, request, timestamp, seedAccess, seededSubscription, fakeProvider, webhookRequest } from './helpers.mjs';
 
 const makeApp = (fetcher) => createApp({authenticateUser:async r=>r.headers.get('authorization').replace('Bearer ',''),now:()=>timestamp,fetcher});
 const report = () => ({clientId:'client_report_ABC',version:'innerly-workbook-v1',language:'en',answers:Array(36).fill(2),assessedAt:new Date(timestamp*1000).toISOString(),consent:CONSENT_VERSION});
 const charged = {event:'subscription.charged',payload:{subscription:{entity:{id:'sub_ABC'}},payment:{entity:{id:'pay_ABC'}}}};
+
+test('historical import adds verified totals once and leaves overlapping live days intact', async () => {
+  const env = environment();
+  env.DB.sqlite.exec("INSERT INTO checkin_daily_totals VALUES ('2026-11-26', 8, 5)");
+  const sql = prepareCheckinImport([
+    { day:'2026-11-25', completions:10 },
+    { day:'2026-11-26', starts:100, completions:90 },
+  ], '2026-11-30');
+
+  env.DB.sqlite.exec(sql);
+  env.DB.sqlite.exec(sql);
+  const response = await makeApp().fetch(new Request('https://knowyourmind.ai/api/checkin-stats'), env);
+  assert.deepEqual(await response.json(), { completed:15, active:null, positiveFeedback:0 });
+
+  const invalidRows = [
+    [{ day:'2026-02-30', completions:10 }],
+    [{ day:'2026-11-30', completions:10 }],
+    [{ day:'2026-11-25', completions:10, email:'user@example.test' }],
+    [{ day:'2026-11-25', completions:-1 }],
+    [{ day:'2026-11-25', completions:10 }, { day:'2026-11-25', completions:12 }],
+  ];
+  for (const rows of invalidRows) assert.throws(() => prepareCheckinImport(rows, '2026-11-30'));
+});
+
+test('public activity follows recent session records and excludes older sessions', async () => {
+  const env = environment();
+  let now = timestamp;
+  const app = createApp({ now: () => now });
+  const activeCount = async () => {
+    const result = await app.fetch(new Request('https://knowyourmind.ai/api/checkin-stats'), env);
+    return (await result.json()).active;
+  };
+  const insert = env.DB.sqlite.prepare('INSERT INTO checkin_presence(token, seen_at) VALUES (?, ?)');
+  for (let i = 0; i < 24; i++) insert.run(i.toString(16).padStart(32, '0'), now);
+  assert.equal(await activeCount(), 24);
+
+  for (let i = 24; i < 29; i++) {
+    insert.run(i.toString(16).padStart(32, '0'), now);
+    if (i === 24) assert.equal(await activeCount(), 25);
+  }
+  assert.equal(await activeCount(), 29);
+  now += 5 * 60;
+  assert.equal(await activeCount(), null);
+});
 
 test('subscription-gated save, encrypted storage, owner-only list/read/export/delete and retry idempotency', async () => {
   const env=environment(),app=makeApp();

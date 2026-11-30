@@ -68,6 +68,20 @@ After deployment, verify a consented public-page view in Realtime. Do not use a
 personal report for the test or interpret a tag-checker's consent-blocked state
 as a reason to remove consent gating.
 
+## Historical check-in totals
+
+Use a verified aggregate export with one row per UTC date. Provide `day` and
+`completions` in each JSON object. Include `starts` if the source recorded it.
+Keep account identifiers, questionnaire responses and report details out of the
+file.
+
+`node scripts/prepare-checkin-import.mjs daily-totals.json` emits SQL for review.
+It validates the full input before producing output. Applying the generated
+SQL to D1 adds missing dates and preserves existing rows, so reapplying the
+same file does not count any day twice. Review overlapping dates against the
+source before applying. Historical totals contribute to the homepage
+completions card. The activity notice reads only recent opt-in sessions.
+
 ## SEO
 
 The build renders six canonical public pages: homepage, How it works, FAQs,
