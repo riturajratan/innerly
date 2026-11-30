@@ -44,7 +44,7 @@ test('mental wellbeing homepage has a clear start path, honest scope and indepen
   assert.ok(html.indexOf('data-home-testimonials') < html.indexOf('id="thought-waves"'));
   assert.match(html,/data-community-stats/);
   assert.ok(html.includes(`data-checkin-goal>${new Intl.NumberFormat(language).format(1_000_000)}</strong>`));
-  assert.doesNotMatch(html,/data-total-completed|in-community-note|920,000/);
+  assert.doesNotMatch(html,/data-total-completed|in-community-note|92,000,000,000/);
   assert.match(html,/mh-report-preview/);assert.match(html,/SAMPLE REPORT|उदाहरण रिपोर्ट/);
   assert.match(html,/20/);assert.match(html,/English and Hindi|English और हिन्दी/);
   assert.doesNotMatch(html,/country-select|data-country|accuracy rate|million|data-skip=/);

@@ -16,7 +16,7 @@ test('localized community cards and extended copy cover every site language',asy
   const numbers=new Intl.NumberFormat(code);
   assert.ok(home.includes(`${numbers.format(1_000_000)}</strong><span>${goal}</span>`),code);
   assert.ok(home.includes(`${numbers.format(24)}</strong><span>${testData} · ${takingTest}</span>`),code);
-  assert.ok(home.includes(`${numbers.format(92_000_000_000)}</strong><span>${testData} · ${positiveFeedback}</span>`),code);
+  assert.ok(home.includes(`${numbers.format(920_000)}</strong><span>${testData} · ${positiveFeedback}</span>`),code);
   if(code==='en')continue;
   const copy=await loadExtendedCopy(code);
   assert.ok(copy?.ui['Read the English version'],code);
