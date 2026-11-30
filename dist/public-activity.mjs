@@ -13,7 +13,7 @@ function refresh(){
   .then(async response=>{
    if(!response.ok)return null;
    const data=await response.json();
-   return {completed:count(data?.completed),active:count(data?.active),positiveFeedback:count(data?.positiveFeedback)};
+   return {active:count(data?.active),positiveFeedback:count(data?.positiveFeedback)};
   })
   .catch(()=>null)
   .then(result=>{

@@ -1,9 +1,10 @@
-import {subscribePublicActivity} from './public-activity.mjs';
-import {activityCopy} from './activity-copy.mjs?v=4';
+import {subscribePublicActivity} from './public-activity.mjs?v=2';
+import {activityCopy} from './activity-copy.mjs?v=5';
 import {secondaryCopy} from './site-secondary-copy.mjs';
 import {ANALYTICS_CHOICE} from './analytics.mjs?v=languages-1';
 
 const MINUTE=60_000;
+const CHECKIN_GOAL=1_000_000;
 let token=null, lastPulse=0;
 
 export function pulseCheckinActivity(){
@@ -25,7 +26,6 @@ export function mountCommunityStats(root,language){
  const section=root.querySelector('[data-community-stats]');
  if(!section)return ()=>{};
  const totals={
-  completed:section.querySelector('[data-total-completed]'),
   active:section.querySelector('[data-total-active]'),
   positiveFeedback:section.querySelector('[data-total-positive]'),
  };
@@ -39,10 +39,12 @@ export function mountCommunityStats(root,language){
 }
 
 export function communityStatsMarkup(language){
- const c=secondaryCopy(language);
+ const {recent}=secondaryCopy(language);
+ const {goal,positiveFeedback}=activityCopy(language);
+ const milestone=new Intl.NumberFormat(language).format(CHECKIN_GOAL);
  return `<section class="in-community-stats" data-community-stats data-nosnippet>
- <ul><li><strong data-total-completed>—</strong><span>${c.complete}</span></li>
- <li><strong data-total-active>—</strong><span>${c.recent}</span></li>
- <li><strong data-total-positive>—</strong><span>${activityCopy(language)[0]}</span></li></ul>
+ <ul><li><strong data-checkin-goal>${milestone}</strong><span>${goal}</span></li>
+ <li><strong data-total-active>—</strong><span>${recent}</span></li>
+ <li><strong data-total-positive>—</strong><span>${positiveFeedback}</span></li></ul>
  </section>`;
 }

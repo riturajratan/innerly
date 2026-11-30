@@ -1,7 +1,7 @@
-import {subscribePublicActivity} from './public-activity.mjs';
-import {activityCopy} from './activity-copy.mjs?v=4';
-import {secondaryCopy} from './site-secondary-copy.mjs';
+import {activityCopy} from './activity-copy.mjs?v=5';
 
+const EXAMPLE_COUNTS=[24,25,29];
+const INTERVAL_MS=5000;
 const DISMISSED='kym-activity-dismissed';
 const paths=new Set(['/', '/index', '/how-it-works','/faq','/report-preview','/report-demo','/self-reflection-check-in','/journaling-prompts-for-overthinking','/privacy','/terms']);
 
@@ -20,18 +20,20 @@ export function mountActivityNotice(){
  document.body.append(notice);
  const css=document.createElement('link');
  css.rel='stylesheet';css.href='/activity-notice.css?v=4';document.head.append(css);
- let active=null,last='';
- const canShow=()=>active!==null&&!document.hidden&&!document.body.classList.contains('mh-in-checkin')&&!document.querySelector('dialog[open]');
+ let index=0;
+ const canShow=()=>!document.hidden&&!document.body.classList.contains('mh-in-checkin')&&!document.querySelector('dialog[open]');
  function update(){
   if(!canShow()){notice.hidden=true;return;}
   const language=document.documentElement.lang||'en';
-  const next=new Intl.NumberFormat(language).format(active)+' '+secondaryCopy(language).recent;
-  if(next!==last){text.textContent=next;last=next;}
-  dismiss.setAttribute('aria-label',activityCopy(language)[1]);
+  const copy=activityCopy(language);
+  const count=new Intl.NumberFormat(language).format(EXAMPLE_COUNTS[index]);
+  const next=`${copy.testData} · ${count} ${copy.takingTest}`;
+  if(text.textContent!==next)text.textContent=next;
+  dismiss.setAttribute('aria-label',copy.dismiss);
   notice.hidden=false;
  }
  function stop(){
-  unsubscribe();
+  clearInterval(timer);
   document.removeEventListener('visibilitychange',update);
   observer.disconnect();notice.remove();
  }
@@ -40,5 +42,9 @@ export function mountActivityNotice(){
  observer.observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
  dismiss.addEventListener('click',()=>{try{sessionStorage.setItem(DISMISSED,'1');}catch{}stop();});
  document.addEventListener('visibilitychange',update);
- const unsubscribe=subscribePublicActivity(stats=>{active=stats?.active??null;update();});
+ const timer=setInterval(()=>{
+  if(canShow())index=(index+1)%EXAMPLE_COUNTS.length;
+  update();
+ },INTERVAL_MS);
+ update();
 }
