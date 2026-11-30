@@ -1,8 +1,8 @@
-import {mountActivityNotice} from './activity-notice.mjs?v=7';
+import {mountActivityNotice} from './activity-notice.mjs?v=9';
 import './header-layout.mjs?v=1';
 import {createLanguagePicker,localizeSiteChrome} from './site-language-ui.mjs';
 import {preferredSiteLanguage} from './site-copy.mjs';
-import {fillLocalizedSampleGuidance,localizedPublicMarkup} from './localized-views.mjs?v=extended-8';
+import {fillLocalizedSampleGuidance,localizedPublicMarkup} from './localized-views.mjs?v=extended-9';
 import {loadExtendedCopy} from './extended-copy.mjs';
 
 document.querySelector('[data-site-large]')?.addEventListener('click',event=>{

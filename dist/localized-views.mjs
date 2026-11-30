@@ -3,7 +3,7 @@ import {siteCopy,languageHref} from './site-copy.mjs';
 import {narrative} from './site-narrative.mjs';
 import {questionnaireLocale,workbookChoices,workbookQuestionsFor,workbookDimensions} from './innerly-v1-model.mjs';
 import {reportSnapshot,escapeHTML as esc,sampleProfiles} from './report-concept-view.mjs';
-import {communityStatsMarkup} from './community-stats.mjs?v=activity-8';
+import {communityStatsMarkup} from './community-stats.mjs?v=activity-9';
 import {loadExtendedCopy,localizedGuidance} from './extended-copy.mjs';
 
 export const usesLocalizedView=language=>language!=='en'&&language!=='hi';

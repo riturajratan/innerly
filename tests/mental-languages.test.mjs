@@ -12,11 +12,13 @@ const meta={id:'languages-test',createdAt:'2026-11-08T10:00:00Z'},answers=Array.
 test('localized community cards and extended copy cover every site language',async()=>{
  for(const {code} of languages){
   const home=localizedHomeMarkup(code);
-  const {goal,testData,takingTest,positiveFeedback}=activityCopy(code);
+  const activity=activityCopy(code);
+  const {goal,activityExample,feedbackExample}=activity;
+  assert.ok(Object.values(activity).every(text=>typeof text==='string'&&text.trim()),code);
   const numbers=new Intl.NumberFormat(code);
   assert.ok(home.includes(`${numbers.format(1_000_000)}</strong><span>${goal}</span>`),code);
-  assert.ok(home.includes(`${numbers.format(24)}</strong><span>${testData} · ${takingTest}</span>`),code);
-  assert.ok(home.includes(`${numbers.format(920_000)}</strong><span>${testData} · ${positiveFeedback}</span>`),code);
+  assert.ok(home.includes(`${numbers.format(24)}</strong><span>${activityExample}</span>`),code);
+  assert.ok(home.includes(`${numbers.format(920_000)}</strong><span>${feedbackExample}</span>`),code);
   if(code==='en')continue;
   const copy=await loadExtendedCopy(code);
   assert.ok(copy?.ui['Read the English version'],code);

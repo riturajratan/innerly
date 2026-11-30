@@ -1,4 +1,4 @@
-import {activityCopy} from './activity-copy.mjs?v=5';
+import {activityCopy} from './activity-copy.mjs?v=6';
 import {INITIAL_ACTIVITY_EXAMPLE,subscribeActivityExample} from './activity-example.mjs';
 
 const DISMISSED='kym-activity-dismissed';
@@ -20,18 +20,16 @@ export function mountActivityNotice(){
  const content=document.createElement('div');
  content.className='kym-activity-content';
  content.setAttribute('data-nosnippet','');
- const label=document.createElement('span');
- label.className='kym-activity-label';
  const text=document.createElement('span');
  text.className='kym-activity-message';
- content.append(label,text);
+ content.append(text);
  const dismiss=document.createElement('button');
  dismiss.type='button';
  dismiss.textContent='×';
  notice.append(logo,content,dismiss);
  document.body.append(notice);
  const css=document.createElement('link');
- css.rel='stylesheet';css.href='/activity-notice.css?v=5';document.head.append(css);
+ css.rel='stylesheet';css.href='/activity-notice.css?v=6';document.head.append(css);
  let active=INITIAL_ACTIVITY_EXAMPLE;
  const canShow=()=>!document.hidden&&!document.body.classList.contains('mh-in-checkin')&&!document.querySelector('dialog[open]');
  function update(){
@@ -39,9 +37,8 @@ export function mountActivityNotice(){
   const language=document.documentElement.lang||'en';
   const copy=activityCopy(language);
   const count=new Intl.NumberFormat(language).format(active);
-  const next=`${count} ${copy.takingTest}`;
+  const next=`${count} · ${copy.activityExample}`;
   if(text.textContent!==next)text.textContent=next;
-  if(label.textContent!==copy.testData)label.textContent=copy.testData;
   dismiss.setAttribute('aria-label',copy.dismiss);
   notice.hidden=false;
  }

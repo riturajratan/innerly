@@ -1,4 +1,4 @@
-import {communityStatsMarkup} from './community-stats.mjs?v=activity-8';
+import {communityStatsMarkup} from './community-stats.mjs?v=activity-9';
 import {responseGaugeMarkup} from './response-gauge.mjs?v=5';
 import {thoughtWavesMarkup} from './thought-waves-view.mjs?v=5';
 import {sampleReportData} from './sample-report.mjs';

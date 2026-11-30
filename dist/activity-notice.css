@@ -9,8 +9,7 @@
  display:block;box-sizing:content-box;width:32px;height:32px;padding:3px;object-fit:contain;
  border:1px solid #dce8e2;border-radius:10px;background:#fff;
 }
-.kym-activity-content{display:grid;justify-items:start;gap:3px}
-.kym-activity-label{padding:1px 6px;border-radius:6px;background:#e3efe8;color:#365d4d;font-size:11px;line-height:1.35}
+.kym-activity-content{min-width:0}
 .kym-activity-message{overflow-wrap:anywhere}
 .kym-activity-notice button{
  width:36px;height:36px;padding:0;border:0;border-radius:9px;color:inherit;
