@@ -1,7 +1,9 @@
+import {mountActivityNotice} from './activity-notice.mjs';
 import './header-layout.mjs?v=1';
 import {createLanguagePicker,localizeSiteChrome} from './site-language-ui.mjs';
 import {preferredSiteLanguage} from './site-copy.mjs';
-import {localizedPublicMarkup} from './localized-views.mjs';
+import {fillLocalizedSampleGuidance,localizedPublicMarkup} from './localized-views.mjs?v=extended-1';
+import {loadExtendedCopy} from './extended-copy.mjs';
 
 document.querySelector('[data-site-large]')?.addEventListener('click',event=>{
  const large=document.body.classList.toggle('mh-large');
@@ -23,18 +25,47 @@ if(tools&&!document.querySelector('[data-site-language]')){
  });
 }
 localizeSiteChrome(document,language);
+mountActivityNotice();
 
 if(language!=='en'){
  const pathname=url.pathname.replace(/\.html$/,'').replace(/\/$/,'');
  const main=document.querySelector('main');
  const localized=localizedPublicMarkup(pathname,language);
- if(main&&localized){
+ if(main&&(pathname==='/privacy'||pathname==='/terms')){
+  main.lang='en';
+  main.dir='ltr';
+  const copy=await loadExtendedCopy(language);
+  const blocks=copy?.legal?.[pathname.slice(1)];
+  if(blocks){
+   const reference=url.pathname+'?lang=en';
+   const note=document.createElement('p');
+   const english=document.createElement('a');
+   english.href=reference;
+   english.textContent=copy.ui['Read the English version'];
+   note.append(english);
+   const content=blocks.map(([tag,value,links])=>{
+    const block=document.createElement(tag);
+    block.textContent=value;
+    for(const [href,label] of links){
+     const link=document.createElement('a');
+     link.href=href==='privacy.html'?'privacy.html?lang='+language:href;
+     link.textContent=label;
+     block.append(' ',link);
+    }
+    return block;
+   });
+   main.removeAttribute('lang');
+   main.removeAttribute('dir');
+   main.replaceChildren(content[0],note,...content.slice(1));
+  }
+ }else if(main&&localized){
   if(pathname==='/report-preview'){
    const wrapper=document.createElement('div');
    wrapper.className='localized-public-report';
    wrapper.innerHTML=localized;
    main.before(wrapper);
    main.hidden=true;
+   fillLocalizedSampleGuidance(wrapper,language);
    wrapper.querySelector('[data-locale-print]')?.addEventListener('click',()=>{
     const details=[...wrapper.querySelectorAll('details')];
     const state=details.map(item=>item.open);

@@ -9,7 +9,7 @@ export const LANGUAGE_STORAGE='innerly-language';
 export const supportedLanguage=code=>languages.some(l=>l.code===code);
 export const languageName=code=>languages.find(l=>l.code===code)?.name||'English';
 export const languageDirection=code=>languages.find(l=>l.code===code)?.dir||'ltr';
-// Report guidance has only been authored in English and Hindi.
+// The legacy report renderer uses the English or Hindi layout.
 export const displayLanguage=code=>code==='hi'?'hi':'en';
 export function resolveQuestionLanguage({url='',saved='',browserLanguages=[],deviceLanguage=''}={}){
  return [url,saved,...browserLanguages,deviceLanguage].map(canonicalLanguage).find(Boolean)||'en';
@@ -23,7 +23,12 @@ export function questionUI(code,key,en=key,hi=en){
  return questionLocales[code]?.ui[key]||en;
 }
 export function responseState(code,answered){return questionLocales[code]?.states?.[answered?0:1]||(code==='hi'?(answered?'जवाब दिया':'जवाब बाकी'):(answered?'answered':'not answered'));}
-export function coverageNotice(code){if(code!=='en'&&code!=='hi'){const t=siteCopy(code);return `${t.questions}: 36 · ${t.languages}: 20`;}return (wellbeingLocales[code]?.coverage||(code==='hi'?'सभी 46 सवाल और विकल्प 20 भाषाओं में। होमपेज और पूरी रिपोर्ट अभी English और हिन्दी में हैं।':'All 46 questions and answer options in 20 languages. This check-in is available in 20 languages.')).replaceAll('46','36');}
+export function coverageNotice(code){
+ if(code==='en')return 'All 36 questions, answer options and report guidance are available in 20 languages.';
+ if(code==='hi')return 'सभी 36 सवाल, जवाब के विकल्प और रिपोर्ट का मार्गदर्शन 20 भाषाओं में उपलब्ध हैं।';
+ const t=siteCopy(code);
+ return `${t.questions}: 36 · ${t.languages}: 20`;
+}
 export function translationNotice(code){return wellbeingLocales[code]?.note||(code==='hi'?'इन symptom-frequency सवालों का हिन्दी अनुवाद संपादकीय है; इस app में उसका स्वतंत्र validation नहीं हुआ है। यह diagnosis नहीं है।':'');}
 export function timeframe(code){return wellbeingLocales[code]?.timeframe||(code==='hi'?'पिछले दो सप्ताह में यह समस्या आपको कितनी बार परेशान करती रही है?':'Over the last two weeks, how often have you been bothered by the following problem?');}
 export function contextNote(code){return wellbeingLocales[code]?.context||(code==='hi'?'पिछले दो सप्ताह · सिर्फ़ संदर्भ, screening score का हिस्सा नहीं':'Over the last two weeks · Context only, not part of the screening score');}

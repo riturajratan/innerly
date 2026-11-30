@@ -2,12 +2,14 @@ import {secondaryCopy} from './site-secondary-copy.mjs';
 import {narrative} from './site-narrative.mjs';
 import {siteCopy,languageHref} from './site-copy.mjs';
 import {localizeSiteChrome} from './site-language-ui.mjs';
-import {usesLocalizedView,localizedReportMarkup} from './localized-views.mjs';
+import {usesLocalizedView,localizedReportMarkup,fillLocalizedGuidance} from './localized-views.mjs?v=extended-1';
+import {extendedText,loadExtendedCopy} from './extended-copy.mjs';
 import {mountTestimonials} from './testimonials.mjs?v=languages-1';
 import './header-layout.mjs?v=1';
 import {createCheckinSync} from './checkin-sync.mjs';
 import {countCheckin} from './analytics.mjs?v=languages-1';
-import {mountCommunityStats,pulseCheckinActivity} from './community-stats.mjs?v=1';
+import {mountCommunityStats,pulseCheckinActivity} from './community-stats.mjs?v=activity-1';
+import {mountActivityNotice} from './activity-notice.mjs';
 import {createCloudApi} from './cloud-api.mjs?v=2';
 import {createAccountReportStore} from './account-report-store.mjs?v=1';
 import {accountHistoryMarkup} from './report-history-view.mjs?v=languages-1';
@@ -30,12 +32,12 @@ import {topicReading} from './reflection60-views.mjs?v=brand-1';
 import {LANGUAGE_STORAGE,resolveQuestionLanguage,languageDirection,languageName,displayLanguage,questionUI,wellbeingLocales,coverageNotice,responseState,growthCaption} from './mental-language.mjs?v=languages-1';
 import {DRAFT_STORAGE,readDraft,makeDraft,resumeQuestion,nextContinuousQuestion} from './checkin-draft.mjs?v=languages-1';
 import {feelingReading} from './feeling-explorer.mjs?v=mh-14';
-import {bindHomeInteractions} from './innerly-home.mjs?v=languages-1';
+import {bindHomeInteractions} from './innerly-home.mjs?v=locale-activity-1';
 import {MENTAL_STORAGE,readSavedCheckins} from './mental-model.mjs?v=mh-14';
 import {QUESTION_TOTAL,completedCount,completeFlow as isComplete,validQuestionResponse as validResponse,makeFlowReport as makeCheckin,nextFlowQuestion as nextUnanswered,growthState} from './checkin-flow.mjs?v=languages-1';
-import {esc,say,mentalHomeMarkup,themeMarkup,sampleReport,quizMarkup,reportMarkup,screeningDetail,screenBars,responseBars,historyChart} from './mental-views.mjs?v=languages-1';
+import {esc,say,mentalHomeMarkup,themeMarkup,sampleReport,quizMarkup,reportMarkup,screeningDetail,screenBars,responseBars,historyChart} from './mental-views.mjs?v=locale-activity-1';
 import {clerkPublishableKey} from './auth-config.mjs?v=auth-1';
-import {createClerkAuth} from './clerk-auth.mjs?v=auth-1';
+import {createClerkAuth} from './clerk-auth.mjs?v=locale-1';
 import {rememberAuthReturn,takeAuthReturn,AUTH_RETURN_STORAGE} from './auth-continuation.mjs?v=auth-1';
 const app=document.querySelector('#app'),dialog=document.querySelector('#mh-dialog');
 const reportDemo=document.body.dataset.reportDemo==='true';
@@ -53,7 +55,7 @@ let initialDraft=null;
 if(!reportDemo)try{saved=[...readWorkbookReports(localStorage.getItem(INNERLY_V1_STORAGE)),...readReflectionReports(localStorage.getItem(REFLECTION60_STORAGE)),...readSavedCheckins(localStorage.getItem(MENTAL_STORAGE))];const draft=readDraft(localStorage.getItem(DRAFT_STORAGE));if(draft){initialDraft=draft;answers=draft.answers;draftEnabled=true;draftSynced=true;}}catch{}
 let answerLanguage=initialDraft?.language||language;
 let questionnaireVersion=initialDraft?.version||CURRENT_WORKBOOK_VERSION;
-const auth=createClerkAuth({publishableKey:reportDemo?'':clerkPublishableKey,window,document,onChange:updateAuthHeader});
+const auth=createClerkAuth({publishableKey:reportDemo?'':clerkPublishableKey,window,document,getLanguage:()=>language,onChange:updateAuthHeader});
 let cloudConfig=null,historySource='account',comparisonSelection={},cloudStatus='',cloudSaving=false;
 const cloudApi=createCloudApi({getToken:()=>auth.getToken(),getUserId:()=>auth.state.user?.id||null});
 const accountReports=createAccountReportStore({api:cloudApi,onChange:()=>{queueMicrotask(()=>{if(view==='history')render(false);else if(view==='report')renderCloudBanner();});}});
@@ -128,6 +130,7 @@ function render(focus=true){
  if(view==='quiz'){app.innerHTML=quizMarkup(answers,language,draftSynced,questionnaireVersion);draftStatus();setActiveQuestion(resumeQuestion(answers)??0);}
  if(view==='report'){
   app.innerHTML=showLocalizedReport?localizedReportMarkup(report,language,{saved:!!report.cloudId||saved.some(row=>row.id===report.id)}):showPersonalReport?personalReportMarkup(report,reportHistory(),displayLanguage(language)):reportDemo?sampleReportMarkup({report,history:saved,language,preset:samplePreset,view:reportView,selection:reportSelection}):reportMarkup(report,reportHistory(),language,reportView,{...reportSelection,unlocked:previewUnlockedReports.has(report.id),preview:previewSelection});
+  if(showLocalizedReport)fillLocalizedGuidance(app.querySelector('.locale-report'),report,language);
   if(showPersonalReport){personalReport=mountPersonalReport(app,report,reportHistory(),displayLanguage(language));document.title=say(language,'Know Your Mind — Your personal reflection','Know Your Mind — आपकी व्यक्तिगत रिपोर्ट');}
  }
  if(view==='history')app.innerHTML=accountHistoryMarkup({localReports:saved.toSorted((a,b)=>Date.parse(b.createdAt)-Date.parse(a.createdAt)),cloud:accountReports.state,source:historySource,config:cloudConfig,autoSave:autoSaveEnabled(),selection:comparisonSelection,locale:language,saving:cloudSaving,status:cloudStatus});
@@ -290,31 +293,34 @@ function updateAuthHeader(state){
  button.textContent=state.status==='loading'?t.loading:state.status==='signed-in'?t.account:t.signIn;
  button.setAttribute('aria-busy',String(state.status==='loading'));
 }
+const authText=(en,hi)=>esc(extendedText(language,en,hi));
 function authError(){
- showDialog(`<h2>${say(language,'Sign-in is unavailable right now','अभी साइन इन नहीं हो पा रहा')}</h2><p>${say(language,'Your check-in is still here. You can continue without an account, or try sign-in again.','आपका check-in यहीं है। बिना खाते के जारी रखें या फिर साइन इन करके देखें।')}</p><div class="mh-account-actions"><button class="mh-secondary" data-close>${say(language,'Continue here','यहीं जारी रखें')}</button><button class="mh-primary" id="mh-auth-retry">${say(language,'Try again','फिर कोशिश करें')}</button></div>`);
+ showDialog(`<h2>${authText('Sign-in is unavailable right now','अभी साइन इन नहीं हो पा रहा')}</h2><p>${authText('Your check-in is still here. You can continue without an account, or try sign-in again.','आपका check-in यहीं है। बिना खाते के जारी रखें या फिर साइन इन करके देखें।')}</p><div class="mh-account-actions"><button class="mh-secondary" data-close>${authText('Continue here','यहीं जारी रखें')}</button><button class="mh-primary" id="mh-auth-retry">${authText('Try again','फिर कोशिश करें')}</button></div>`);
  dialog.querySelector('#mh-auth-retry').onclick=()=>{closeDialog();requestAccount();};
 }
 async function openAccount(){
  try{
+  await loadExtendedCopy(language);
   await auth.ready();
   if(auth.state.status!=='signed-in'){await auth.signIn(language);return;}
   const user=auth.state.user;
-  showDialog(`<h2>${say(language,'Your Know Your Mind account','आपका Know Your Mind खाता')}</h2><p class="mh-account-email">${esc(user?.primaryEmailAddress?.emailAddress||user?.fullName||'')}</p><p class="mh-footnote">${say(language,'Your reports save automatically to your account. Sign in on any device to see them. Use a private device; recovery copies may remain after signing out.','Reports अपने आप खाते में सेव होती हैं। किसी भी device पर साइन इन करके खोलें। निजी device इस्तेमाल करें; साइन आउट के बाद recovery copies रह सकती हैं।')}</p><div class="mh-account-actions"><button class="mh-primary" id="mh-account-reports">My reports &amp; comparisons</button><button class="mh-secondary" id="mh-account-manage">${say(language,'Manage account','खाता मैनेज करें')}</button><button class="mh-secondary" id="mh-account-out">${say(language,'Sign out','साइन आउट')}</button></div>`);
+  showDialog(`<h2>${authText('Your Know Your Mind account','आपका Know Your Mind खाता')}</h2><p class="mh-account-email">${esc(user?.primaryEmailAddress?.emailAddress||user?.fullName||'')}</p><p class="mh-footnote">${authText('Your reports save automatically to your account. Sign in on any device to see them. Use a private device; recovery copies may remain after signing out.','Reports अपने आप खाते में सेव होती हैं। किसी भी device पर साइन इन करके खोलें। निजी device इस्तेमाल करें; साइन आउट के बाद recovery copies रह सकती हैं।')}</p><div class="mh-account-actions"><button class="mh-primary" id="mh-account-reports">${authText('My reports & comparisons','मेरी रिपोर्ट और तुलना')}</button><button class="mh-secondary" id="mh-account-manage">${authText('Manage account','खाता मैनेज करें')}</button><button class="mh-secondary" id="mh-account-out">${authText('Sign out','साइन आउट')}</button></div>`);
   dialog.querySelector('#mh-account-reports').onclick=()=>{closeDialog();historySource='account';goHistory();};
   dialog.querySelector('#mh-account-manage').onclick=async()=>{closeDialog();try{await auth.profile();}catch{authError();}};
   dialog.querySelector('#mh-account-out').onclick=async()=>{closeDialog();try{await auth.signOut(language);}catch{authError();}};
   const accountActions=dialog.querySelector('.mh-account-actions');
   cloudApi('/me').then(me=>{
    if(me.feedbackAdmin!==true||me.userId!==user.id||auth.state.user?.id!==user.id||!accountActions.isConnected||!dialog.open)return;
-   const link=document.createElement('a');link.id='mh-account-admin';link.className='mh-secondary';link.href='/admin';link.textContent=say(language,'Feedback admin','Feedback एडमिन');
+   const link=document.createElement('a');link.id='mh-account-admin';link.className='mh-secondary';link.href='/admin';link.textContent=extendedText(language,'Feedback admin','Feedback एडमिन');
    accountActions.insertBefore(link,accountActions.querySelector('#mh-account-out'));
   }).catch(()=>{});
 
  }catch{authError();}
 }
-function requestAccount(){
+async function requestAccount(){
  if(reportDemo){location.assign('./?account=1');return;}
  cancelGuide();
+ await loadExtendedCopy(language);
  const unsavedReport=report&&!report.cloudId&&!saved.some(r=>r.id===report.id);
  const unsavedAnswers=!report&&answers.some(v=>v!==null)&&!draftSynced;
  const proceed=()=>{
@@ -323,9 +329,9 @@ function requestAccount(){
   openAccount();
  };
  if(!unsavedReport&&!unsavedAnswers){proceed();return;}
- showDialog(`<h2>${say(language,'Keep your check-in before signing in','साइन इन से पहले अपना check-in रखें')}</h2><p>${say(language,'Sign-in or account settings can reload this page. Save your current answers here first so you can return to them. This saves only in this browser, where other people using this device could read them. It does not upload them to your account.','साइन इन या खाते की settings से पेज दोबारा खुल सकता है। पहले जवाब यहीं सेव करें ताकि वापस जारी रख सकें। यह केवल इसी browser में सेव होगा, जहाँ इस device का इस्तेमाल करने वाले दूसरे लोग इसे देख सकते हैं। जवाब खाते पर upload नहीं होंगे।')}</p><p id="mh-auth-save-error" role="status"></p><div class="mh-account-actions"><button class="mh-secondary" data-close>${say(language,'Stay in my check-in','check-in में रहें')}</button><button class="mh-primary" id="mh-auth-save">${say(language,'Save here & continue','यहीं सेव करें और आगे बढ़ें')}</button></div>`);
+ showDialog(`<h2>${authText('Keep your check-in before signing in','साइन इन से पहले अपना check-in रखें')}</h2><p>${authText('Sign-in or account settings can reload this page. Save your current answers here first so you can return to them. This saves only in this browser, where other people using this device could read them. It does not upload them to your account.','साइन इन या खाते की settings से पेज दोबारा खुल सकता है। पहले जवाब यहीं सेव करें ताकि वापस जारी रख सकें। यह केवल इसी browser में सेव होगा, जहाँ इस device का इस्तेमाल करने वाले दूसरे लोग इसे देख सकते हैं। जवाब खाते पर upload नहीं होंगे।')}</p><p id="mh-auth-save-error" role="status"></p><div class="mh-account-actions"><button class="mh-secondary" data-close>${authText('Stay in my check-in','check-in में रहें')}</button><button class="mh-primary" id="mh-auth-save">${authText('Save here & continue','यहीं सेव करें और आगे बढ़ें')}</button></div>`);
  dialog.querySelector('#mh-auth-save').onclick=()=>{
-  if(!(unsavedReport?storeCurrentReport():persistDraft())){dialog.querySelector('#mh-auth-save-error').textContent=say(language,'Saving failed. Keep this page open; your answers are still here.','सेव नहीं हुआ। पेज खुला रखें; जवाब यहीं हैं।');return;}
+  if(!(unsavedReport?storeCurrentReport():persistDraft())){dialog.querySelector('#mh-auth-save-error').textContent=extendedText(language,'Saving failed. Keep this page open; your answers are still here.','सेव नहीं हुआ। पेज खुला रखें; जवाब यहीं हैं।');return;}
   draftStatus();closeDialog();proceed();
  };
 }
@@ -426,6 +432,7 @@ render(false);
 if(!reportDemo&&!authReturn&&new URL(location.href).searchParams.get('start')==='1'){const next=new URL(location.href);next.searchParams.delete('start');history.replaceState(null,'',next);begin();}
 if(view==='quiz')goToQuestion(resumeQuestion(answers),'instant');
 auth.ready().catch(()=>{}); // A provider outage must never block the guest check-in.
+mountActivityNotice();
 
 // Standalone pages use these public routes into the same report/account controls.
 if(!reportDemo&&!authReturn){

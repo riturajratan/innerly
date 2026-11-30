@@ -18,8 +18,16 @@ history and comparison controls, and public how-to and FAQ views have localized
 copy. Arabic and Urdu use right-to-left direction. The two public guides use
 short localized versions with a link to the full English article.
 
-Extended personalized report guidance is available in English and Hindi.
-Privacy and terms retain their original English body. Some feedback and
-account dialog copy and the identity provider's interface have separate
-translation coverage. These areas must be completed before claiming that
-every page and interaction is fully translated.
+Current 36-question reports include per-question interpretations and suggested
+next steps in all 20 languages. The advanced legacy report layouts and
+interactive historical sample use the existing English and Hindi views.
+
+The public Privacy Policy and Terms offer automated translations with links
+to the full original English text. Feedback forms and site account dialogs
+follow the selected language. The embedded Clerk sign-in uses its localization
+packs where available, with custom Urdu and Marathi copy for common Google and
+email sign-in steps. Provider-hosted screens and provider emails have their own
+language settings.
+
+The public activity notice and homepage figures are illustrative. They are
+marked as example figures in every language and are independent of analytics.

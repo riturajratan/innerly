@@ -1,7 +1,8 @@
 import {siteCopy} from './site-copy.mjs';
 import {interactions} from './locale-interaction.mjs';
 import {createFeedbackMotion} from './feedback-motion.mjs?v=4';
-const say=(l,en,hi)=>l==='hi'?hi:en;
+import {extendedText as say,loadExtendedCopy} from './extended-copy.mjs';
+const attribute=value=>value.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 export const FEEDBACK_STORAGE='innerly.feedback.pending.v1';
 export function validateFeedback({name='',email='',message=''}={},l='en'){
  const errors={};
@@ -26,11 +27,11 @@ export function feedbackMarkup(l='en'){
   <button type="button" class="ifb-close" aria-label="${t.close}">×</button><svg class="ifb-energy" aria-hidden="true" focusable="false" hidden></svg><div class="ifb-surface"><div class="ifb-book">
    <aside class="ifb-note"><span class="ifb-brand"><img src="assets/innerly-mark.svg?v=5" alt="" width="33" height="33">Know Your Mind</span><p class="ifb-note-title">${say(l,'A little feedback.<br><em>A better Know Your Mind.</em>','आपकी थोड़ी-सी राय।<br><em>एक बेहतर Know Your Mind।</em>')}</p><div class="ifb-orbits" aria-hidden="true"><i></i><i></i><i></i><b>✦</b></div><p>${say(l,'You help shape this space.<br>We’re listening.','इस जगह को बेहतर बनाने में<br>आपकी बात मायने रखती है।')}</p><span class="ifb-note-foot">${say(l,'MADE TO GROW WITH YOU','आपके साथ बेहतर होता हुआ')}</span></aside>
    <div class="ifb-paper">
-    <span class="ifb-eyebrow">${say(l,'A NOTE TO KNOW YOUR MIND','KNOW YOUR MIND के नाम एक नोट')}</span><h2 id="ifb-title">${l==='en'||l==='hi'?say(l,'What’s on your mind?','क्या कहना चाहेंगे?'):t.feedback}</h2><p id="ifb-description">${say(l,'An idea, a little love, or something we can improve.','कोई सुझाव, कुछ अच्छा लगा हो, या कुछ बेहतर हो सकता हो।')}</p>
+    <span class="ifb-eyebrow">${say(l,'A NOTE TO KNOW YOUR MIND','KNOW YOUR MIND के नाम एक नोट')}</span><h2 id="ifb-title">${say(l,'What’s on your mind?','क्या कहना चाहेंगे?')}</h2><p id="ifb-description">${say(l,'An idea, a little love, or something we can improve.','कोई सुझाव, कुछ अच्छा लगा हो, या कुछ बेहतर हो सकता हो।')}</p>
     <form class="ifb-form" novalidate><fieldset><legend>${say(l,'I’d like to share…','मैं साझा करना चाहूँगा/चाहूँगी…')}</legend><div class="ifb-types">${[['idea','✦','An idea','एक सुझाव'],['problem','↗','An issue','एक समस्या'],['love','♡','Some love','कुछ अच्छा लगा']].map(([value,symbol,en,hi])=>`<label><input type="radio" name="feedback-kind" value="${value}"${value==='idea'?' checked':''}><span><b aria-hidden="true">${symbol}</b>${say(l,en,hi)}</span></label>`).join('')}</div></fieldset>
-    <div class="ifb-contact-fields"><label class="ifb-field" for="ifb-name"><span id="ifb-name-label">${c.name}</span><input aria-labelledby="ifb-name-label" id="ifb-name" name="name" required maxlength="80" autocomplete="name" placeholder="${say(l,'Your name','आपका नाम')}" aria-describedby="ifb-name-error"><span class="ifb-error" id="ifb-name-error"></span></label>
+    <div class="ifb-contact-fields"><label class="ifb-field" for="ifb-name"><span id="ifb-name-label">${c.name}</span><input aria-labelledby="ifb-name-label" id="ifb-name" name="name" required maxlength="80" autocomplete="name" placeholder="${attribute(say(l,'Your name','आपका नाम'))}" aria-describedby="ifb-name-error"><span class="ifb-error" id="ifb-name-error"></span></label>
     <label class="ifb-field" for="ifb-email"><span id="ifb-email-label">${c.email}</span><input aria-labelledby="ifb-email-label" id="ifb-email" name="email" type="email" required maxlength="254" autocomplete="email" placeholder="name@example.com" aria-describedby="ifb-email-error"><span class="ifb-error" id="ifb-email-error"></span></label></div>
-    <label class="ifb-field" for="ifb-message"><span id="ifb-message-label">${c.message}</span><textarea aria-labelledby="ifb-message-label" id="ifb-message" name="message" required minlength="10" maxlength="1500" rows="3" placeholder="${say(l,'What would make Know Your Mind better for you?','Know Your Mind आपके लिए कैसे बेहतर हो सकता है?')}" aria-describedby="ifb-message-error ifb-privacy"></textarea><span class="ifb-message-meta"><span class="ifb-error" id="ifb-message-error"></span><small class="ifb-character-count">0 / 1500</small></span></label>
+    <label class="ifb-field" for="ifb-message"><span id="ifb-message-label">${c.message}</span><textarea aria-labelledby="ifb-message-label" id="ifb-message" name="message" required minlength="10" maxlength="1500" rows="3" placeholder="${attribute(say(l,'What would make Know Your Mind better for you?','Know Your Mind आपके लिए कैसे बेहतर हो सकता है?'))}" aria-describedby="ifb-message-error ifb-privacy"></textarea><span class="ifb-message-meta"><span class="ifb-error" id="ifb-message-error"></span><small class="ifb-character-count">0 / 1500</small></span></label>
     <label class="ifb-photo-field" for="ifb-photo"><span>${say(l,'Add a photo (optional)','फ़ोटो जोड़ें (वैकल्पिक)')}</span><small>${say(l,'JPG, PNG or WebP · up to 3 MB','JPG, PNG या WebP · 3 MB तक')}</small><input id="ifb-photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp"><span class="ifb-photo-preview" hidden><img alt=""><span></span><button type="button" data-remove-photo>${say(l,'Remove photo','फ़ोटो हटाएँ')}</button></span></label>
     <p id="ifb-privacy" class="ifb-privacy">${say(l,'Please leave personal health details and report answers out of your message.','कृपया संदेश में निजी स्वास्थ्य जानकारी या रिपोर्ट के जवाब न लिखें।')}</p>
     <label class="ifb-testimonial" hidden><input type="checkbox" name="testimonialConsent"> <span>${say(l,"You may feature my message and name as a testimonial on Know Your Mind. My email stays private. (Optional)","आप मेरे संदेश और नाम को Know Your Mind पर testimonial के रूप में दिखा सकते हैं। Email निजी रहेगा। (वैकल्पिक)")}</span></label>
@@ -42,20 +43,20 @@ export function feedbackMarkup(l='en'){
   </div></div>
  </dialog>`;
 }
-export function mountFeedback(){
- if(document.querySelector('#innerly-feedback'))return;
+export async function mountFeedback(){
+ if(document.querySelector('#innerly-feedback-widget'))return;
  const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('./feedback.css?v=8',import.meta.url).href;document.head.append(css);
  const root=document.createElement('div');root.id='innerly-feedback-widget';document.body.append(root);
  let locale,launcher,dialog,form,motion,returnFocus,hasOpened=false,submitted=false,pendingSubmission=null,sending=false;
  try{hasOpened=sessionStorage.getItem('innerly.feedback.waves-opened.v1')==='1';}catch{}
- function render(){
-  const l=document.documentElement.lang||'en';if(locale===l)return;
+ function render(l=document.documentElement.lang||'en'){
+  if(locale===l)return;
   const previous=form&&!submitted?{kind:form.elements['feedback-kind'].value,name:form.elements.name.value,email:form.elements.email.value,message:form.elements.message.value}:null;
   motion?.destroy();if(root.dataset.photoPreview){URL.revokeObjectURL(root.dataset.photoPreview);delete root.dataset.photoPreview;}locale=l;submitted=false;root.innerHTML=feedbackMarkup(l);launcher=root.querySelector('.ifb-launcher');dialog=root.querySelector('dialog');form=root.querySelector('form');
   motion=createFeedbackMotion({dialog,launcher,surface:root.querySelector('.ifb-surface'),energy:root.querySelector('.ifb-energy')});
   if(previous){form.elements['feedback-kind'].value=previous.kind;for(const key of ['name','email','message'])form.elements[key].value=previous[key];}
-  launcher.onclick=()=>{render();motion.open(!hasOpened);hasOpened=true;try{sessionStorage.setItem('innerly.feedback.waves-opened.v1','1');}catch{}};
-  dialog.addEventListener('close',()=>{returnFocus?.focus({preventScroll:true});returnFocus=null;});
+  launcher.onclick=()=>{motion.open(!hasOpened);hasOpened=true;try{sessionStorage.setItem('innerly.feedback.waves-opened.v1','1');}catch{}};
+  dialog.addEventListener('close',()=>{returnFocus?.focus({preventScroll:true});returnFocus=null;refreshLanguage();});
   root.querySelector('.ifb-close').onclick=()=>motion.close();
   root.querySelector('[data-feedback-done]').onclick=()=>motion.close();
   dialog.addEventListener('click',event=>{if(event.target===dialog){const r=dialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)motion.close();}});
@@ -93,14 +94,19 @@ export function mountFeedback(){
    for(const key of ['name','email','message'])fieldError(key,'');root.querySelector('.ifb-status').textContent='';counter();form.elements.name.focus();
   };
  }
- render();
+ async function refreshLanguage(){
+  const next=document.documentElement.lang||'en';
+  if(next===locale)return;
+  await loadExtendedCopy(next);
+  if(!dialog?.open&&(document.documentElement.lang||'en')===next)render(next);
+ }
+ await refreshLanguage();
  document.addEventListener('click',event=>{
   const trigger=event.target.closest('[data-open-feedback]');
-  if(!trigger||dialog.open)return;
-  render();
+  if(!trigger||!dialog||dialog.open)return;
   returnFocus=trigger;
   motion.open(false,true);
  });
- new MutationObserver(()=>{if(!dialog.open)render();}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+ new MutationObserver(refreshLanguage).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 }
 if(typeof document!=='undefined')mountFeedback();

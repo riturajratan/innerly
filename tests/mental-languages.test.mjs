@@ -4,9 +4,34 @@ import {questionnaireLocales,readWorkbookReports as readReflectionReports,freque
 import {questionBank,questionChoices,makeFlowReport} from '../dist/checkin-flow.mjs';
 import {localizedHomeMarkup,localizedPublicMarkup,localizedReportMarkup} from '../dist/localized-views.mjs';
 import {siteCopy} from '../dist/site-copy.mjs';
+import {loadExtendedCopy,localizedGuidance} from '../dist/extended-copy.mjs';
+import {demoActiveCount,demoInterval} from '../dist/activity-demo.mjs';
+import {exampleLabel} from '../dist/activity-copy.mjs';
 import {makeDraft,readDraft} from '../dist/checkin-draft.mjs';
 import {quizMarkup,reportMarkup,sampleReport,esc} from '../dist/mental-views.mjs';
 const meta={id:'languages-test',createdAt:'2026-11-08T10:00:00Z'},answers=Array.from({length:36},(_,i)=>i%5);
+test('localized public examples and extended copy cover every site language',async()=>{
+ assert.equal(demoInterval,5000);
+ assert.notEqual(demoActiveCount(0),demoActiveCount(demoInterval));
+ for(const {code} of languages){
+  assert.ok(localizedHomeMarkup(code).includes(exampleLabel(code)));
+  if(code==='en')continue;
+  const copy=await loadExtendedCopy(code);
+  assert.ok(copy?.ui['Read the English version'],code);
+  for(const [page,length] of [['privacy',25],['terms',15]]){
+   assert.equal(copy.legal[page].length,length,code);
+   assert.equal(copy.legal[page][0][0],'h1',code);
+   assert.ok(copy.legal[page].flatMap(block=>block[2]).some(([url])=>url.startsWith('mailto:')),code);
+  }
+  if(code==='hi')continue;
+  assert.equal(copy.guides.length,36,code);
+  assert.ok(copy.ui['Submit feedback']&&copy.ui['Sign out'],code);
+  for(const i of answers.keys())for(const category of ['support','focus','varies']){
+   const guidance=localizedGuidance(code,i,category);
+   assert.ok(guidance?.title&&guidance?.meaning&&guidance?.practice,`${code} question ${i+1} ${category}`);
+  }
+ }
+});
 test('all 20 languages cover all 36 questions and six response choices',()=>{
  assert.equal(languages.length,20);assert.equal(Object.keys(questionnaireLocales).length,20);
  for(const {code} of languages){assert.equal(questionnaireLocales[code].questions.length,36);assert.equal(new Set(questionnaireLocales[code].questions).size,36);for(const [i,q] of questionBank.entries()){assert.ok(q.texts[code]?.trim(),`${code} Q${i+1}`);assert.equal(q.texts[code],questionnaireLocales[code].questions[i]);const choices=questionChoices(i,code);assert.equal(choices.length,5);assert.equal(new Set(choices).size,5);assert.ok(choices.every(s=>s.trim()));}assert.equal(questionnaireLocales[code].choices.length,6);assert.equal(questionnaireLocales[code].dimensions.length,6);assert.ok(questionnaireLocales[code].notice.trim());if(code!=='en')assert.ok(questionnaireLocales[code].questions.every((q,i)=>q!==questionnaireLocales.en.questions[i]));}

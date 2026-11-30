@@ -3,7 +3,8 @@ import {siteCopy,languageHref} from './site-copy.mjs';
 import {narrative} from './site-narrative.mjs';
 import {questionnaireLocale,workbookChoices,workbookQuestionsFor,workbookDimensions} from './innerly-v1-model.mjs';
 import {reportSnapshot,escapeHTML as esc,sampleProfiles} from './report-concept-view.mjs';
-import {communityStatsMarkup} from './community-stats.mjs?v=1';
+import {communityStatsMarkup} from './community-stats.mjs?v=activity-1';
+import {loadExtendedCopy,localizedGuidance} from './extended-copy.mjs';
 
 export const usesLocalizedView=language=>language!=='en'&&language!=='hi';
 const numbers=language=>new Intl.NumberFormat(language);
@@ -51,11 +52,32 @@ export function localizedReportMarkup(report,language,{sample=false,saved=false}
  <section class="locale-section"><h2>${esc(t.history)}</h2><div class="locale-tiles">${summaryTiles(snapshot.counts,t,f)}</div>
  <dl class="cs-highlights"><div><dt>${esc(t.strengths)}</dt><dd>${strength?esc(questions[strength.index].texts[language]):f.format(0)}</dd></div>
  <div><dt>${esc(t.areas)}</dt><dd>${esc(reportLocale.dimensions[Math.floor(focused.index/6)])}</dd></div>
- <div><dt>${esc(t.nextStep)}</dt><dd>${esc(n.step)}</dd></div></dl>
+ <div><dt>${esc(t.nextStep)}</dt><dd data-localized-next-step="${focused.index}">${esc(n.step)}</dd></div></dl>
  ${tip?`<p>${esc(tip)}</p>`:''}</section>
  ${workbookDimensions.map((area,index)=>`<details class="locale-answer-area"><summary>${esc(reportLocale.dimensions[index])}</summary>
- <ol start="${area.items[0]+1}">${area.items.map(i=>`<li><span>${esc(questions[i].texts[language])}</span> <strong>${esc(choices[report.answers[i]])}</strong></li>`).join('')}</ol></details>`).join('')}
+ <ol start="${area.items[0]+1}">${area.items.map(i=>`<li><span>${esc(questions[i].texts[language])}</span> <strong>${esc(choices[report.answers[i]])}</strong><div class="locale-answer-guidance" data-localized-guidance="${i}"></div></li>`).join('')}</ol></details>`).join('')}
  </section>`;
+}
+
+export async function fillLocalizedGuidance(root,report,language){
+ if(!await loadExtendedCopy(language)||!root.isConnected)return;
+ const items=reportSnapshot(report.answers).items;
+ const guide=index=>localizedGuidance(language,index,items[index].category);
+ const next=root.querySelector('[data-localized-next-step]');
+ if(next){
+  const guidance=guide(Number(next.dataset.localizedNextStep));
+  if(guidance)next.textContent=guidance.practice;
+ }
+ const label=siteCopy(language).nextStep;
+ for(const element of root.querySelectorAll('[data-localized-guidance]')){
+  const guidance=guide(Number(element.dataset.localizedGuidance));
+  if(!guidance)continue;
+  element.innerHTML=`<h3>${esc(guidance.title)}</h3><p>${esc(guidance.meaning)}</p><p><b>${esc(label)}</b><br>${esc(guidance.practice)}</p>`;
+ }
+}
+
+export function fillLocalizedSampleGuidance(root,language){
+ return fillLocalizedGuidance(root,{answers:sampleProfiles.everyday.answers},language);
 }
 
 export function localizedPublicMarkup(path,language){

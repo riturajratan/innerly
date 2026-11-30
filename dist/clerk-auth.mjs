@@ -1,4 +1,5 @@
 import { clerkConfig, authReturnUrl } from './clerk-config.mjs';
+import { clerkLocalization } from './clerk-localization.mjs';
 
 export function loadClerkScript(document, src, key = '', timeoutMs = 15000) {
   return new Promise((resolve, reject) => {
@@ -29,10 +30,16 @@ function bounded(promise, timeoutMs) {
 
 // Auth only owns the header/session. It never reads answers or renders the check-in.
 export function createClerkAuth({ publishableKey, window: win, document: doc,
-  onChange = () => {}, loadScript = loadClerkScript, timeoutMs = 20000 }) {
+  onChange = () => {}, getLanguage = () => 'en', loadScript = loadClerkScript, timeoutMs = 20000 }) {
   const config = clerkConfig(publishableKey);
   let state = { status: config.enabled ? 'idle' : 'disabled', user: null };
-  let pending, clerk, unsubscribe;
+  let pending, clerk, unsubscribe, loadedLanguage;
+  async function localizeClient(language) {
+    if (language === loadedLanguage || typeof clerk.__internal_updateProps !== 'function') return;
+    const localization = await clerkLocalization(language);
+    await clerk.__internal_updateProps({ options: { localization: localization || {} } });
+    loadedLanguage = language;
+  }
   const update = next => { state = next; onChange(state); };
   const refresh = () => update({ status: clerk.isSignedIn ? 'signed-in' : 'signed-out', user: clerk.user || null });
   async function ready() {
@@ -45,15 +52,19 @@ export function createClerkAuth({ publishableKey, window: win, document: doc,
       if (!win.Clerk) await loadScript(doc, `${origin}/npm/@clerk/clerk-js@6/dist/clerk.browser.js`, config.publishableKey);
       clerk = win.Clerk;
       if (!clerk?.load || !win.__internal_ClerkUICtor) throw new Error('Sign-in did not load.');
-      const returnUrl = authReturnUrl(win.location.href);
+      const returnLanguage = getLanguage();
+      const returnUrl = authReturnUrl(win.location.href, returnLanguage);
+      const localization = await clerkLocalization(returnLanguage);
       await bounded(clerk.load({
         ui: { ClerkUI: win.__internal_ClerkUICtor },
+        ...(localization && { localization }),
         afterSignOutUrl: returnUrl,
         signInForceRedirectUrl: returnUrl,
         signUpForceRedirectUrl: returnUrl,
         telemetry: false,
         appearance: { variables: { colorPrimary: '#2858b8', borderRadius: '0.75rem', fontSize: '1rem', fontFamily: '"DM Sans", system-ui, sans-serif' } }
       }), timeoutMs);
+      loadedLanguage = returnLanguage;
       unsubscribe?.();
       unsubscribe = clerk.addListener(refresh);
       refresh();
@@ -73,10 +84,16 @@ export function createClerkAuth({ publishableKey, window: win, document: doc,
       const client = await ready();
       if (!client) return;
       if (client.isSignedIn) { refresh(); return; }
+      await localizeClient(language).catch(() => {});
       const returnUrl = authReturnUrl(win.location.href, language);
       client.openSignIn({ withSignUp: true, forceRedirectUrl: returnUrl, signUpForceRedirectUrl: returnUrl });
     },
-    async profile() { (await ready())?.openUserProfile(); },
+    async profile() {
+      const client = await ready();
+      if (!client) return;
+      await localizeClient(getLanguage()).catch(() => {});
+      client.openUserProfile();
+    },
     async signOut(language) {
       await (await ready())?.signOut({ redirectUrl: authReturnUrl(win.location.href, language) });
       if (clerk) refresh();

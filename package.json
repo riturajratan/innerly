@@ -21,6 +21,7 @@
     "@clerk/backend": "3.33.1"
   },
   "devDependencies": {
+    "@clerk/localizations": "4.28.0",
     "wrangler": "4.168.0"
   }
 }

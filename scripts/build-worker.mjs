@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-const scripts = ['render-workbook-copy.mjs','render-home.mjs', 'render-mental-home.mjs', 'render-report-demo.mjs', 'render-report-preview.mjs', 'render-seo.mjs'];
+const scripts = ['render-workbook-copy.mjs','render-clerk-localizations.mjs','render-home.mjs', 'render-mental-home.mjs', 'render-report-demo.mjs', 'render-report-preview.mjs', 'render-seo.mjs'];
 for (const script of scripts) execFileSync(process.execPath, [`scripts/${script}`], { stdio: 'inherit' });
 execFileSync(process.execPath, ['--check', 'worker/index.mjs'], { stdio: 'inherit' });
 // Workers serves /auth-config.mjs dynamically from its own public binding.
