@@ -272,12 +272,14 @@ body.mh-home-page{background:#fff;color:#172c50}
  display:block;color:var(--stat-ink);font-size:clamp(1.55rem,3.6vw,3rem);font-weight:800;
  font-variant-numeric:tabular-nums;letter-spacing:-.035em;line-height:1;
 }
+.in-community-stats [data-feedback-example]{font-size:clamp(1rem,2.5vw,2rem)}
 .in-community-stats li span{display:flex;align-items:baseline;gap:8px;overflow-wrap:anywhere}
 .in-community-stats li span::before{content:'';flex:none;width:13px;height:3px;border-radius:3px;background:var(--stat-accent);align-self:center}
 @media(max-width:620px){
  .in-community-stats ul{grid-template-columns:1fr;gap:8px}
  .in-community-stats li{grid-template-columns:minmax(7rem,max-content) minmax(0,1fr);align-items:center;min-height:64px;padding:14px 16px;gap:8px;border-radius:14px}
  .in-community-stats strong{font-size:clamp(1.35rem,5.7vw,1.85rem)}
+ .in-community-stats [data-feedback-example]{font-size:clamp(1.05rem,4.3vw,1.4rem)}
 }
 .in-community-stats+.in-report-section{margin-top:clamp(48px,7vw,82px)}
 [data-home-testimonials]+.in-thought-section{margin-top:clamp(54px,7vw,90px)}

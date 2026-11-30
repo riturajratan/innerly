@@ -29,7 +29,7 @@ packs where available, with custom Urdu and Marathi copy for common Google and
 email sign-in steps. Provider-hosted screens and provider emails have their own
 language settings.
 
-The homepage shows a one-million check-in goal, recent opted-in activity, and
-the number of positive responses approved for public display. The floating
-notice rotates test data every five seconds and labels it in the selected
-language.
+The homepage shows a one-million check-in goal and two labeled test figures.
+The activity card and floating notice share the same five-second test cycle.
+The feedback example stays fixed. Test figures are labeled in the selected
+language and do not enter the recorded aggregates.

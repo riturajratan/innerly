@@ -1,10 +1,10 @@
-import {subscribePublicActivity} from './public-activity.mjs?v=2';
+import {INITIAL_ACTIVITY_EXAMPLE,subscribeActivityExample} from './activity-example.mjs';
 import {activityCopy} from './activity-copy.mjs?v=5';
-import {secondaryCopy} from './site-secondary-copy.mjs';
 import {ANALYTICS_CHOICE} from './analytics.mjs?v=languages-1';
 
 const MINUTE=60_000;
 const CHECKIN_GOAL=1_000_000;
+const EXAMPLE_POSITIVE_FEEDBACK=92_000_000_000;
 let token=null, lastPulse=0;
 
 export function pulseCheckinActivity(){
@@ -25,26 +25,17 @@ export function pulseCheckinActivity(){
 export function mountCommunityStats(root,language){
  const section=root.querySelector('[data-community-stats]');
  if(!section)return ()=>{};
- const totals={
-  active:section.querySelector('[data-total-active]'),
-  positiveFeedback:section.querySelector('[data-total-positive]'),
- };
+ const active=section.querySelector('[data-activity-example]');
  const format=new Intl.NumberFormat(language);
- return subscribePublicActivity(stats=>{
-  for(const [kind,element] of Object.entries(totals)){
-   const value=stats?.[kind];
-   element.textContent=value==null?'—':format.format(value);
-  }
- });
+ return subscribeActivityExample(count=>{active.textContent=format.format(count);});
 }
 
 export function communityStatsMarkup(language){
- const {recent}=secondaryCopy(language);
- const {goal,positiveFeedback}=activityCopy(language);
- const milestone=new Intl.NumberFormat(language).format(CHECKIN_GOAL);
+ const {goal,positiveFeedback,takingTest,testData}=activityCopy(language);
+ const numbers=new Intl.NumberFormat(language);
  return `<section class="in-community-stats" data-community-stats data-nosnippet>
- <ul><li><strong data-checkin-goal>${milestone}</strong><span>${goal}</span></li>
- <li><strong data-total-active>—</strong><span>${recent}</span></li>
- <li><strong data-total-positive>—</strong><span>${positiveFeedback}</span></li></ul>
+ <ul><li><strong data-checkin-goal>${numbers.format(CHECKIN_GOAL)}</strong><span>${goal}</span></li>
+ <li><strong data-activity-example>${numbers.format(INITIAL_ACTIVITY_EXAMPLE)}</strong><span>${testData} · ${takingTest}</span></li>
+ <li><strong data-feedback-example>${numbers.format(EXAMPLE_POSITIVE_FEEDBACK)}</strong><span>${testData} · ${positiveFeedback}</span></li></ul>
  </section>`;
 }

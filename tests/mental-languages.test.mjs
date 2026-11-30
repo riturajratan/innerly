@@ -5,7 +5,6 @@ import {questionBank,questionChoices,makeFlowReport} from '../dist/checkin-flow.
 import {localizedHomeMarkup,localizedPublicMarkup,localizedReportMarkup} from '../dist/localized-views.mjs';
 import {siteCopy} from '../dist/site-copy.mjs';
 import {loadExtendedCopy,localizedGuidance} from '../dist/extended-copy.mjs';
-import {secondaryCopy} from '../dist/site-secondary-copy.mjs';
 import {activityCopy} from '../dist/activity-copy.mjs';
 import {makeDraft,readDraft} from '../dist/checkin-draft.mjs';
 import {quizMarkup,reportMarkup,sampleReport,esc} from '../dist/mental-views.mjs';
@@ -13,10 +12,11 @@ const meta={id:'languages-test',createdAt:'2026-11-08T10:00:00Z'},answers=Array.
 test('localized community cards and extended copy cover every site language',async()=>{
  for(const {code} of languages){
   const home=localizedHomeMarkup(code);
-  const {goal,testData}=activityCopy(code);
-  assert.ok(home.includes(`${new Intl.NumberFormat(code).format(1_000_000)}</strong><span>${goal}</span>`),code);
-  assert.ok(home.includes(secondaryCopy(code).recent),code);
-  assert.ok(testData.trim(),code);
+  const {goal,testData,takingTest,positiveFeedback}=activityCopy(code);
+  const numbers=new Intl.NumberFormat(code);
+  assert.ok(home.includes(`${numbers.format(1_000_000)}</strong><span>${goal}</span>`),code);
+  assert.ok(home.includes(`${numbers.format(24)}</strong><span>${testData} · ${takingTest}</span>`),code);
+  assert.ok(home.includes(`${numbers.format(92_000_000_000)}</strong><span>${testData} · ${positiveFeedback}</span>`),code);
   if(code==='en')continue;
   const copy=await loadExtendedCopy(code);
   assert.ok(copy?.ui['Read the English version'],code);
