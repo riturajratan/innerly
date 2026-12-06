@@ -303,7 +303,39 @@ body.mh-home-page{background:#fff;color:#172c50}
 }
 .in-community-stats+.in-report-section{margin-top:clamp(48px,7vw,82px)}
 [data-home-testimonials]+.in-thought-section{margin-top:clamp(54px,7vw,90px)}
-.in-home .in-charity-label{margin:14px 0 0;text-align:center;color:#566a79;font-size:13px}
+/* A calm neutral base, with one coral accent carrying the giving commitment. */
+.in-giving{display:grid;grid-template-columns:1.16fr 1fr;max-width:1100px;margin:76px auto 0;background:#f7f5ec;border:1px solid #e7e8db;border-radius:28px;overflow:hidden;scroll-margin-top:calc(var(--site-header-height,88px) + 20px)}
+.in-giving-copy{padding:46px 48px 40px;align-self:center;min-width:0}
+.in-home .in-giving-eyebrow{display:flex;align-items:center;gap:9px;font-size:10px;letter-spacing:1.6px;font-weight:700;color:#9f523e;margin:0 0 22px}
+.in-giving-eyebrow svg{width:19px;height:19px}
+.in-home .in-giving h2{font-size:43px;line-height:1.22;letter-spacing:-1.7px;color:#2d4b3e}
+.in-home .in-giving h2 span{color:#73836b}
+.in-home .in-giving-description{font-size:16px;line-height:1.85;color:#687263;max-width:430px;margin-top:23px}
+.in-giving-description strong{font-weight:600;color:#374f3f}
+.in-giving-promise{display:flex;align-items:center;gap:13px;border-top:1px solid #dfdfd0;padding-top:21px;margin-top:28px}
+.in-giving-promise>span{display:grid;place-items:center;flex-shrink:0;width:35px;height:35px;border-radius:50%;background:#eee7d9;color:#a26850;font-size:22px}
+.in-home .in-giving-promise p{font-size:12px;line-height:1.8;color:#7c8273}
+.in-giving-promise strong{font-weight:500;color:#4b5d4b}
+.in-giving-visual{position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px;min-width:0;margin:0;padding:28px 26px 30px;background:#e8ecde;border-left:1px solid #e0e5d5}
+.in-home .in-giving-flower{display:block;width:min(100%,350px);height:auto;overflow:visible}
+.in-giving-percent{font:600 67px 'Plus Jakarta Sans',sans-serif;letter-spacing:-5px;fill:#2d4b3e}
+.in-giving-percent-sign{font-size:43px;letter-spacing:-2px}
+.in-giving-revenue{font:600 9px 'DM Sans',sans-serif;letter-spacing:1.5px;fill:#6c7d62}
+.in-giving-visual figcaption{display:flex;align-items:center;justify-content:center;gap:8px;text-align:center;font-size:11px;line-height:1.6;color:#66755b}
+.in-giving-visual figcaption i{width:7px;height:7px;border-radius:50%;background:#cb664e;flex-shrink:0}
+@media(max-width:1000px){.in-giving-copy{padding:36px 30px}.in-home .in-giving h2{font-size:36px}.in-giving-visual{padding:25px 20px}}
+@media(max-width:700px){
+ .in-giving{grid-template-columns:1fr;margin-top:48px;border-radius:22px}
+ .in-giving-copy{padding:29px 25px 26px}
+ .in-home .in-giving-eyebrow{font-size:9px;margin-bottom:17px;letter-spacing:1.1px}
+ .in-home .in-giving h2{font-size:32px;letter-spacing:-1.1px;line-height:1.25}
+ .in-home .in-giving-description{font-size:14px;margin-top:17px;line-height:1.8}
+ .in-giving-promise{padding-top:17px;margin-top:21px}
+ .in-giving-visual{padding:18px 22px 22px;gap:9px;border-left:0;border-top:1px solid #e0e5d5}
+ .in-home .in-giving-flower{max-width:225px}
+ .in-giving-visual figcaption{font-size:10px}
+}
+@media(max-width:360px){.in-giving-copy{padding:26px 20px}.in-home .in-giving h2{font-size:28px}.in-giving-revenue{font-size:8px}}
 /* Homepage hero: the existing animated mind illustration beside the heading. */
 .in-hero.in-hero-waves{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:center;text-align:start;background:#f3f7ff}
 .in-hero-waves .in-hero-copy{padding:48px 0 40px 42px;min-width:0}

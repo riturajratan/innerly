@@ -1,3 +1,4 @@
+import {homeGivingMarkup} from './home-giving.mjs?v=2';
 import {createHomeReportDemo} from './home-report-demo.mjs?v=1';
 import {mindTopicExplorerMarkup,bindMindTopicExplorer} from './mind-topic-explorer.mjs?v=near-content-8';
 import {communityStatsMarkup} from './community-stats.mjs?v=compact-1';
@@ -83,7 +84,7 @@ export function innerlyHome({language='en'}={}){
   </div>
  </section>
  <div data-home-testimonials></div>
- <p class="in-charity-label">${say(l,'Mental-health charity','मानसिक स्वास्थ्य चैरिटी')}</p>
+ ${homeGivingMarkup(l)}
  <section class="in-journey"><div><p class="in-eyebrow">${say(l,'JUST A FEW MINUTES FOR YOU','कुछ मिनट, सिर्फ़ आपके लिए')}</p><h2>${say(l,'Small steps. <br><span>Your own pace.</span>','छोटे कदम। <br><span>आपकी अपनी गति।</span>')}</h2><p>${say(l,'Save & take a break whenever you need.','जब चाहें, जवाब सेव करें और विराम लें।')}</p></div><ol class="in-journey-steps">${[['Answer honestly','Choose what feels true in everyday life.','सच्चे मन से जवाब दें','जो रोज़मर्रा की ज़िंदगी में आप पर लागू हो, चुनें।','book'],['Notice your patterns','See your responses across six areas.','अपने तरीकों को पहचानें','छह पहलुओं में अपने जवाब देखें।','chart'],['Take a reflection with you','Choose one thing you’d like to explore.','सोचने के लिए एक बात चुनें','जिस बात को समझना चाहें, उससे शुरू करें।','leaf']].map(([en,text,hi,htext,icon],j)=>`<li><span>${homeIcon(icon)}</span><div><small>0${j+1}</small><h3>${say(l,en,hi)}</h3><p>${say(l,text,htext)}</p></div></li>`).join('')}</ol></section>
  <section class="in-invitation"><span class="in-invite-spark" aria-hidden="true">✳</span><div><p class="in-eyebrow">${say(l,'YOU DON’T HAVE TO HAVE IT ALL FIGURED OUT','सब कुछ समझ लेना ज़रूरी नहीं')}</p><h2>${say(l,'A good place to start?<br><span>Right where you are.</span>','शुरुआत कहाँ से करें?<br><span>जहाँ आप अभी हैं।</span>')}</h2></div><div>${start(l)}<p>${say(l,'36 questions. One moment for you.','36 सवाल। कुछ पल आपके लिए।')}</p></div></section>
 </div>`;
