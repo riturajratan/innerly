@@ -36,7 +36,7 @@ test('challenge wording keeps its meaning when an answer changes, without treati
 
 test('the sample page has six accessible category bars, text answers, and explicit fictional data',()=>{
  const html=reportConceptPage();
- assert.equal((html.match(/class="six-area-bar" role="img"/g)||[]).length,6);
+ assert.equal((html.match(/class="six-area-bar" role="group"/g)||[]).length,6);
  assert.equal((html.match(/data-report-area-note/g)||[]).length,6);
   assert.equal((html.match(/class="category-graph"/g)||[]).length,6);
   assert.equal((html.match(/class="category-response-bar"/g)||[]).length,36);

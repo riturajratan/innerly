@@ -53,3 +53,14 @@ test('invalid edits are rejected before recalculation',()=>{
  const answers=sampleReportData().report.answers;
  for(const [index,value] of [[-1,1],[36,1],[1,5],[1,null],[1,'3']])assert.throws(()=>exploreReportAnswer(answers,index,value));
 });
+
+test('the initial report leads with one graph and keeps all drill-down panels closed',()=>{
+ const html=consolidatedReportMarkup(sampleReportData().report);
+ assert.equal((html.match(/data-report-chart/g)||[]).length,1);
+ assert.match(html,/id="report-findings"[^>]*hidden/);
+ assert.match(html,/class="six-report-notes" hidden/);
+ assert.match(html,/id="report-answer-lab" hidden/);
+ assert.doesNotMatch(html,/report-summary-nav|Start with the overview/);
+ assert.equal((html.match(/data-report-group="/g)||[]).length,3);
+ assert.ok((html.match(/data-report-segment="/g)||[]).length>=6);
+});

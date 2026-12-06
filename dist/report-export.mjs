@@ -18,6 +18,7 @@ export function reportExportDocument({mode,language='en',intro,overview,summary,
 function copySection(node){
  if(!node)throw new Error('The report is still loading.');
  const clone=node.cloneNode(true);
+ clone.removeAttribute('hidden');
  return clone.outerHTML;
 }
 
