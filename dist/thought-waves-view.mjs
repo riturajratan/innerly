@@ -11,7 +11,7 @@ const labels = [
   [14, .65, 73, 60, 'Rest', 'आराम']
 ];
 
-export const thoughtTopics=labels.map(([strand,position,x,y,en,hi])=>({key:en.toLowerCase(),label:[en,hi]}));
+export const thoughtTopics=labels.map(([strand,position,x,y,en,hi])=>({key:en.toLowerCase(),label:[en,hi],strand,position}));
 
 export function thoughtWavesMarkup(language, headingId) {
   const hi = language === 'hi';

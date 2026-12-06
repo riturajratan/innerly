@@ -3,7 +3,7 @@ import {currentProfileMarkup} from './current-profile.mjs?v=4';
 import {answerInterpretation} from './answer-interpretations.mjs?v=1';
 import {reportHighlightsMarkup,consolidatedDetailsMarkup} from './consolidated-insights.mjs?v=8';
 import {siteHeaderMarkup} from './site-header-view.mjs?v=brand-1';
-import {consolidatedReportMarkup,areaNotesMarkup,answerRecordMarkup,reflectionProfileMarkup,sixAreaChartMarkup} from './six-area-report.mjs';
+import {consolidatedReportMarkup,areaNotesMarkup,answerRecordMarkup,reflectionProfileMarkup,sixAreaChartMarkup} from './six-area-report.mjs?v=reflection-map-3';
 import {workbookDimensions, workbookQuestions, workbookChoices, completeStoredWorkbook, completeWorkbook, makeWorkbookReport} from './innerly-v1-model.mjs?v=languages-1';
 import {workbookAreaGuidance} from './innerly-v1-guidance.mjs?v=report-5';
 
@@ -96,7 +96,7 @@ export function reportConceptPage(){
  <link rel="stylesheet" href="mental.css"><link rel="stylesheet" href="site-header.css?v=layout-3"><link rel="stylesheet" href="six-area-report.css?v=2"><link rel="stylesheet" href="report-export.css?v=six-areas-1"></head><body>
  <a class="mh-skip-link" href="#report">Skip to report</a>${siteHeaderMarkup()}
  <main id="report" class="six-report">
- <header class="six-report-header" data-report-intro><h1>Sample reflection report</h1><p>Fictional responses.</p></header>
+ <header class="six-report-header" data-report-intro><h1>Sample reflection report</h1><p>Fictional responses. Your full report includes strengths, areas to work on and practical next steps.</p></header>
  <div class="six-report-actions six-preview-controls"><label>Sample responses <select id="sample-profile">${Object.entries(sampleProfiles).map(([id,p])=>`<option value="${id}">${p.name}</option>`).join('')}</select></label>
  <a class="mh-primary" href="/?start=1">Start your check-in</a><button class="mh-secondary" data-print>Print / PDF</button></div>
  <div data-sample-content>${sampleConceptContent(sampleProfiles.everyday.answers)}</div></main>

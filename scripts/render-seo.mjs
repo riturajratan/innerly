@@ -70,3 +70,6 @@ for(const file of await readdir('dist')){
 }
 await writeFile('dist/sitemap.xml',`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${Object.values(pages).map(page=>`  <url><loc>${base+page.path}</loc><lastmod>${['/how-it-works','/terms'].includes(page.path)?'2026-11-26':'2026-11-28'}</lastmod></url>`).join('\n')}\n</urlset>\n`);
 console.log('Rendered public information pages, canonical metadata, site identity and sitemap.');
+
+const {renderSiteTheme}=await import('./render-site-theme.mjs');
+await renderSiteTheme();

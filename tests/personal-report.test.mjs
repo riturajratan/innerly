@@ -15,11 +15,11 @@ test('only valid workbook reports enter the compact personal report',()=>{
  assert.throws(()=>personalReportMarkup({...make(),answers:Array(36).fill(null)}));
 });
 
-test('personal reports show six category bars and one insight per area with an optional text-only answer record',()=>{
+test('personal reports show six map areas and one insight per area with an optional text-only answer record',()=>{
  for(const l of ['en','hi']){
   const report=make(),before=structuredClone(report),html=personalReportMarkup(report,[],l);
   assert.match(html,/data-report-profile/);
-  assert.equal((html.match(/class="six-area-bar"/g)||[]).length,6);
+  assert.equal((html.match(/class="reflection-map-area"/g)||[]).length,6);
   assert.equal((html.match(/data-report-area-note/g)||[]).length,6);
   assert.equal((html.match(/class="category-graph"/g)||[]).length,6);
   assert.equal((html.match(/class="category-response-bar"/g)||[]).length,36);
@@ -36,7 +36,7 @@ test('old reports with unanswered questions use the compact layout and preserve 
  archived.answers.splice(0,6,...Array(6).fill('skip'));
  const html=personalReportMarkup(archived);
  assert.match(html,/0 \/ 6/);
- assert.equal((html.match(/class="six-area-bar"/g)||[]).length,6);
+ assert.equal((html.match(/class="reflection-map-area"/g)||[]).length,6);
  assert.doesNotMatch(html,/NaN|undefined|chart-mark|qe-row/);
 });
 

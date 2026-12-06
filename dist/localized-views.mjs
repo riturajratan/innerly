@@ -4,7 +4,7 @@ import {narrative} from './site-narrative.mjs';
 import {questionnaireLocale} from './innerly-v1-model.mjs';
 import {conceptSampleReport,reportSnapshot,escapeHTML as esc,sampleProfiles} from './report-concept-view.mjs';
 import {communityStatsMarkup} from './community-stats.mjs?v=compact-1';
-import {consolidatedReportMarkup,areaNotesMarkup,answerRecordMarkup,fillAreaGuidance,reflectionProfileMarkup,sixAreaChartMarkup} from './six-area-report.mjs';
+import {consolidatedReportMarkup,areaNotesMarkup,answerRecordMarkup,fillAreaGuidance,reflectionProfileMarkup,sixAreaChartMarkup} from './six-area-report.mjs?v=reflection-map-3';
 
 export const usesLocalizedView=language=>language!=='en'&&language!=='hi';
 const numbers=language=>new Intl.NumberFormat(language);

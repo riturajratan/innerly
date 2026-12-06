@@ -1,4 +1,4 @@
-import {activityCopy} from './activity-copy.mjs?v=7';
+import {activityCopy} from './activity-copy.mjs?v=8';
 import {INITIAL_ACTIVITY_EXAMPLE,subscribeActivityExample} from './activity-example.mjs?v=upward-1';
 
 const DISMISSED='kym-activity-dismissed';

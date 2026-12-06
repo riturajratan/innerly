@@ -62,7 +62,7 @@ export function createClerkAuth({ publishableKey, window: win, document: doc,
         signInForceRedirectUrl: returnUrl,
         signUpForceRedirectUrl: returnUrl,
         telemetry: false,
-        appearance: { variables: { colorPrimary: '#2858b8', borderRadius: '0.75rem', fontSize: '1rem', fontFamily: '"DM Sans", system-ui, sans-serif' } }
+        appearance: { variables: { colorPrimary: doc.documentElement?.dataset?.siteTheme==='sage'?'#b74935':'#2858b8', borderRadius: '0.75rem', fontSize: '1rem', fontFamily: '"DM Sans", system-ui, sans-serif' } }
       }), timeoutMs);
       loadedLanguage = returnLanguage;
       unsubscribe?.();

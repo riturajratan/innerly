@@ -34,9 +34,9 @@ test('challenge wording keeps its meaning when an answer changes, without treati
  answers[6]='skip';assert.throws(()=>reportSnapshot(answers));
 });
 
-test('the sample page has six accessible category bars, text answers, and explicit fictional data',()=>{
+test('the sample page has six accessible map areas, text answers, and explicit fictional data',()=>{
  const html=reportConceptPage();
- assert.equal((html.match(/class="six-area-bar" role="group"/g)||[]).length,6);
+ assert.equal((html.match(/class="reflection-map-area" role="button"/g)||[]).length,6);
  assert.equal((html.match(/data-report-area-note/g)||[]).length,6);
   assert.equal((html.match(/class="category-graph"/g)||[]).length,6);
   assert.equal((html.match(/class="category-response-bar"/g)||[]).length,36);

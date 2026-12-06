@@ -18,13 +18,13 @@ test('demo presets create valid, independent fictional reports and a matching-la
  const a=sampleReportData('en','mixed'),b=sampleReportData('en','sometimes');assert.notDeepEqual(a.report.answers,b.report.answers);
 });
 
-test('direct sample has fictional responses, six category bars, and no save action',()=>{
+test('direct sample has fictional responses, six map areas, and no save action',()=>{
  for(const language of ['en','hi']){
   const data=sampleReportData(language,'mixed');
   const html=sampleReportMarkup({...data,language});
   assert.doesNotMatch(html,/data-action="save"|undefined|NaN|data-graphic-question|qe-row/);
   assert.equal((html.match(/data-sample-preset=/g)||[]).length,3);
-  assert.equal((html.match(/class="six-area-bar"/g)||[]).length,6);
+  assert.equal((html.match(/class="reflection-map-area"/g)||[]).length,6);
   assert.equal((html.match(/class="category-graph"/g)||[]).length,6);
   assert.equal((html.match(/class="category-response-bar"/g)||[]).length,36);
   assert.equal((html.match(/class="category-response-line"/g)||[]).length,6);

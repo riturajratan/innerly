@@ -1,6 +1,6 @@
 import {validWorkbookReport} from './innerly-v1-model.mjs?v=languages-1';
 import {reportSnapshot,icon,escapeHTML as esc} from './report-concept-view.mjs?v=highlights-1';
-import {consolidatedReportMarkup,areaNotesMarkup,answerRecordMarkup,reflectionProfileMarkup,sixAreaChartMarkup} from './six-area-report.mjs';
+import {consolidatedReportMarkup,areaNotesMarkup,answerRecordMarkup,reflectionProfileMarkup,sixAreaChartMarkup} from './six-area-report.mjs?v=reflection-map-3';
 
 const say=(l,en,hi)=>l==='hi'?hi:en;
 export const usesPersonalReport=validWorkbookReport;

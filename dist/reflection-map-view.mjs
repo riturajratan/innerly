@@ -1,0 +1,30 @@
+const escape=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const point=(radius,angle)=>[220+radius*Math.cos(angle*Math.PI/180),220+radius*Math.sin(angle*Math.PI/180)];
+const sector=(start,end)=>{const a=point(157,start),b=point(157,end),c=point(80,end),d=point(80,start);return `M${a} A157 157 0 0 1 ${b} L${c} A80 80 0 0 0 ${d} Z`;};
+function lines(label){
+ const words=label.split(' '),result=[''];
+ for(const word of words){if(result.at(-1).length+word.length+(result.at(-1)?1:0)>14&&result.length<3)result.push(word);else result[result.length-1]+=(result.at(-1)?' ':'')+word;}
+ return result;
+}
+
+export function reflectionMapMarkup(snapshot,{names,labels,language='en',answersLabel='answers',mapLabel='Your answers across six areas'}){
+ const number=new Intl.NumberFormat(language),answered=snapshot.items.filter(item=>item.category!=='unanswered').length;
+ return `<div class="reflection-map-visual"><svg class="reflection-map" viewBox="0 0 440 440" role="group" aria-label="${escape(mapLabel)}">
+ <circle class="reflection-map-guide" cx="220" cy="220" r="167"/>
+ ${snapshot.areas.map((area,index)=>{
+  const start=-120+index*60,angle=start+30,[x,y]=point(207,angle),name=names[index];
+  const counts={support:area.supports.length,focus:area.focuses.length,varies:area.varies.length};
+  const description=`${name} · ${Object.entries(counts).map(([key,value])=>`${labels[key]}: ${number.format(value)}`).join(', ')}`;
+  const text=lines(name),labelY=y-(text.length-1)*7;
+  return `<a class="reflection-map-area" role="button" href="#area-${index}" data-report-area="${index}" aria-label="${escape(description)}">
+   <path class="reflection-map-sector" d="${sector(start+3,start+57)}"/>
+   <g class="reflection-map-dots" aria-hidden="true">${area.items.map((item,i)=>{
+    const [cx,cy]=point(i<3?108:138,start+15+(i%3)*15);
+    return `<circle class="reflection-map-dot ${item.category}" data-map-question="${item.index}" data-map-category="${item.category}" cx="${cx.toFixed(2)}" cy="${cy.toFixed(2)}" r="8.5"><title>${escape(`${item.id} · ${item.response||'–'} · ${labels[item.category]||'–'}`)}</title></circle>`;
+   }).join('')}</g>
+   <text class="reflection-map-area-label" x="${x.toFixed(2)}" y="${labelY.toFixed(2)}" text-anchor="middle">${text.map((line,i)=>`<tspan x="${x.toFixed(2)}" dy="${i?15:0}" ${line.length>18?'textLength="107" lengthAdjust="spacingAndGlyphs"':''}>${escape(line)}</tspan>`).join('')}</text>
+  </a>`;
+ }).join('')}
+ <g class="reflection-map-center" aria-hidden="true"><circle cx="220" cy="220" r="65"/><text class="reflection-map-total" x="220" y="225" text-anchor="middle">${number.format(answered)}</text><text class="reflection-map-center-label" x="220" y="249" text-anchor="middle">${escape(answersLabel)}</text></g>
+ </svg></div>`;
+}

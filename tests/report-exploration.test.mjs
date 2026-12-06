@@ -39,6 +39,22 @@ test('all evidence links have an editor, and all 36 questions contribute once to
  assert.deepEqual(currentProfile(after).signals.flatMap(signal=>signal.items.map(item=>item.index)).sort((a,b)=>a-b),Array.from({length:36},(_,i)=>i));
 });
 
+test('the visible next step follows the priority answer and changes after that answer is improved',()=>{
+ const report=sampleReportData().report,original=structuredClone(report);
+ const nextStep=html=>html.match(/<section class="report-next-step[^"]*"[\s\S]*?<\/section>/)?.[0];
+ const before=nextStep(consolidatedReportMarkup(report));
+ assert.ok(before);
+ assert.match(before,/data-next-step-source="31"/);
+ assert.match(before,/data-source-question="31"/);
+ assert.match(before,/Separate what you can control/);
+ const update=exploreReportAnswer(report.answers,31,0);
+ const after=nextStep(consolidatedReportMarkup({...report,answers:update.answers},'en',{original:report.answers}));
+ assert.notEqual(after,before);
+ assert.doesNotMatch(after,/data-source-question="31"/);
+ assert.match(after,/Write down the repeating thought/);
+ assert.deepEqual(report,original);
+});
+
 test('missing responses remain separate, can be explored, and original answers remain recoverable',()=>{
  const report=sampleReportData().report;report.answers[0]='skip';
  const update=exploreReportAnswer(report.answers,0,0);
@@ -64,5 +80,6 @@ test('the initial report leads with one graph and keeps all drill-down panels cl
  assert.match(html,/id="report-answer-lab" hidden/);
  assert.doesNotMatch(html,/report-summary-nav|Start with the overview/);
  assert.equal((html.match(/data-report-group="/g)||[]).length,3);
- assert.ok((html.match(/data-report-segment="/g)||[]).length>=6);
+ assert.equal((html.match(/data-report-area="/g)||[]).length,6);
+ assert.equal((html.match(/data-map-question="/g)||[]).length,36);
 });

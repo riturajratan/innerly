@@ -57,11 +57,54 @@ function curvePoint([start, first, second, end], t) {
   );
 }
 
+export function thoughtWaveRoute(strand){
+ if(!Number.isInteger(strand)||strand<0||strand>=incomingHeights.length+outgoingHeights.length)return null;
+ const incoming=strand<incomingHeights.length,index=incoming?strand:strand-incomingHeights.length;
+ return {kind:incoming?'incoming':'outgoing',index,radius:ringFor(index)};
+}
+
 export function mountThoughtWaves(figure, {pagePaused = false, strongerStrokes = false} = {}) {
   const canvas = figure?.querySelector('canvas');
   const context = canvas?.getContext('2d');
   if (!context) return null;
 
+  const focusCanvas=document.createElement('canvas');focusCanvas.className='thought-focus';focusCanvas.width=canvas.width;focusCanvas.height=canvas.height;focusCanvas.setAttribute('aria-hidden','true');canvas.after(focusCanvas);
+  const focusContext=focusCanvas.getContext('2d');
+  let activeSelection=null;
+  let waveConnections=[];
+  function readSelection(){
+    waveConnections=[...figure.querySelectorAll('[data-wave-topic]')].flatMap(label=>{
+      const route=thoughtWaveRoute(Number(label.dataset.strand));
+      return route?[{...route,key:label.dataset.waveTopic,position:Number(label.dataset.position),selected:label.classList.contains('is-selected'),color:getComputedStyle(label).getPropertyValue('--thought-accent').trim()||blue}]:[];
+    });
+    activeSelection=waveConnections.find(wave=>wave.selected)||null;
+    if(activeSelection){focusCanvas.dataset.activeWave=activeSelection.key;focusCanvas.dataset.activeStrand=String(activeSelection.kind==='incoming'?activeSelection.index:activeSelection.index+incomingHeights.length);focusCanvas.style.setProperty('--active-wave-color',activeSelection.color);}
+    else{delete focusCanvas.dataset.activeWave;delete focusCanvas.dataset.activeStrand;}
+  }
+  function drawFocus(time,animate,incoming,outgoing){
+    if(!focusContext)return;
+    const ctx=focusContext;ctx.clearRect(0,0,focusCanvas.width,focusCanvas.height);
+    waveConnections.forEach((wave,index)=>{
+      const route=wave.kind==='incoming'?incoming[wave.index]:outgoing[wave.index];
+      let pointAt;
+      if(wave.kind==='incoming'){
+        pointAt=t=>t<.65?curvePoint(route.curve,t/.65):ringPoint(wave.radius,route.entryAngle+(t-.65)/.35*turn*.9);
+      }else{
+        const partner=incoming[wave.index<incoming.length?wave.index:wave.index-radii.length];
+        const end=wave.index%2===0?route.exitAngle:route.exitAngle+turn;
+        pointAt=t=>t<.35?ringPoint(wave.radius,partner.entryAngle+(end-partner.entryAngle)*t/.35):route.pointAt((t-.35)/.65);
+      }
+      // Only a short, fading section travels along each wave. Keep the original
+      // line weight: the connection is communicated by colour, not a thick track.
+      const progress=animate?(time/(6500+(index%4)*450)+index*.117+.3)%1:wave.kind==='incoming'?.65*wave.position:.35+.65*wave.position;
+      const tail=Math.max(0,progress-.085),start=pointAt(tail),end=pointAt(progress);
+      const gradient=ctx.createLinearGradient(...start,...end);
+      gradient.addColorStop(0,'transparent');gradient.addColorStop(.5,wave.color);gradient.addColorStop(.78,wave.color);gradient.addColorStop(1,'transparent');
+      ctx.save();ctx.lineCap='round';ctx.lineJoin='round';ctx.lineWidth=3;ctx.strokeStyle=gradient;ctx.globalAlpha=wave.selected?.95:.7;ctx.beginPath();ctx.moveTo(...start);
+      for(let step=1;step<=32;step++)ctx.lineTo(...pointAt(tail+(progress-tail)*step/32));
+      ctx.stroke();ctx.restore();
+    });
+  }
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const listeners = new AbortController();
   const image = figure.querySelector('img');
@@ -186,7 +229,7 @@ export function mountThoughtWaves(figure, {pagePaused = false, strongerStrokes =
       }
     }
 
-    if (animate) {
+    if (animate && !waveConnections.length) {
       outgoing.forEach(({pointAt, ring, exitAngle, progress}, index) => {
         const {curve: incomingCurve, entryAngle} = incoming[index < incoming.length ? index : index - radii.length];
         const ringEndAngle = index % 2 === 0 ? exitAngle : exitAngle + Math.PI * 2;
@@ -232,6 +275,7 @@ export function mountThoughtWaves(figure, {pagePaused = false, strongerStrokes =
     }
     context.globalAlpha = 1;
     if (animate) drawProfileLight(time);
+    drawFocus(time,animate,incoming,outgoing);
   }
 
   function draw(time) {
@@ -264,6 +308,9 @@ export function mountThoughtWaves(figure, {pagePaused = false, strongerStrokes =
   else image.addEventListener('load', prepareOutline, options);
   reducedMotion.addEventListener('change', updateMotion, options);
   document.addEventListener('visibilitychange', updateMotion, options);
+  readSelection();
+  const selectionObserver=new MutationObserver(()=>{readSelection();updateMotion();});
+  selectionObserver.observe(figure,{subtree:true,attributes:true,attributeFilter:['class']});
   updateMotion();
 
   return {
@@ -274,6 +321,7 @@ export function mountThoughtWaves(figure, {pagePaused = false, strongerStrokes =
     destroy() {
       cancelAnimationFrame(frame);
       observer.disconnect();
+      selectionObserver.disconnect();focusCanvas.remove();
       listeners.abort();
     }
   };

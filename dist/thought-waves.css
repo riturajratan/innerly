@@ -86,3 +86,6 @@
 @media (max-width: 620px) {
   .in-thought-heading { flex-direction: column; align-items: flex-start; }
 }
+
+/* Travelling wave accents retain the chip colours without filtering the gradient. */
+.thought-focus{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;filter:none;mask-image:linear-gradient(to right,transparent,#000 5%,#000 95%,transparent)}

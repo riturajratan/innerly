@@ -1,5 +1,5 @@
-import {bindReportExploration} from './report-exploration.mjs?v=1';
-import {sampleConceptContent,sampleProfiles} from './report-concept-view.mjs?v=six-areas-1';
+import {bindReportExploration} from './report-exploration.mjs?v=reflection-map-3';
+import {sampleConceptContent,sampleProfiles} from './report-concept-view.mjs?v=reflection-map-3';
 import {createReportExporter} from './report-export.mjs?v=six-areas-1';
 
 const root=document.querySelector('#report');

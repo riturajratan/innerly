@@ -1,4 +1,4 @@
-import {consolidatedReportMarkup,fillAreaGuidance} from './six-area-report.mjs';
+import {consolidatedReportMarkup,fillAreaGuidance} from './six-area-report.mjs?v=reflection-map-3';
 import {reportSnapshot} from './report-concept-view.mjs';
 import {siteCopy} from './site-copy.mjs';
 
@@ -15,7 +15,22 @@ export function exploreReportAnswer(answers,index,value,language='en'){
 }
 
 export function bindReportExploration(root){
- const showQuestions=(container,indices,{selection='',focusIndex}={})=>{
+ const fitInspector=container=>{
+  const panel=container.querySelector('.report-side-panel');
+  if(!panel||panel.hidden)return;
+  if(window.matchMedia('(min-width:701px)').matches){
+   const bottom=container.querySelector('.report-workspace').getBoundingClientRect().bottom;
+   panel.style.maxHeight=`${Math.max(240,Math.min(window.innerHeight-134,bottom-110))}px`;
+  }else panel.style.removeProperty('max-height');
+ };
+ let fitFrame=0;
+ const queueFit=()=>{
+  if(fitFrame)return;
+  fitFrame=requestAnimationFrame(()=>{fitFrame=0;root.querySelectorAll('[data-consolidated-report]').forEach(fitInspector);});
+ };
+ window.addEventListener('scroll',queueFit,{passive:true});
+ window.addEventListener('resize',queueFit);
+ const showQuestions=(container,indices,{selection='',focusIndex,align=true}={})=>{
   container.dataset.reportSelection=JSON.stringify(indices);
   container.dataset.reportHighlight=selection;
   container.querySelector('.report-side-panel').hidden=false;
@@ -24,13 +39,23 @@ export function bindReportExploration(root){
   for(const area of container.querySelectorAll('[data-source-area]')){
    area.hidden=![...area.querySelectorAll('[data-source-index]')].some(article=>!article.hidden);
    area.open=!area.hidden;
+   const count=area.querySelector("[data-source-count]");
+   if(count)count.textContent=String([...area.querySelectorAll("[data-source-index]")].filter(article=>!article.hidden).length);
   }
   for(const mark of container.querySelectorAll('[data-report-segment],[data-report-group],[data-report-area]')){
    const key=mark.dataset.reportSegment??mark.dataset.reportGroup??`area-${mark.dataset.reportArea}`;
    mark.setAttribute('aria-pressed',String(key===selection));
   }
+  for(const dot of container.querySelectorAll('[data-map-question]'))dot.classList.toggle('is-current',Number(dot.dataset.mapQuestion)===focusIndex);
   const title=container.querySelector('[data-question-panel-title]');
   title.textContent=container.dataset.reportLanguage==='hi'?`संबंधित सवाल · ${indices.length}`:`Related questions · ${indices.length}`;
+  // A next-step link can be near the bottom of the graph. Keep the inspector
+  // heading below the site header without moving the user's page position.
+  fitInspector(container);
+  if(align&&window.matchMedia('(max-width:700px)').matches){
+   const top=container.querySelector('.report-workspace').getBoundingClientRect().top+window.scrollY-132;
+   window.scrollTo({top:Math.max(0,top),behavior:'instant'});
+  }
   if(focusIndex!==undefined)container.querySelector(`[data-report-answer="${focusIndex}"]`)?.focus({preventScroll:true});
  };
  const selectGroup=(container,group,area)=>{
@@ -49,17 +74,20 @@ export function bindReportExploration(root){
   template.innerHTML=consolidatedReportMarkup({answers,version},language,{original,changeMessage:message});
   const next=template.content.firstElementChild;
   container.replaceWith(next);
-  if(indices)showQuestions(next,indices,{selection,focusIndex});
+  if(indices)showQuestions(next,indices,{selection,focusIndex,align:false});
   next.querySelector('.report-side-panel').scrollTop=panelScroll;
   if(focusIndex===undefined)next.querySelector('[data-report-group]')?.focus({preventScroll:true});
   window.scrollTo({top:y,behavior:'instant'});
-  const row=next.querySelectorAll('.six-area-rows>li')[Math.floor(focusIndex/6)];
-  if(row&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches)row.animate([{background:'#e1f2e9'},{background:'transparent'}],{duration:900});
+  const row=next.querySelector(`[data-map-question="${focusIndex}"]`);
+  if(row&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches)row.animate([{opacity:.2,transform:'scale(.8)'},{opacity:1,transform:'scale(1)'}],{duration:650});
   fillAreaGuidance(next,reportSnapshot(answers,language,{allowSkips:true}),language);
  };
+ root.addEventListener('keydown',event=>{
+  if(event.key===' '&&event.target.matches('.reflection-map-area')){event.preventDefault();event.target.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true}));}
+ });
  root.addEventListener('click',event=>{
   const close=event.target.closest('[data-report-close]');
-  if(close){const container=close.closest('[data-consolidated-report]');container.querySelector('.report-side-panel').hidden=true;delete container.dataset.reportSelection;delete container.dataset.reportHighlight;for(const mark of container.querySelectorAll('[aria-pressed]'))mark.setAttribute('aria-pressed','false');container.querySelector('[data-report-group]')?.focus({preventScroll:true});return;}
+  if(close){const container=close.closest('[data-consolidated-report]');container.querySelector('.report-side-panel').hidden=true;delete container.dataset.reportSelection;delete container.dataset.reportHighlight;for(const mark of container.querySelectorAll('[aria-pressed]'))mark.setAttribute('aria-pressed','false');for(const dot of container.querySelectorAll('.reflection-map-dot.is-current'))dot.classList.remove('is-current');container.querySelector('[data-report-group]')?.focus({preventScroll:true});return;}
   const group=event.target.closest('[data-report-group]');
   if(group){selectGroup(group.closest('[data-consolidated-report]'),group.dataset.reportGroup);return;}
   const segment=event.target.closest('[data-report-segment]');
@@ -67,7 +95,7 @@ export function bindReportExploration(root){
   const area=event.target.closest('[data-report-area]');
   if(area){event.preventDefault();const index=Number(area.dataset.reportArea);showQuestions(area.closest('[data-consolidated-report]'),Array.from({length:6},(_,i)=>index*6+i),{selection:`area-${index}`});return;}
   const source=event.target.closest('[data-source-question]');
-  if(source){const container=source.closest('[data-consolidated-report]');if(container){event.preventDefault();const index=Number(source.dataset.sourceQuestion);showQuestions(container,[index],{focusIndex:index});}return;}
+  if(source){const container=source.closest('[data-consolidated-report]');if(container){event.preventDefault();const index=Number(source.dataset.sourceQuestion);showQuestions(container,[index],{selection:`area-${Math.floor(index/6)}`,focusIndex:index});}return;}
   const reset=event.target.closest('[data-report-reset]');
   if(reset){const container=reset.closest('[data-consolidated-report]');replace(container,JSON.parse(container.dataset.reportOriginal),container.dataset.reportLanguage==='hi'?'मूल जवाब वापस आ गए।':'Original answers restored.');}
  });

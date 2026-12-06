@@ -1,9 +1,9 @@
-import {homeGivingMarkup} from './home-giving.mjs?v=2';
+import {homeGivingMarkup} from './home-giving.mjs?v=3';
 import {createHomeReportDemo} from './home-report-demo.mjs?v=1';
 import {mindTopicExplorerMarkup,bindMindTopicExplorer} from './mind-topic-explorer.mjs?v=near-content-8';
 import {communityStatsMarkup} from './community-stats.mjs?v=compact-1';
 import {responseGaugeMarkup} from './response-gauge.mjs?v=5';
-import {thoughtWavesMarkup} from './thought-waves-view.mjs?v=clickable-1';
+import {thoughtWavesMarkup} from './thought-waves-view.mjs?v=focus-1';
 import {sampleReportData} from './sample-report.mjs';
 import {questionGuidance} from './innerly-v1-guidance.mjs';
 import {questionnaireLocale,workbookQuestions} from './innerly-v1-model.mjs?v=languages-1';
@@ -75,7 +75,7 @@ export function innerlyHome({language='en'}={}){
  <section class="in-report-section" id="mh-report-preview" aria-labelledby="in-report-heading">
   <div class="in-section-heading">
    <h2 id="in-report-heading">${say(l,'Your inner world. <br><span>A little easier to see.</span>','आपके मन की दुनिया। <br><span>अब थोड़ी और साफ़।</span>')}</h2>
-   <p>${say(l,'See how 36 answers become a picture of your strengths, patterns and next steps.','देखें कि 36 जवाबों से आपकी ताकतों, आदतों और अगले कदमों की तस्वीर कैसे बनती है।')}</p>
+   <p>${say(l,'Understand your strengths, see what you could work on, and get practical next steps to try.','अपनी मजबूतियाँ समझें, जानें कि किस पर काम कर सकते हैं, और आज़माने के लिए व्यावहारिक अगले कदम पाएँ।')}</p>
   </div>
   <div class="in-report-workspace">
    <div class="in-paper-head"><strong>${homeIcon('chart')} ${say(l,'Wellbeing report','वेलबीइंग रिपोर्ट')}</strong><a class="in-sample-badge" href="report-preview.html">${say(l,'SAMPLE REPORT','उदाहरण रिपोर्ट')} <span aria-hidden="true">↗</span></a></div>
