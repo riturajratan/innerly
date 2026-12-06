@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {makeWorkbookReport,workbookQuestions} from '../dist/innerly-v1-model.mjs';
-import {usesPersonalReport,personalReportMarkup,personalQuestionMarkup} from '../dist/personal-report-view.mjs';
+import {usesPersonalReport,personalReportMarkup} from '../dist/personal-report-view.mjs';
 import {reportSnapshot,escapeHTML} from '../dist/report-concept-view.mjs';
 import {questionViewMarkup,questionViews,benchmarkReading} from '../dist/question-explorer.mjs';
 import {mockBenchmark,simulatedComparison} from '../dist/report-benchmark.mjs';
@@ -9,24 +9,35 @@ import {mockBenchmark,simulatedComparison} from '../dist/report-benchmark.mjs';
 const values=Array.from({length:36},(_,i)=>i%5);
 const make=(answers=values,extra={})=>makeWorkbookReport(answers,{id:'current',createdAt:'2026-11-14T10:00:00Z',language:'en',...extra});
 
-test('only a complete, valid current report enters the new personal report; archives retain their own renderer',()=>{
+test('only valid workbook reports enter the compact personal report',()=>{
  assert.ok(usesPersonalReport(make()));
- for(const report of [null,{}, {...make(),version:'old-version'},{...make(),answers:values.slice(1)},{...make(),answers:values.map((v,i)=>i===3?'skip':v)}])assert.ok(!usesPersonalReport(report));
+ for(const report of [null,{}, {...make(),version:'old-version'},{...make(),answers:values.slice(1)},{...make(),answers:values.map((v,i)=>i===3?'invalid':v)}])assert.ok(!usesPersonalReport(report));
  assert.throws(()=>personalReportMarkup({...make(),answers:Array(36).fill(null)}));
 });
 
-test('both report languages use every submitted response and include all six areas and question-level views',()=>{
+test('personal reports show six category bars and one insight per area with an optional text-only answer record',()=>{
  for(const l of ['en','hi']){
-  const report=make(),before=structuredClone(report),snapshot=reportSnapshot(report.answers,l),html=personalReportMarkup(report,[],l);
-  assert.equal((html.match(/class="area-card"/g)||[]).length,6);
-  assert.equal((html.match(/class="chart-mark"/g)||[]).length,36);
-  assert.equal((html.match(/class="qe-row"/g)||[]).length,36);
-  assert.equal((html.match(/data-question-view=/g)||[]).length,6);
-  for(const item of snapshot.items){assert.ok(html.includes(escapeHTML(workbookQuestions[item.index].texts[l])));assert.ok(html.includes(escapeHTML(item.step)));assert.ok(html.includes(escapeHTML(item.benefit)));}
-  assert.equal((html.match(/<tr><td>Q/g)||[]).length,36);
-  assert.doesNotMatch(html,/sample-profile|data-answer=|Everyday mix|INTERACTIVE SAMPLE REPORT|NaN|undefined/);
+  const report=make(),before=structuredClone(report),html=personalReportMarkup(report,[],l);
+  assert.match(html,/data-report-profile/);
+  assert.equal((html.match(/class="six-area-bar"/g)||[]).length,6);
+  assert.equal((html.match(/data-report-area-note/g)||[]).length,6);
+  assert.equal((html.match(/class="category-graph"/g)||[]).length,6);
+  assert.equal((html.match(/class="category-response-bar"/g)||[]).length,36);
+  assert.equal((html.match(/class="category-response-line"/g)||[]).length,6);
+  for(const question of workbookQuestions)assert.ok(html.includes(escapeHTML(question.texts[l])));
+  assert.match(html,/<details class="six-answer-record">/);
+  assert.doesNotMatch(html,/chart-mark|qe-row|personal-benchmark|data-answer=|Everyday mix|NaN|undefined/);
   assert.deepEqual(report,before);
  }
+});
+
+test('old reports with unanswered questions use the compact layout and preserve missing answers',()=>{
+ const archived=make();
+ archived.answers.splice(0,6,...Array(6).fill('skip'));
+ const html=personalReportMarkup(archived);
+ assert.match(html,/0 \/ 6/);
+ assert.equal((html.match(/class="six-area-bar"/g)||[]).length,6);
+ assert.doesNotMatch(html,/NaN|undefined|chart-mark|qe-row/);
 });
 
 test('different actual answers produce different personal reports without changing the input or reusing a sample profile',()=>{
@@ -36,9 +47,7 @@ test('different actual answers produce different personal reports without changi
  assert.equal(reportSnapshot(b.answers).items[0].category,'support');
  assert.equal(reportSnapshot(a.answers).items[6].category,'support');
  assert.equal(reportSnapshot(b.answers).items[6].category,'focus');
- const detail=personalQuestionMarkup(reportSnapshot(a.answers),0);
- assert.match(detail,/YOUR RECORDED ANSWER/);assert.match(detail,/Never/);
- assert.doesNotMatch(detail,/data-answer=|Sample response|Try a different/);
+ assert.match(personalReportMarkup(a),/Never/);
 });
 
 test('all-answer, strengths, growth and frequency views reconcile with the actual response set',()=>{

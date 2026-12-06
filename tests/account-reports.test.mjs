@@ -19,7 +19,7 @@ test('consolidated comparison preserves the report categories and handles revers
  assert.deepEqual(data.before,reportSnapshot(before.answers).counts);assert.deepEqual(data.after,reportSnapshot(after.answers).counts);
  assert.deepEqual(data.delta,{support:1,focus:1,varies:-2});assert.deepEqual(data.areas.map(a=>a.changed),[1,0,0,0,0,1]);
  for(const area of data.areas){assert.equal(Object.values(area.before).reduce((a,b)=>a+b),6);assert.equal(Object.values(area.after).reduce((a,b)=>a+b),6);}
- const html=comparisonMarkup([before,after]);assert.ok(html.indexOf('Your overall report, before')>html.indexOf('Compare all 36 answers'));assert.match(html,/not a health score/);assert.doesNotMatch(html,/Export JSON|data-cloud-export/);
+ const html=comparisonMarkup([before,after]);assert.ok(html.indexOf('Your overall report, before')<html.indexOf('Compare all 36 answers'));assert.match(html,/not a health score/);assert.doesNotMatch(html,/Export JSON|data-cloud-export/);
 });
 test('overall comparison refuses incompatible or incomplete reports and keeps identical reports at zero change',()=>{
  const before=report('before');assert.equal(consolidatedComparisonData(before,{...before,language:'hi'}),null);assert.equal(consolidatedComparisonData(before,{...before,version:'other'}),null);assert.equal(consolidatedComparisonMarkup(before,{...before,answers:Array(36).fill(null)}),'');
@@ -29,7 +29,7 @@ test('comparison separates languages, removes duplicates and retains exact respo
  const before=report('before'),after=report('after','2026-11-26T10:00:00.000Z','en',4),other=report('other','2026-11-26T12:00:00.000Z','hi',0);
  const data=comparisonData([after,before,other,before],{language:'en',question:4});
  assert.deepEqual(data.rows.map(r=>r.id),['before','after']);assert.equal(data.changed,36);assert.equal(data.from.answers[4],2);assert.equal(data.to.answers[4],4);
- const html=comparisonMarkup([before,after],{question:0});assert.match(html,/36 of 36/);assert.match(html,/not a clinical progress score/);assert.doesNotMatch(html,/improved by|percentile/);
+ const html=comparisonMarkup([before,after],{question:0});assert.match(html,/36 of 36/);assert.match(html,/not a health score/);assert.doesNotMatch(html,/improved by|percentile|Response timeline|data-compare="question"/);
  const reversed=comparisonData([before,after],{fromId:'after',toId:'before'});assert.equal(reversed.from.id,'before');assert.equal(reversed.to.id,'after');
 });
 test('a stale history load cannot hide a report saved while the request was in flight',async()=>{

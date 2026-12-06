@@ -2,7 +2,7 @@ import {secondaryCopy} from './site-secondary-copy.mjs';
 import {narrative} from './site-narrative.mjs';
 import {siteCopy,languageHref} from './site-copy.mjs';
 import {localizeSiteChrome} from './site-language-ui.mjs';
-import {usesLocalizedView,localizedReportMarkup,fillLocalizedGuidance} from './localized-views.mjs?v=extended-9';
+import {usesLocalizedView,localizedReportMarkup,fillLocalizedGuidance} from './localized-views.mjs?v=six-areas-1';
 import {extendedText,loadExtendedCopy} from './extended-copy.mjs';
 import {mountTestimonials} from './testimonials.mjs?v=languages-1';
 import './header-layout.mjs?v=1';
@@ -12,16 +12,15 @@ import {mountCommunityStats,pulseCheckinActivity} from './community-stats.mjs?v=
 import {mountActivityNotice} from './activity-notice.mjs?v=9';
 import {createCloudApi} from './cloud-api.mjs?v=2';
 import {createAccountReportStore} from './account-report-store.mjs?v=1';
-import {accountHistoryMarkup} from './report-history-view.mjs?v=languages-1';
-import {createReportExporter} from './report-export.mjs?v=brand-1';
-import {openReportShare,shareReportMarkup} from './report-share.mjs?v=languages-1';
+import {accountHistoryMarkup} from './report-history-view.mjs?v=six-areas-1';
+import {createReportExporter} from './report-export.mjs?v=six-areas-1';
+import {openReportShare,shareReportMarkup} from './report-share.mjs?v=six-areas-1';
 import {icon} from './report-concept-view.mjs?v=highlights-1';
 import {mountThoughtWaves} from './planning.mjs?v=14';
 import {previewResponseDetail} from './response-graphs.mjs?v=report-3';
-import {sampleReportMarkup} from './sample-report-view.mjs?v=brand-1';
+import {sampleReportMarkup} from './sample-report-view.mjs?v=six-areas-1';
 import {sampleReportData} from './sample-report.mjs?v=report-3';
-import {personalReportMarkup,usesPersonalReport} from './personal-report-view.mjs?v=languages-1';
-import {mountPersonalReport} from './personal-report.mjs?v=languages-1';
+import {personalReportMarkup,usesPersonalReport} from './personal-report-view.mjs?v=six-areas-1';
 import {CURRENT_WORKBOOK_VERSION,isWorkbookVersion,INNERLY_V1_STORAGE,readWorkbookReports,workbookQuestionsFor,workbookChoices} from './innerly-v1-model.mjs?v=languages-1';
 import {saveLocalReport,removeLocalReport} from './report-storage.mjs?v=1';
 import {workbookDimensionReading} from './innerly-v1-views.mjs?v=languages-1';
@@ -35,7 +34,7 @@ import {feelingReading} from './feeling-explorer.mjs?v=mh-14';
 import {bindHomeInteractions} from './innerly-home.mjs?v=locale-activity-9';
 import {MENTAL_STORAGE,readSavedCheckins} from './mental-model.mjs?v=mh-14';
 import {QUESTION_TOTAL,completedCount,completeFlow as isComplete,validQuestionResponse as validResponse,makeFlowReport as makeCheckin,nextFlowQuestion as nextUnanswered,growthState} from './checkin-flow.mjs?v=languages-1';
-import {esc,say,mentalHomeMarkup,themeMarkup,sampleReport,quizMarkup,reportMarkup,screeningDetail,screenBars,responseBars,historyChart} from './mental-views.mjs?v=locale-activity-9';
+import {esc,say,mentalHomeMarkup,themeMarkup,sampleReport,quizMarkup,reportMarkup,screeningDetail,screenBars,responseBars,historyChart} from './mental-views.mjs?v=six-areas-1';
 import {clerkPublishableKey} from './auth-config.mjs?v=auth-1';
 import {createClerkAuth} from './clerk-auth.mjs?v=locale-1';
 import {rememberAuthReturn,takeAuthReturn,AUTH_RETURN_STORAGE} from './auth-continuation.mjs?v=auth-1';
@@ -74,7 +73,6 @@ function autoSaveEnabled(){return auth.state.status==='signed-in';}
 const reduce=window.matchMedia('(prefers-reduced-motion: reduce)');
 let thoughtWaves=null;
 let stopCommunityStats=null;
-let personalReport=null;
 let paused=false;const motion=()=>paused||reduce.matches?'instant':'smooth';
 function cancelGuide(){clearTimeout(guideTimer);guideTimer=null;}
 function focusHeading(){const heading=app.querySelector('h1');if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});}window.scrollTo({top:0,behavior:'instant'});}
@@ -103,20 +101,8 @@ function render(focus=true){
  document.querySelector('meta[name=robots]')?.setAttribute('content',view==='home'?'index,follow':'noindex,nofollow');
  thoughtWaves?.destroy();thoughtWaves=null;
  stopCommunityStats?.();stopCommunityStats=null;
- personalReport?.destroy();personalReport=null;
  const showLocalizedReport=view==='report'&&!reportDemo&&usesLocalizedView(language)&&usesPersonalReport(report);
  const showPersonalReport=view==='report'&&!reportDemo&&!showLocalizedReport&&usesPersonalReport(report);
- if(showPersonalReport){
-  const pending=['personal-report-base-style','personal-report-style'].map(id=>document.getElementById(id)).filter(style=>style&&!style.sheet);
-  if(pending.length){
-   app.setAttribute('aria-busy','true');
-   app.innerHTML='<p role="status" style="padding:48px 24px;text-align:center">'+say(language,'Preparing your reflection…','आपकी रिपोर्ट तैयार हो रही है…')+'</p>';
-   Promise.all(pending.map(style=>new Promise(resolve=>{style.addEventListener('load',resolve,{once:true});style.addEventListener('error',resolve,{once:true});style.disabled=false;}))).then(()=>{app.removeAttribute('aria-busy');if(view==='report'&&pending.every(style=>style.sheet))render(focus);else if(view==='report')app.innerHTML='<p role="status">'+say(language,'Please reload to load the report styles.','रिपोर्ट खोलने के लिए पेज दोबारा लोड करें।')+'</p>';});
-   return;
-  }
- }
- document.body.classList.toggle('mh-personal-report',showPersonalReport);
- for(const id of ['personal-report-base-style','personal-report-style']){const stylesheet=document.getElementById(id);if(stylesheet)stylesheet.disabled=!showPersonalReport;}
  clearAuthReturn();hideGraphTooltip();updateAuthHeader(auth.state);
  cancelGuide();document.querySelector('.mh-header').lang=language;document.querySelector('.mh-header').dir='ltr';document.querySelector('#mh-language-note').textContent=coverageNotice(language);document.querySelector('#mh-language-note').lang=language;document.querySelector('#mh-language-note').dir=languageDirection(language);document.title=say(language,'Know Your Mind: Self-Reflection & Mental Wellbeing Check-In','Know Your Mind — अपने मन का हाल जानें');document.querySelector('#mh-language').value=language;
  document.querySelector('#mh-home').textContent=siteCopy(language).home;document.querySelector('#mh-history').textContent=siteCopy(language).reports;const feedbackLink=document.querySelector('[data-open-feedback]');if(feedbackLink)feedbackLink.textContent=siteCopy(language).feedback;document.querySelector('.mh-footer [data-footer-tagline],.mh-footer>span').textContent=usesLocalizedView(language)?narrative(language).headline:say(language,'A moment for your mind.','कुछ पल, अपने मन के लिए।');document.querySelector('#mh-motion').textContent=secondaryCopy(language)[paused?'resume':'pause'];
@@ -130,8 +116,8 @@ function render(focus=true){
  if(view==='quiz'){app.innerHTML=quizMarkup(answers,language,draftSynced,questionnaireVersion);draftStatus();setActiveQuestion(resumeQuestion(answers)??0);}
  if(view==='report'){
   app.innerHTML=showLocalizedReport?localizedReportMarkup(report,language,{saved:!!report.cloudId||saved.some(row=>row.id===report.id)}):showPersonalReport?personalReportMarkup(report,reportHistory(),displayLanguage(language)):reportDemo?sampleReportMarkup({report,history:saved,language,preset:samplePreset,view:reportView,selection:reportSelection}):reportMarkup(report,reportHistory(),language,reportView,{...reportSelection,unlocked:previewUnlockedReports.has(report.id),preview:previewSelection});
-  if(showLocalizedReport)fillLocalizedGuidance(app.querySelector('.locale-report'),report,language);
-  if(showPersonalReport){personalReport=mountPersonalReport(app,report,reportHistory(),displayLanguage(language));document.title=say(language,'Know Your Mind — Your personal reflection','Know Your Mind — आपकी व्यक्तिगत रिपोर्ट');}
+  if(showLocalizedReport||reportDemo)fillLocalizedGuidance(app.querySelector('.six-report'),report,language);
+  if(showPersonalReport){document.title=say(language,'Know Your Mind — Your personal reflection','Know Your Mind — आपकी व्यक्तिगत रिपोर्ट');}
  }
  if(view==='history')app.innerHTML=accountHistoryMarkup({localReports:saved.toSorted((a,b)=>Date.parse(b.createdAt)-Date.parse(a.createdAt)),cloud:accountReports.state,source:historySource,config:cloudConfig,autoSave:autoSaveEnabled(),selection:comparisonSelection,locale:language,saving:cloudSaving,status:cloudStatus});
  if(view==='report'&&!reportDemo)renderCloudBanner();

@@ -30,23 +30,13 @@ test('changing a focus answer updates the consolidated priorities and their evid
  assert.ok(after.priorities.every(i=>i.value===answers[i.index]));
  assert.equal(new Set(before.priorities.map(i=>Math.floor(i.index/6))).size,3);
 });
-test('full consolidated guidance has question evidence and remains before every detailed graph in both languages',()=>{
- const report=makeWorkbookReport(sampleProfiles.everyday.answers,{id:'qa',createdAt:'2026-11-14T09:00:00Z',language:'en'});
+test('the older consolidated component retains its supporting sections for existing callers',()=>{
  for(const l of ['en','hi']){
-  const snapshot=reportSnapshot(report.answers,l),data=consolidatedDetails(snapshot),summary=consolidatedSummaryMarkup(snapshot,l),html=personalReportMarkup(report,[],l);
+  const snapshot=reportSnapshot(sampleProfiles.everyday.answers,l),summary=consolidatedSummaryMarkup(snapshot,l);
   for(const id of ['cs-patterns','cs-comparison','cs-priorities','cs-journey','cs-benefits'])assert.ok(summary.includes(`id="${id}"`));
-  for(const item of data.priorities){assert.ok(html.includes(item.id));assert.ok(html.includes(answerInterpretation(item,l).practice));assert.ok(summary.includes(visualInsight(item,l).action));assert.ok(html.includes(item.benefit));}
-  assert.ok(html.indexOf('id="detail-priorities"')>html.indexOf('id="report-details"'));
-  assert.ok(html.indexOf('id="detail-benefits"')<html.indexOf('id="six-areas"'));
-  assert.ok(html.indexOf('id="cs-benefits"')<html.indexOf('id="six-areas"'));
-  assert.ok(html.indexOf('id="question-insights"')<html.indexOf('id="next-steps"'));
-  assert.equal((html.match(/class="area-card"/g)||[]).length,6);
-  assert.equal((html.match(/class="qe-row"/g)||[]).length,36);
   assert.doesNotMatch(summary,/NaN|undefined|Infinity/);
  }
- const preview=reportConceptPage();assert.match(preview,/MOCK DATA · NOT A WORLD RANK/);assert.match(preview,/100 fictional responses/);
 });
-
 
 test('all 36 answers have distinct interpretations for supportive, growth and sometimes responses in both languages',()=>{
  for(const l of ['en','hi']){
@@ -184,16 +174,12 @@ test('the complete consolidated report is visible before question-level detail',
  }
 });
 
-test('personal and sample reports put every graph and the full answer record behind View detail',()=>{
+test('personal and sample reports lead with the six areas and keep the original answers optional',()=>{
  const report=makeWorkbookReport(sampleProfiles.everyday.answers,{id:'qa',createdAt:'2026-11-14T09:00:00Z',language:'en'});
  for(const html of [personalReportMarkup(report),personalReportMarkup(report,[],'hi'),reportConceptPage()]){
-  assert.match(html,/<details class="personal-report-details" id="report-details"><summary>/);
-  const start=html.indexOf('id="report-details"'),end=html.indexOf('class="report-back-summary"');
-  assert.ok(html.indexOf('id="cs-benefits"')<start);
-  for(const target of ['id="six-areas"','id="question-insights"','id="next-steps"','class="report-method"']){
-   assert.ok(html.indexOf(target)>start&&html.indexOf(target)<end,target);
-  }
-  assert.equal((html.match(/class="landscape-row"/g)||[]).length,6);
+  assert.ok(html.indexOf('id="six-areas"')<html.indexOf('id="report-details"'));
+  assert.ok(html.indexOf('id="report-details"')<html.indexOf('<details class="six-answer-record">'));
+  assert.doesNotMatch(html,/qe-row|chart-mark|personal-benchmark/);
  }
 });
 

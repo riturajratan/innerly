@@ -18,15 +18,17 @@ test('demo presets create valid, independent fictional reports and a matching-la
  const a=sampleReportData('en','mixed'),b=sampleReportData('en','sometimes');assert.notDeepEqual(a.report.answers,b.report.answers);
 });
 
-test('direct sample clearly labels fictional data, exposes all graphs, and offers no save action',()=>{
- for(const language of ['en','hi'])for(const view of ['snapshot','timeline','days','journey']){
+test('direct sample has fictional responses, six category bars, and no save action',()=>{
+ for(const language of ['en','hi']){
   const data=sampleReportData(language,'mixed');
-  const html=sampleReportMarkup({...data,language,view});
-  assert.doesNotMatch(html,/data-action="save"|undefined|NaN|Only reports saved in this browser are available/);
+  const html=sampleReportMarkup({...data,language});
+  assert.doesNotMatch(html,/data-action="save"|undefined|NaN|data-graphic-question|qe-row/);
   assert.equal((html.match(/data-sample-preset=/g)||[]).length,3);
-  assert.match(html,/wb-demo-banner/);assert.match(html,/data-action="begin"/);
-  if(view==='snapshot')assert.equal((html.match(/data-workbook-dimension=/g)||[]).length,6);
-  if(language==='en')assert.match(html,/FICTIONAL RESPONSES/);else assert.match(html,/काल्पनिक जवाब/);
+  assert.equal((html.match(/class="six-area-bar"/g)||[]).length,6);
+  assert.equal((html.match(/class="category-graph"/g)||[]).length,6);
+  assert.equal((html.match(/class="category-response-bar"/g)||[]).length,36);
+  assert.equal((html.match(/class="category-response-line"/g)||[]).length,6);
+  assert.match(html,/Fictional responses|काल्पनिक जवाब/);
  }
 });
 

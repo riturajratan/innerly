@@ -1,6 +1,6 @@
 import {readFile,writeFile} from 'node:fs/promises';
 import {sampleReportData} from '../dist/sample-report.mjs';
-import {sampleReportMarkup} from '../dist/sample-report-view.mjs?v=brand-1';
+import {sampleReportMarkup} from '../dist/sample-report-view.mjs?v=six-areas-1';
 const source=await readFile(new URL('../dist/index.html',import.meta.url),'utf8');
 const sample=sampleReportData();
 const html=source

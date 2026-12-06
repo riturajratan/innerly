@@ -2,7 +2,7 @@ import {mountActivityNotice} from './activity-notice.mjs?v=9';
 import './header-layout.mjs?v=1';
 import {createLanguagePicker,localizeSiteChrome} from './site-language-ui.mjs';
 import {preferredSiteLanguage} from './site-copy.mjs';
-import {fillLocalizedSampleGuidance,localizedPublicMarkup} from './localized-views.mjs?v=extended-9';
+import {fillLocalizedSampleGuidance,localizedPublicMarkup} from './localized-views.mjs?v=six-areas-1';
 import {loadExtendedCopy} from './extended-copy.mjs';
 
 document.querySelector('[data-site-large]')?.addEventListener('click',event=>{
@@ -66,13 +66,7 @@ if(language!=='en'){
    main.before(wrapper);
    main.hidden=true;
    fillLocalizedSampleGuidance(wrapper,language);
-   wrapper.querySelector('[data-locale-print]')?.addEventListener('click',()=>{
-    const details=[...wrapper.querySelectorAll('details')];
-    const state=details.map(item=>item.open);
-    details.forEach(item=>item.open=true);
-    window.addEventListener('afterprint',()=>details.forEach((item,index)=>item.open=state[index]),{once:true});
-    window.print();
-   });
+   wrapper.querySelector('[data-locale-print]')?.addEventListener('click',()=>window.print());
   }else{
    main.innerHTML=localized;
    if(pathname==='/self-reflection-check-in'||pathname==='/journaling-prompts-for-overthinking'){

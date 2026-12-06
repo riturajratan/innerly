@@ -34,13 +34,14 @@ test('challenge wording keeps its meaning when an answer changes, without treati
  answers[6]='skip';assert.throws(()=>reportSnapshot(answers));
 });
 
-test('the direct page includes every question, accessible graph controls and explicit fictional-data context',()=>{
+test('the sample page has six accessible category bars, text answers, and explicit fictional data',()=>{
  const html=reportConceptPage();
- assert.equal((html.match(/class="area-card"/g)||[]).length,6);
- assert.equal((html.match(/class="chart-mark"/g)||[]).length,36);
- assert.equal((html.match(/class="plan-item"/g)||[]).length,6);
- assert.equal((html.match(/role="button" tabindex="0"/g)||[]).length,36);
- assert.match(html,/fictional sample/i);assert.match(html,/no validated general-population benchmark/);
- assert.match(html,/id="dialog-graph"/);assert.match(html,/id="response-table"/);
- assert.doesNotMatch(html,/NaN|undefined|data-action="save"/);
+ assert.equal((html.match(/class="six-area-bar" role="img"/g)||[]).length,6);
+ assert.equal((html.match(/data-report-area-note/g)||[]).length,6);
+  assert.equal((html.match(/class="category-graph"/g)||[]).length,6);
+  assert.equal((html.match(/class="category-response-bar"/g)||[]).length,36);
+  assert.equal((html.match(/class="category-response-line"/g)||[]).length,6);
+ assert.match(html,/Fictional responses/);
+ assert.match(html,/Your 36 answers/);
+ assert.doesNotMatch(html,/chart-mark|dialog-graph|qe-row|NaN|undefined|data-action="save"/);
 });

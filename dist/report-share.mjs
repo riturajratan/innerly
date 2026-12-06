@@ -29,9 +29,10 @@ export function shareReportMarkup(language){
 
 export function openReportShare(dialog,root,{language='en',onPDF}={}){
  const t=(en,hi)=>say(language,en,hi);
- const summary=[...root.querySelectorAll('.cs-highlights > div')].map(card=>
-  card.querySelector('dt').textContent+': '+card.querySelector('dd').textContent
- ).join('\n');
+ const profile=root.querySelector('[data-report-profile]');
+ const summary=profile
+  ?[...profile.querySelectorAll('h2,p:not(.six-report-limit)')].map(element=>element.innerText).join('\n')
+  :[...root.querySelectorAll('.cs-highlights > div')].map(card=>card.querySelector('dt').textContent+': '+card.querySelector('dd').textContent).join('\n');
  const input=dialog.querySelector('#report-share-text');
  input.value=t('My Know Your Mind reflection','मेरी Know Your Mind reflection')+'\n\n'+summary;
  const status=dialog.querySelector('.report-share-status');

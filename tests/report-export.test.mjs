@@ -24,7 +24,7 @@ test('PDF choices default to consolidated and explain the detail scope in both l
   assert.match(choices,/value="consolidated" checked/);
   assert.equal((choices.match(/type="radio"/g)||[]).length,2);
   assert.ok(choices.includes(exportTitle('full',language)));
-  assert.match(choices,/all 36 answers|सभी 36 जवाब/);
+  assert.match(choices,/practical step for each area|हर पहलू के लिए एक व्यावहारिक कदम/);
   assert.match(reportExportDocument({...sample,mode:'full',language}),new RegExp(`<html lang="${language}"`));
  }
 });

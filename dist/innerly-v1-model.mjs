@@ -31,7 +31,7 @@ export const skipChoice=l=>questionnaireLocale(l).choices[5];
 export const validWorkbookResponse=(v,i)=>Number.isInteger(i)&&i>=0&&i<QUESTION_COUNT&&Number.isInteger(v)&&v>=0&&v<=4;
 // Read-only compatibility: reports created before answers became required retain their skips.
 const validStoredResponse=(v,i)=>validWorkbookResponse(v,i)||(Number.isInteger(i)&&i>=0&&i<QUESTION_COUNT&&v==='skip');
-const completeStoredWorkbook=a=>Array.isArray(a)&&a.length===QUESTION_COUNT&&Array.from(a).every(validStoredResponse);
+export const completeStoredWorkbook=a=>Array.isArray(a)&&a.length===QUESTION_COUNT&&Array.from(a).every(validStoredResponse);
 export const completeWorkbook=answers=>Array.isArray(answers)&&answers.length===QUESTION_COUNT&&Array.from(answers).every(validWorkbookResponse);
 export const workbookDimensions=questionnaireLocales.en.dimensions.map((name,i)=>({id:`dimension-${i+1}`,en:name,index:i,items:Array.from({length:6},(_,j)=>i*6+j)}));
 export function frequencyCounts(answers,indices=workbookQuestions.map((_,i)=>i)){

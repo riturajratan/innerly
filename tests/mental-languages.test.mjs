@@ -64,7 +64,8 @@ test('all supported languages show revised copy in the localized homepage, sampl
   const report=makeFlowReport(answers,{...meta,language:code});
   const body=localizedReportMarkup(report,code);
   assert.ok(body.includes(esc(questionBank[0].texts[code])));
-  assert.equal((body.match(/<li>/g)||[]).length,36);
+  assert.equal((body.match(/class="six-area-bar"/g)||[]).length,6);
+  assert.equal((body.match(/data-report-area-note/g)||[]).length,6);
   assert.doesNotMatch(body,/undefined|NaN/);
  }
 });

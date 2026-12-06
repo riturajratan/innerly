@@ -1,12 +1,12 @@
 import {siteCopy} from './site-copy.mjs';
 import {narrative} from './site-narrative.mjs';
 import {interactions} from './locale-interaction.mjs';
-import {validWorkbookReport,isWorkbookVersion,workbookChoices,workbookQuestionsFor,questionnaireLocale} from './innerly-v1-model.mjs';
-import {consolidatedComparisonData,consolidatedComparisonMarkup} from './report-comparison-summary.mjs';
+import {validWorkbookReport,completeWorkbook,isWorkbookVersion,workbookChoices,workbookQuestionsFor,questionnaireLocale} from './innerly-v1-model.mjs';
+import {consolidatedComparisonData,consolidatedComparisonMarkup} from './report-comparison-summary.mjs?v=six-areas-1';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const date=r=>new Date(r.createdAt).toLocaleString(undefined,{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
-export function comparisonData(reports,{language,series,fromId,toId,question=0}={}){
- const valid=[...new Map(reports.filter(validWorkbookReport).map(r=>[r.id,r])).values()];
+export function comparisonData(reports,{language,series,fromId,toId}={}){
+ const valid=[...new Map(reports.filter(report=>validWorkbookReport(report)&&completeWorkbook(report.answers)).map(r=>[r.id,r])).values()];
  const groups=new Map();
  for(const report of valid){
   const key=report.language+':'+report.version;
@@ -21,24 +21,26 @@ export function comparisonData(reports,{language,series,fromId,toId,question=0}=
  let to=rows.find(r=>r.id===toId)||rows.at(-1),from=rows.find(r=>r.id===fromId)||rows[0];
  if(from&&from===to&&rows.length>1)from=rows.find(row=>row!==to);
  if(from&&to&&rows.indexOf(from)>rows.indexOf(to))[from,to]=[to,from];
- const index=Number.isInteger(question)&&question>=0&&question<36?question:0;
- return {rows,language:code,version,series:code+':'+version,groups,from,to,question:index,changed:from&&to?from.answers.filter((v,i)=>v!==to.answers[i]).length:0};
+ return {rows,language:code,version,series:code+':'+version,groups,from,to,changed:from&&to?from.answers.filter((v,i)=>v!==to.answers[i]).length:0};
 }
 export function comparisonMarkup(reports,selection={}){
- const data=comparisonData(reports,selection),{rows,from,to,question,language,version,groups,changed}=data;
+ const data=comparisonData(reports,selection),{rows,from,to,language,version,groups,changed}=data;
  if(!rows.length)return '';
  const available=[...groups].filter(([,group])=>group.length>=2);
  if(rows.length<2)return `<section class="report-comparison comparison-invitation" aria-labelledby="comparison-invitation-title"><span class="comparison-seed" aria-hidden="true">🌱</span><p class="mh-kicker">YOUR NEXT CHAPTER</p><h2 id="comparison-invitation-title">One check-in. A starting point for you.</h2><p>Your first check-in is saved. Come back for another when it feels right, and see what has changed in your thoughts, feelings and everyday patterns.</p><div class="comparison-invitation-steps"><span>✓ Your starting point</span><span>○ Your next check-in</span><span>○ Your comparison</span></div><p class="comparison-invitation-note">Your comparison will appear after two saved check-ins in the same question language. There’s no rush—choose a pace that works for you.</p>${available.length>1?`<label>Questionnaire and language<select data-compare="series">${available.map(([key,group])=>`<option value="${esc(key)}" ${key===data.series?'selected':''}>${new Intl.DisplayNames(['en'],{type:'language'}).of(group[0].language)} · ${group[0].version.endsWith('v2')?'Revised':'Original'}</option>`).join('')}</select></label>`:''}<button class="mh-primary" data-action="new-test">Start a new check-in →</button></section>`;
  const options=selected=>rows.map((r,i)=>`<option value="${esc(r.id)}" ${r.id===selected?.id?'selected':''}>${esc(date(r))} · Check-in ${i+1}</option>`).join('');
- const labels=workbookChoices(language),first=Date.parse(rows[0].createdAt),span=Date.parse(rows.at(-1).createdAt)-first;
- const x=r=>span?172+((Date.parse(r.createdAt)-first)/span)*500:422,y=v=>238-v*48;
- const segments=rows.slice(1).map((r,i)=>Number.isInteger(r.answers[question])&&Number.isInteger(rows[i].answers[question])?`<line x1="${x(rows[i])}" y1="${y(rows[i].answers[question])}" x2="${x(r)}" y2="${y(r.answers[question])}"/>`:'').join('');
- const points=rows.filter(r=>Number.isInteger(r.answers[question])).map(r=>`<circle cx="${x(r)}" cy="${y(r.answers[question])}" r="6"><title>${esc(date(r)+': '+labels[r.answers[question]])}</title></circle>`).join('');
- return `<section class="report-comparison" id="report-comparison" aria-labelledby="comparison-title"><p class="mh-kicker">YOUR RESPONSES OVER TIME</p><h2 id="comparison-title">Notice what has changed.</h2><p>Compare check-ins from the same questionnaire and language. Each point is an actual saved response; days without a check-in have no measurement.</p><div class="comparison-selectors">${available.length>1?`<label>Questionnaire and language<select data-compare="series">${available.map(([key,group])=>`<option value="${esc(key)}" ${key===data.series?'selected':''}>${new Intl.DisplayNames(['en'],{type:'language'}).of(group[0].language)} · ${group[0].version.endsWith('v2')?'Revised':'Original'}</option>`).join('')}</select></label>`:''}<label>Before<select data-compare="fromId">${options(from)}</select></label><label>After<select data-compare="toId">${options(to)}</select></label></div>${rows.length<2?'<p class="history-notice">Save another check-in to see a before-and-after comparison.</p>':`<div class="comparison-summary"><strong>${changed} of 36</strong><span>answers differ between these two reports</span></div>`}<label class="comparison-question">Choose a question to follow<select data-compare="question">${questionnaireLocale(language).dimensions.map((name,d)=>`<optgroup label="${esc(name)}">${workbookQuestionsFor(version).slice(d*6,d*6+6).map((q,j)=>`<option value="${d*6+j}" ${d*6+j===question?'selected':''}>${d*6+j+1}. ${esc(q.texts[language]||q.texts.en)}</option>`).join('')}</optgroup>`).join('')}</select></label><h3>${esc(workbookQuestionsFor(version)[question].texts[language]||workbookQuestionsFor(version)[question].texts.en)}</h3><div class="comparison-chart" role="region" tabindex="0" aria-label="Response timeline"><svg viewBox="0 0 720 290" role="img" aria-label="Your response frequency over time. Exact answers follow below.">${labels.map((label,i)=>`<text x="158" y="${y(i)+5}" text-anchor="end">${esc(label)}</text><line class="comparison-grid" x1="172" x2="672" y1="${y(i)}" y2="${y(i)}"/>`).join('')}<g class="comparison-line">${segments}</g><g class="comparison-points">${points}</g><text x="172" y="278">${esc(new Date(rows[0].createdAt).toLocaleDateString())}</text>${rows.length>1?`<text x="672" y="278" text-anchor="end">${esc(new Date(rows.at(-1).createdAt).toLocaleDateString())}</text>`:''}</svg></div><p class="history-notice">Higher means a more frequent response, not automatically better health. A helpful habit and a difficulty can move in opposite directions. These are reflection responses, not a clinical progress score.</p><details><summary>Exact dates and responses (${rows.length})</summary><div class="comparison-table"><table><thead><tr><th>Check-in</th><th>Response</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(date(r))}</td><td>${esc(labels[r.answers[question]]||'Not answered')}</td></tr>`).join('')}</tbody></table></div></details>${rows.length>1?`<details><summary>Compare all 36 answers</summary><div class="comparison-table"><table><thead><tr><th>Question</th><th>Before · ${esc(date(from))}</th><th>After · ${esc(date(to))}</th></tr></thead><tbody>${workbookQuestionsFor(version).map((q,i)=>`<tr class="${from.answers[i]===to.answers[i]?'':'response-changed'}"><th scope="row">${i+1}. ${esc(q.texts[language]||q.texts.en)}</th><td>${esc(labels[from.answers[i]]||'Not answered')}</td><td>${esc(labels[to.answers[i]]||'Not answered')}</td></tr>`).join('')}</tbody></table></div></details>`:''}${rows.length>1?consolidatedComparisonMarkup(from,to):''}</section>`;
+ const labels=workbookChoices(language);
+ return `<section class="report-comparison" id="report-comparison" aria-labelledby="comparison-title"><h2 id="comparison-title">Notice what has changed.</h2><p>Compare the six areas from two check-ins in the same questionnaire and language.</p>
+ <div class="comparison-selectors">${available.length>1?`<label>Questionnaire and language<select data-compare="series">${available.map(([key,group])=>`<option value="${esc(key)}" ${key===data.series?'selected':''}>${new Intl.DisplayNames(['en'],{type:'language'}).of(group[0].language)} · ${group[0].version.endsWith('v2')?'Revised':'Original'}</option>`).join('')}</select></label>`:''}<label>Before<select data-compare="fromId">${options(from)}</select></label><label>After<select data-compare="toId">${options(to)}</select></label></div>
+ <div class="comparison-summary"><strong>${changed} of 36</strong><span>answers differ between these two reports</span></div>
+ ${consolidatedComparisonMarkup(from,to)}
+ <details><summary>Compare all 36 answers</summary><div class="comparison-table"><table><thead><tr><th>Question</th><th>Before · ${esc(date(from))}</th><th>After · ${esc(date(to))}</th></tr></thead><tbody>${workbookQuestionsFor(version).map((q,i)=>`<tr class="${from.answers[i]===to.answers[i]?'':'response-changed'}"><th scope="row">${i+1}. ${esc(q.texts[language]||q.texts.en)}</th><td>${esc(labels[from.answers[i]]||'–')}</td><td>${esc(labels[to.answers[i]]||'–')}</td></tr>`).join('')}</tbody></table></div></details>
+ </section>`;
+
 }
 function localComparison(reports,selection,locale){
  const t=siteCopy(locale),n=narrative(locale),words=interactions(locale);
- const data=comparisonData(reports,selection),{rows,from,to,version,language,question,groups}=data;
+ const data=comparisonData(reports,selection),{rows,from,to,version,language,groups}=data;
  if(!rows.length)return '';
  if(rows.length<2)return `<section class="locale-section"><h2>${t.compare}</h2><p>${n.compatible}</p><button class="mh-primary" data-action="new-test">${t.start}</button></section>`;
  const questions=workbookQuestionsFor(version),choices=workbookChoices(language);
@@ -50,17 +52,17 @@ function localComparison(reports,selection,locale){
  const f=new Intl.NumberFormat(locale);
  const totals=consolidatedComparisonData(from,to);
  const keys=[['support',t.strengths],['focus',t.growth],['varies',t.sometimes]];
- const chart=totals?`<div class="locale-comparison-bars">${keys.map(([key,label])=>`
-  <section><h3>${label}</h3><div><span>${words.from}</span><meter min="0" max="36" value="${totals.before[key]}">${totals.before[key]}</meter><b>${f.format(totals.before[key])}</b></div>
-  <div><span>${words.to}</span><meter min="0" max="36" value="${totals.after[key]}">${totals.after[key]}</meter><b>${f.format(totals.after[key])}</b></div></section>`).join('')}</div>`:'';
+ const names=questionnaireLocale(locale,version).dimensions;
+ const chart=totals?`<div class="consolidated-compare-areas">${totals.areas.map((area,index)=>`<article>
+ <header><h4>${esc(names[index])}</h4></header>
+ ${[[words.from,area.before],[words.to,area.after]].map(([word,counts])=>`<div class="consolidated-compare-area-row"><strong>${esc(word)}</strong><div class="consolidated-compare-bar" role="img" aria-label="${esc(keys.map(([key,label])=>label+' '+f.format(counts[key])).join(', '))}">${keys.filter(([key])=>counts[key]).map(([key,label])=>`<span class="comparison-${key}" style="flex:${counts[key]}" title="${esc(label)}" aria-hidden="true">${f.format(counts[key])}</span>`).join('')}</div></div>`).join('')}</article>`).join('')}</div>`:'';
  return `<section id="report-comparison" class="locale-section"><h2>${t.compare}</h2><p>${n.compatible}</p>
  <div class="comparison-selectors">
  ${available.length>1?`<label>${t.language}<select data-compare="series">${available.map(([key,group])=>`<option value="${esc(key)}"${key===data.series?' selected':''}>${esc(locales.of(group[0].language))} · ${esc(group[0].version.split('-').at(-1))}</option>`).join('')}</select></label>`:''}
  <label>${words.from}<select data-compare="fromId">${options(from)}</select></label>
  <label>${words.to}<select data-compare="toId">${options(to)}</select></label>
- <label>${t.questions}<select data-compare="question">${questions.map((q,i)=>`<option value="${i}"${i===question?' selected':''}>${esc(q.texts[language])}</option>`).join('')}</select></label>
- </div><h3 dir="auto">${esc(questions[question].texts[language])}</h3>
- ${chart}<div class="locale-tiles"><dl class="locale-tile"><dt>${words.from}</dt><dd>${freq(from.answers[question])}</dd></dl><dl class="locale-tile"><dt>${words.to}</dt><dd>${freq(to.answers[question])}</dd></dl></div>
+ </div>
+ ${chart}
  <details class="locale-answer-area"><summary>${t.history}</summary><div class="response-table-wrap"><table><thead><tr><th>${t.questions}</th><th>${words.from}</th><th>${words.to}</th></tr></thead>
  <tbody>${questions.map((q,i)=>`<tr><th scope="row">${esc(q.texts[language])}</th><td>${freq(from.answers[i])}</td><td>${freq(to.answers[i])}</td></tr>`).join('')}</tbody></table></div></details>
  </section>`;
