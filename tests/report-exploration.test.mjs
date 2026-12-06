@@ -57,6 +57,8 @@ test('invalid edits are rejected before recalculation',()=>{
 test('the initial report leads with one graph and keeps all drill-down panels closed',()=>{
  const html=consolidatedReportMarkup(sampleReportData().report);
  assert.equal((html.match(/data-report-chart/g)||[]).length,1);
+ assert.match(html,/<div class="report-workspace">/);
+ assert.match(html,/<aside class="report-side-panel"[^>]*hidden>/);
  assert.match(html,/id="report-findings"[^>]*hidden/);
  assert.match(html,/class="six-report-notes" hidden/);
  assert.match(html,/id="report-answer-lab" hidden/);

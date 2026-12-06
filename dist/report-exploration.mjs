@@ -15,71 +15,59 @@ export function exploreReportAnswer(answers,index,value,language='en'){
 }
 
 export function bindReportExploration(root){
- const showPanel=(container,id)=>{
-  for(const panel of container.querySelectorAll('#report-details,#report-answer-lab,#report-findings'))panel.hidden=panel.id!==id;
- };
- const showGroup=(container,group,area)=>{
-  showPanel(container,'report-findings');
-  const panel=container.querySelector('#report-findings');panel.dataset.selectedGroup=group;panel.dataset.selectedArea=area??'';
-  for(const detail of panel.querySelectorAll('[data-finding-group]')){
-   detail.hidden=detail.dataset.findingGroup!==group;detail.open=!detail.hidden;
-   let count=0;
-   for(const link of detail.querySelectorAll('[data-source-question]')){link.hidden=area!==undefined&&Math.floor(Number(link.dataset.sourceQuestion)/6)!==area;if(!link.hidden)count++;}
-   detail.querySelector('summary>strong').textContent=count;
+ const showQuestions=(container,indices,{selection='',focusIndex}={})=>{
+  container.dataset.reportSelection=JSON.stringify(indices);
+  container.dataset.reportHighlight=selection;
+  container.querySelector('.report-side-panel').hidden=false;
+  for(const panel of container.querySelectorAll('#report-details,#report-answer-lab,#report-findings'))panel.hidden=panel.id!=='report-answer-lab';
+  for(const article of container.querySelectorAll('[data-source-index]'))article.hidden=!indices.includes(Number(article.dataset.sourceIndex));
+  for(const area of container.querySelectorAll('[data-source-area]')){
+   area.hidden=![...area.querySelectorAll('[data-source-index]')].some(article=>!article.hidden);
+   area.open=!area.hidden;
   }
-  panel.scrollIntoView({behavior:'instant',block:'nearest'});
+  for(const mark of container.querySelectorAll('[data-report-segment],[data-report-group],[data-report-area]')){
+   const key=mark.dataset.reportSegment??mark.dataset.reportGroup??`area-${mark.dataset.reportArea}`;
+   mark.setAttribute('aria-pressed',String(key===selection));
+  }
+  const title=container.querySelector('[data-question-panel-title]');
+  title.textContent=container.dataset.reportLanguage==='hi'?`संबंधित सवाल · ${indices.length}`:`Related questions · ${indices.length}`;
+  if(focusIndex!==undefined)container.querySelector(`[data-report-answer="${focusIndex}"]`)?.focus({preventScroll:true});
  };
- const showArea=(container,index)=>{
-  showPanel(container,'report-details');
-  for(const article of container.querySelectorAll('[data-report-area-note]'))article.hidden=article.id!==`area-${index}`;
-  container.querySelector(`#area-${index}`)?.scrollIntoView({behavior:'instant',block:'nearest'});
- };
- const openQuestion=(container,index)=>{
-  const target=container.querySelector(`[data-source-index="${index}"]`);
-  if(!target)return;
-  showPanel(container,'report-answer-lab');
-  for(const article of container.querySelectorAll('[data-source-index]'))article.hidden=article!==target;
-  for(const area of container.querySelectorAll('[data-source-area]')){area.hidden=!area.contains(target);area.open=area.contains(target);}
-  target.scrollIntoView({behavior:'instant',block:'nearest'});
-  target.querySelector('select').focus({preventScroll:true});
+ const selectGroup=(container,group,area)=>{
+  const snapshot=reportSnapshot(JSON.parse(container.dataset.reportAnswers),container.dataset.reportLanguage,{allowSkips:true});
+  const indices=snapshot.items.filter(item=>item.category===group&&(area===undefined||Math.floor(item.index/6)===area)).map(item=>item.index);
+  showQuestions(container,indices,{selection:area===undefined?group:`${area}-${group}`});
  };
  const replace=(container,answers,message,focusIndex)=>{
   const language=container.dataset.reportLanguage,version=container.dataset.reportVersion;
   const original=JSON.parse(container.dataset.reportOriginal);
-  const openAreas=[...container.querySelectorAll('[data-source-area][open]')].map(el=>el.dataset.sourceArea);
-  const openSummary=[...container.querySelectorAll('.summary-findings>details')].map(el=>el.open);
-  const modeStates=[...container.querySelectorAll('.category-graph-modes input:checked')].map(el=>el.id);
-  const visiblePanel=[...container.querySelectorAll('#report-details,#report-answer-lab,#report-findings')].find(el=>!el.hidden)?.id;
-  const selectedArea=container.querySelector('[data-report-area-note]:not([hidden])')?.id;
-  const finding=container.querySelector('#report-findings')?.dataset;
+  const indices=container.dataset.reportSelection?JSON.parse(container.dataset.reportSelection):null;
+  const selection=container.dataset.reportHighlight||'';
+  const panelScroll=container.querySelector('.report-side-panel').scrollTop;
   const y=window.scrollY;
   const template=document.createElement('template');
   template.innerHTML=consolidatedReportMarkup({answers,version},language,{original,changeMessage:message});
   const next=template.content.firstElementChild;
   container.replaceWith(next);
-  for(const id of openAreas)next.querySelector(`[data-source-area="${id}"]`).open=true;
-  next.querySelectorAll('.summary-findings>details').forEach((el,i)=>el.open=openSummary[i]);
-  for(const id of modeStates){const input=next.querySelector(`[id="${id}"]`);if(input)input.checked=true;}
-  if(visiblePanel==='report-answer-lab'&&focusIndex!==undefined)openQuestion(next,focusIndex);
-  else if(visiblePanel==='report-findings')showGroup(next,finding.selectedGroup,finding.selectedArea===''?undefined:Number(finding.selectedArea));
-  else if(visiblePanel==='report-details'&&selectedArea)showArea(next,Number(selectedArea.replace('area-','')));
-  const focus=focusIndex===undefined?next.querySelector('[data-report-group]'):next.querySelector(`[data-report-answer="${focusIndex}"]`);
-  focus?.focus({preventScroll:true});
-  if(focusIndex===undefined)next.querySelector('.major-report-graph').scrollIntoView({behavior:'instant',block:'start'});
-  else window.scrollTo({top:y,behavior:'instant'});
+  if(indices)showQuestions(next,indices,{selection,focusIndex});
+  next.querySelector('.report-side-panel').scrollTop=panelScroll;
+  if(focusIndex===undefined)next.querySelector('[data-report-group]')?.focus({preventScroll:true});
+  window.scrollTo({top:y,behavior:'instant'});
+  const row=next.querySelectorAll('.six-area-rows>li')[Math.floor(focusIndex/6)];
+  if(row&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches)row.animate([{background:'#e1f2e9'},{background:'transparent'}],{duration:900});
   fillAreaGuidance(next,reportSnapshot(answers,language,{allowSkips:true}),language);
  };
  root.addEventListener('click',event=>{
   const close=event.target.closest('[data-report-close]');
-  if(close){const container=close.closest('[data-consolidated-report]');close.closest('section').hidden=true;container.querySelector('.major-report-graph').scrollIntoView({behavior:'instant',block:'start'});container.querySelector('[data-report-group]')?.focus({preventScroll:true});return;}
+  if(close){const container=close.closest('[data-consolidated-report]');container.querySelector('.report-side-panel').hidden=true;delete container.dataset.reportSelection;delete container.dataset.reportHighlight;for(const mark of container.querySelectorAll('[aria-pressed]'))mark.setAttribute('aria-pressed','false');container.querySelector('[data-report-group]')?.focus({preventScroll:true});return;}
   const group=event.target.closest('[data-report-group]');
-  if(group){showGroup(group.closest('[data-consolidated-report]'),group.dataset.reportGroup);return;}
+  if(group){selectGroup(group.closest('[data-consolidated-report]'),group.dataset.reportGroup);return;}
   const segment=event.target.closest('[data-report-segment]');
-  if(segment){const [index,group]=segment.dataset.reportSegment.split('-');showGroup(segment.closest('[data-consolidated-report]'),group,Number(index));return;}
+  if(segment){const [index,group]=segment.dataset.reportSegment.split('-');selectGroup(segment.closest('[data-consolidated-report]'),group,Number(index));return;}
   const area=event.target.closest('[data-report-area]');
-  if(area){event.preventDefault();showArea(area.closest('[data-consolidated-report]'),Number(area.dataset.reportArea));return;}
+  if(area){event.preventDefault();const index=Number(area.dataset.reportArea);showQuestions(area.closest('[data-consolidated-report]'),Array.from({length:6},(_,i)=>index*6+i),{selection:`area-${index}`});return;}
   const source=event.target.closest('[data-source-question]');
-  if(source){const container=source.closest('[data-consolidated-report]');if(container){event.preventDefault();openQuestion(container,Number(source.dataset.sourceQuestion));}return;}
+  if(source){const container=source.closest('[data-consolidated-report]');if(container){event.preventDefault();const index=Number(source.dataset.sourceQuestion);showQuestions(container,[index],{focusIndex:index});}return;}
   const reset=event.target.closest('[data-report-reset]');
   if(reset){const container=reset.closest('[data-consolidated-report]');replace(container,JSON.parse(container.dataset.reportOriginal),container.dataset.reportLanguage==='hi'?'मूल जवाब वापस आ गए।':'Original answers restored.');}
  });
