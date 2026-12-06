@@ -26,7 +26,7 @@ test('feeling examples remain visibly fictional, interactive and distinct from p
   assert.ok(example.rows.every(row=>row[0]>=0&&row[0]<=7));assert.equal(example.rows.length,3);
   for(const l of ['en','hi']){const markup=feelingVisual(key,l);assert.match(markup,/data-feeling-bar="2"/);assert.match(markup,/Fictional diary|काल्पनिक diary/);assert.match(markup,/Not your results|आपके नतीजे नहीं/);assert.ok(feelingReading(key,2,l));}
  }
- const home=mentalHomeMarkup();assert.match(home,/data-home-topic="relationships"/);assert.ok((home.match(/class="mh-primary" data-action="begin"/g)||[]).length>=3);
+ const home=mentalHomeMarkup();assert.match(home,/data-mind-topic="relationships"/);assert.ok((home.match(/class="mh-primary" data-action="begin"/g)||[]).length>=3);
  assert.notEqual(feelingReading('relationships',0),feelingReading('sleep',0));
 });
 

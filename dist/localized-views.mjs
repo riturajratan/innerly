@@ -3,7 +3,7 @@ import {siteCopy,languageHref} from './site-copy.mjs';
 import {narrative} from './site-narrative.mjs';
 import {questionnaireLocale} from './innerly-v1-model.mjs';
 import {conceptSampleReport,reportSnapshot,escapeHTML as esc,sampleProfiles} from './report-concept-view.mjs';
-import {communityStatsMarkup} from './community-stats.mjs?v=activity-9';
+import {communityStatsMarkup} from './community-stats.mjs?v=compact-1';
 import {consolidatedReportMarkup,areaNotesMarkup,answerRecordMarkup,fillAreaGuidance,reflectionProfileMarkup,sixAreaChartMarkup} from './six-area-report.mjs';
 
 export const usesLocalizedView=language=>language!=='en'&&language!=='hi';
@@ -61,6 +61,15 @@ export function localizedPublicMarkup(path,language){
  const sample=`<a class="mh-secondary" href="${languageHref('/report-preview',language)}">${esc(t.sample)}</a>`;
  const sections=(pairs)=>pairs.map(([heading,text])=>`<section><h2>${esc(heading)}</h2><p>${esc(text)}</p></section>`).join('');
  if(path==='/report-preview')return localizedReportMarkup(conceptSampleReport(sampleProfiles.everyday.answers),language,{sample:true});
+ if(path==='/faq'&&language==='hi'){
+  const questions=[
+   ['रिपोर्ट से क्या पता चलेगा?','खुद की समझ, सोचने के तरीके, भावनाओं का संतुलन, निर्णय, रिश्ते और मुश्किलों का सामना—इन छह पहलुओं में आपके जवाब दिखेंगे। यह चिंतन की शुरुआत है, किसी बीमारी का निदान या चिकित्सकीय स्कोर नहीं।'],
+   ['मेरे जवाब कहाँ सेव होते हैं?','आपकी प्रगति अपने आप सेव होती है। साइन इन होने पर अधूरा चेक-इन और पूरी रिपोर्ट तारीख के साथ खाते में सेव होंगे, नहीं तो इसी ब्राउज़र में। रिपोर्ट My reports में रहती है, जब तक आप उसे हटाएँ। निजी डिवाइस इस्तेमाल करें: उसी ब्राउज़र का इस्तेमाल करने वाले दूसरे लोग सेव रिपोर्ट पढ़ सकते हैं।'],
+   ['कौन-कौन सी भाषाएँ हैं?','सभी 36 सवाल और विकल्प अंग्रेज़ी और हिन्दी सहित 20 भाषाओं में उपलब्ध हैं। ऊपर भाषा मेन्यू से सवालों, मुख्य साइट और रिपोर्ट के मार्गदर्शन की भाषा बदल सकते हैं।'],
+   ['Know Your Mind का उद्देश्य क्या है?','वयस्कों को अपने मन की वर्तमान स्थिति समझने, सोच और व्यवहार के पैटर्न पहचानने और रोज़मर्रा के जीवन में उपयोगी अगले कदम खोजने में मदद करना। यह आत्मचिंतन का टूल है, चिकित्सकीय जाँच, निदान या इलाज नहीं।']
+  ];
+  return `<header><h1>${esc(t.faq)}</h1></header><section class="public-faq">${questions.map(([question,answer])=>`<details><summary>${esc(question)}</summary><p>${esc(answer)}</p></details>`).join('')}</section>${sections([[t.compare,n.compatible]])}<div class="locale-actions">${start}${sample}</div>`;
+ }
  if(path==='/faq')return `<header><h1>${esc(t.faq)}</h1></header>${sections([[t.start,n.guest],[t.reports,n.saved],[t.compare,n.compatible],[t.how,n.limits]])}<div class="locale-actions">${start}${sample}</div>`;
  const guide=path==='/self-reflection-check-in'?{title:c.reflect,items:[0,4,5,35]}:path==='/journaling-prompts-for-overthinking'?{title:c.journal,items:[6,7,10,31,32]}:null;
  if(guide){

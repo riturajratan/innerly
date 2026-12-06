@@ -11,6 +11,8 @@ const labels = [
   [14, .65, 73, 60, 'Rest', 'आराम']
 ];
 
+export const thoughtTopics=labels.map(([strand,position,x,y,en,hi])=>({key:en.toLowerCase(),label:[en,hi]}));
+
 export function thoughtWavesMarkup(language, headingId) {
   const hi = language === 'hi';
   const alt = hi
@@ -18,10 +20,10 @@ export function thoughtWavesMarkup(language, headingId) {
     : 'A side profile with thoughts flowing through rings and back out.';
   return `<figure class="thought-visual" data-thought-waves aria-labelledby="${headingId}">
     <div class="thought-art">
-      <img src="assets/planning-profile.webp" width="1536" height="1024" alt="${alt}">
+      <img src="assets/planning-profile.webp" width="1536" height="1024" fetchpriority="high" alt="${alt}">
       <canvas class="thought-motion" width="1536" height="1024" aria-hidden="true"></canvas>
       <ul class="thought-labels" aria-label="${hi ? 'विचारों के उदाहरण' : 'Examples of thoughts'}">
-        ${labels.map(([strand, position, x, y, en, hindi, accent]) => `<li data-strand="${strand}" data-position="${position}"${accent ? ` data-accent="${accent}"` : ''} style="--x:${x}%;--y:${y}%">${hi ? hindi : en}</li>`).join('')}
+        ${labels.map(([strand, position, x, y, en, hindi, accent]) => `<li data-wave-topic="${en.toLowerCase()}" class="${en==='Relationships'?'is-selected':''}" data-strand="${strand}" data-position="${position}"${accent ? ` data-accent="${accent}"` : ''} style="--x:${x}%;--y:${y}%"><button type="button" data-wave-select="${en.toLowerCase()}" aria-controls="mind-topic-panel" aria-pressed="${en==='Relationships'}">${hi ? hindi : en}</button></li>`).join('')}
       </ul>
     </div>
   </figure>`;

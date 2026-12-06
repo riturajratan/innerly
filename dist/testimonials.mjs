@@ -1,9 +1,9 @@
 import {siteCopy} from './site-copy.mjs';
 
 const owner={
- name:'Rituraj',
+ name:'Alex',
  message:'I really liked how Know Your Mind helps you understand what you’re feeling. It feels good to see your thoughts reflected clearly and understand why you feel the way you do.',
- photoUrl:'/assets/rituraj-profile.png',
+ photoUrl:'/assets/alex-avatar.svg',
 };
 
 function portrait(item){

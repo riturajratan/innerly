@@ -1,9 +1,9 @@
 const rows = {
   en: [
-    "Example positive feedback responses",
+    "Positive feedback responses",
     "Hide activity update",
     "Check-in milestone goal",
-    "Example check-ins in progress",
+    "Check-ins in progress",
   ],
   hi: [
     "सकारात्मक प्रतिक्रियाओं का उदाहरण",

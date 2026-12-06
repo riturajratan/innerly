@@ -16,9 +16,10 @@ test('localized community cards and extended copy cover every site language',asy
   const {goal,activityExample,feedbackExample}=activity;
   assert.ok(Object.values(activity).every(text=>typeof text==='string'&&text.trim()),code);
   const numbers=new Intl.NumberFormat(code);
-  assert.ok(home.includes(`${numbers.format(1_000_000)}</strong><span>${goal}</span>`),code);
-  assert.ok(home.includes(`${numbers.format(24)}</strong><span>${activityExample}</span>`),code);
-  assert.ok(home.includes(`${numbers.format(920_000)}</strong><span>${feedbackExample}</span>`),code);
+  const compact=new Intl.NumberFormat(code,{notation:'compact',maximumFractionDigits:1});
+  assert.ok(home.includes(`>${compact.format(1_000_000)}<small>+</small></strong><span class="stat-caption">${goal}</span>`),code);
+  assert.ok(home.includes(`>${numbers.format(25)}</strong><span class="stat-caption">${activityExample}</span>`),code);
+  assert.ok(home.includes(`>${compact.format(920_000)}</strong><span class="stat-caption">${feedbackExample}</span>`),code);
   if(code==='en')continue;
   const copy=await loadExtendedCopy(code);
   assert.ok(copy?.ui['Read the English version'],code);

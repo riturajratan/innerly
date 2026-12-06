@@ -1,6 +1,6 @@
 import {workbookReportPreview} from './innerly-v1-preview.mjs?v=report-4';
 import {localizedHomeMarkup,usesLocalizedView} from './localized-views.mjs?v=extended-9';
-import {innerlyHome} from './innerly-home.mjs?v=locale-activity-9';
+import {innerlyHome} from './innerly-home.mjs?v=home-topics-21';
 import {CURRENT_WORKBOOK_VERSION,isWorkbookVersion,questionnaireLocale,workbookQuestionsFor} from './innerly-v1-model.mjs?v=languages-1';
 import {workbookReportMarkup,workbookSample} from './innerly-v1-views.mjs?v=languages-1';
 import {REFLECTION60_VERSION} from './reflection60-model.mjs';

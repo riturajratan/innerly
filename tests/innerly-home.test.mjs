@@ -1,7 +1,8 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {innerlyHome,homeTopics,homeTopicPanel,homeReportPreview} from '../dist/innerly-home.mjs';
-import {questionnaireLocale} from '../dist/innerly-v1-model.mjs';
+import {innerlyHome,homeTopics,homeTopicPanel,homeReportPreview,homeReportPreviewState} from '../dist/innerly-home.mjs';
+import {questionGuidance} from '../dist/innerly-v1-guidance.mjs';
+import {workbookQuestions,questionnaireLocale} from '../dist/innerly-v1-model.mjs';
 import {sampleReportData} from '../dist/sample-report.mjs';
 import {esc} from '../dist/mental-views.mjs';
 test('homepage connects every everyday topic to an exact active workbook question',()=>{
@@ -11,42 +12,64 @@ test('homepage connects every everyday topic to an exact active workbook questio
   assert.doesNotMatch(html,/data-answer=|type="radio"|data-skip=/);
  }
 });
-test('home report unfolds one exact sample answer into matching guidance',()=>{
+test('home report consolidates all answers into a live summary connected to exact source answers',()=>{
  for(const l of ['en','hi']){
-  const html=homeReportPreview(l);
-  assert.doesNotMatch(html,/undefined|NaN|data-preview-area|data-preview-view|data-segment/);
-  assert.equal((html.match(/data-preview-answer=/g)||[]).length,5);
-  assert.doesNotMatch(html,/data-preview-open/);assert.match(html,/data-preview-replay/);
-  assert.match(html,/fictional example|काल्पनिक उदाहरण/);
-  for(const [question,text] of questionnaireLocale(l).questions.entries()){
-   assert.ok(homeReportPreview(l,{question}).includes(esc(text)));
-  }
   const answers=sampleReportData(l).report.answers;
-  for(const [value,category] of [[4,'support'],[2,'varies'],[0,'focus']]){
-   answers[12]=value;
-   const report=homeReportPreview(l,{answers});
-   assert.match(report,new RegExp(`class="in-preview-result" data-result="${category}"`));
-   assert.ok(report.includes(`style="width:${value*25}%"`));
-   assert.match(report,/ONE SMALL STEP|एक छोटा कदम/);
-   assert.match(report,/What it could help with|इससे क्या मदद/);
+  for(const sample of [answers,Array(36).fill(2),Array(36).fill(4)]){
+   const html=homeReportPreview(l,{answers:sample});
+   const groups={support:[],varies:[],focus:[]};
+   sample.forEach((value,index)=>{const item=questionGuidance({index,id:workbookQuestions[index].id,value},l);groups[item.category].push(item);});
+   for(const [category,items] of Object.entries(groups)){
+    assert.match(html,new RegExp(`data-summary-group="${category}"[^>]*><span class="in-summary-count">${items.length}</span>`));
+   }
+   const state=homeReportPreviewState(sample,l),selected=state.item.category;
+   const example=state.item;
+   assert.match(html,new RegExp(`data-summary-group="${selected}" aria-pressed="true"`));
+   assert.match(html,new RegExp(`data-strength-count="${groups.support.length}"`));
+   assert.ok(html.includes(esc(questionnaireLocale(l).questions[example.index])));
+   assert.ok(html.includes(esc(example.step)));
+   assert.match(html,/YOUR NEXT REFLECTION|आपके लिए अगला विचार/);
+   assert.match(html,/Fictional sample|काल्पनिक उदाहरण/);
+   assert.doesNotMatch(html,/undefined|NaN|data-preview-answer|data-preview-replay|in-report-book/);
+   assert.equal((html.match(/data-summary-answer=/g)||[]).length,5);
+   assert.equal((html.match(/<option /g)||[]).length,groups[selected].length);
+   assert.match(html,new RegExp(`data-summary-answer="${example.value}" aria-pressed="true"`));
+  }
+ }
+});
+test('sample answer changes reconcile the graph and groups for every question in both scoring directions',()=>{
+ for(const l of ['en','hi'])for(let question=0;question<36;question++){
+  const original=sampleReportData(l).report.answers;
+  const before=homeReportPreviewState(original,l,question);
+  for(let value=0;value<5;value++){
+   const answers=[...original];answers[question]=value;
+   const after=homeReportPreviewState(answers,l,question);
+   assert.equal(Object.values(after.counts).reduce((sum,n)=>sum+n,0),36);
+   assert.equal(after.item.value,value);
+   assert.ok(after.groups[after.item.category].some(item=>item.index===question));
+   for(const category of ['support','varies','focus']){
+    assert.equal(after.counts[category],before.counts[category]-Number(before.item.category===category)+Number(after.item.category===category));
+   }
+   assert.deepEqual(original,sampleReportData(l).report.answers,'preview edits must never mutate saved or source answers');
   }
  }
 });
 test('mental wellbeing homepage has a clear start path, honest scope and independent controls',()=>{
  for(const language of ['en','hi']){
   const html=innerlyHome({language,mission:'Innerly mission'});
-  assert.equal((html.match(/data-action="begin"/g)||[]).length,6);
+  assert.equal((html.match(/data-action="begin"/g)||[]).length,3);
   assert.match(html,/id="thought-waves"[\s\S]+data-thought-waves/);
-  assert.equal((html.match(/data-home-topic=/g)||[]).length,4);
-  assert.equal((html.match(/data-preview-answer=/g)||[]).length,5);
+  assert.doesNotMatch(html,/data-home-topic=|data-preview-answer=|Let’s start with|id="in-explore"/);
+  assert.equal((html.match(/data-summary-group=/g)||[]).length,3);
   assert.match(html,/href="report-preview.html"/);
   assert.ok(html.indexOf('mh-report-preview') < html.indexOf('data-home-testimonials'));
-  assert.ok(html.indexOf('data-home-testimonials') < html.indexOf('id="thought-waves"'));
+  assert.ok(html.indexOf('id="thought-waves"') < html.indexOf('mh-report-preview'));
+  assert.equal((html.match(/data-thought-waves/g)||[]).length,1);
   assert.match(html,/data-community-stats/);
-  assert.ok(html.includes(`data-checkin-goal>${new Intl.NumberFormat(language).format(1_000_000)}</strong>`));
+  assert.ok(html.includes(`>${new Intl.NumberFormat(language,{notation:'compact',maximumFractionDigits:1}).format(1_000_000)}<small>+</small></strong>`));
   assert.doesNotMatch(html,/data-total-completed|in-community-note|92,000,000,000|Test data ·|undefined/);
   assert.match(html,/mh-report-preview/);assert.match(html,/SAMPLE REPORT|उदाहरण रिपोर्ट/);
-  assert.match(html,/20/);assert.match(html,/English and Hindi|English और हिन्दी/);
+  assert.match(html,/20/);assert.doesNotMatch(html,/class="in-faq"|Before you begin/);
   assert.doesNotMatch(html,/country-select|data-country|accuracy rate|million|data-skip=/);
  }
 });

@@ -1,5 +1,5 @@
-import {activityCopy} from './activity-copy.mjs?v=6';
-import {INITIAL_ACTIVITY_EXAMPLE,subscribeActivityExample} from './activity-example.mjs';
+import {activityCopy} from './activity-copy.mjs?v=7';
+import {INITIAL_ACTIVITY_EXAMPLE,subscribeActivityExample} from './activity-example.mjs?v=upward-1';
 
 const DISMISSED='kym-activity-dismissed';
 const paths=new Set(['/', '/index', '/how-it-works','/faq','/report-preview','/report-demo','/self-reflection-check-in','/journaling-prompts-for-overthinking','/privacy','/terms']);
