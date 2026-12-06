@@ -4,7 +4,7 @@ import {narrative} from './site-narrative.mjs';
 import {questionnaireLocale} from './innerly-v1-model.mjs';
 import {conceptSampleReport,reportSnapshot,escapeHTML as esc,sampleProfiles} from './report-concept-view.mjs';
 import {communityStatsMarkup} from './community-stats.mjs?v=activity-9';
-import {areaNotesMarkup,answerRecordMarkup,fillAreaGuidance,reflectionProfileMarkup,sixAreaChartMarkup} from './six-area-report.mjs';
+import {consolidatedReportMarkup,areaNotesMarkup,answerRecordMarkup,fillAreaGuidance,reflectionProfileMarkup,sixAreaChartMarkup} from './six-area-report.mjs';
 
 export const usesLocalizedView=language=>language!=='en'&&language!=='hi';
 const numbers=language=>new Intl.NumberFormat(language);
@@ -44,10 +44,7 @@ export function localizedReportMarkup(report,language,{sample=false,saved=false,
  <div class="six-report-actions">${controls}<button type="button" class="mh-secondary" ${sample?'data-locale-print':'data-action="print"'}>${esc(t.print)}</button>
  ${!sample&&saved?`<button type="button" class="mh-secondary" ${report.cloudId?'data-cloud-delete':'data-delete'}="${esc(report.id)}">${esc(t.remove)}</button>`:''}${sampleControls}</div>
  <p id="mh-report-status" role="status"></p>
- ${reflectionProfileMarkup(snapshot,report.version,language)}
- ${sixAreaChartMarkup(snapshot,report.version,language)}
- ${areaNotesMarkup(snapshot,report.version,language)}
- ${answerRecordMarkup(report,language)}</section>`;
+ ${consolidatedReportMarkup(report,language)}</section>`;
 }
 
 export function fillLocalizedGuidance(root,report,language){

@@ -1,3 +1,4 @@
+import {bindReportExploration} from './report-exploration.mjs?v=1';
 import {secondaryCopy} from './site-secondary-copy.mjs';
 import {narrative} from './site-narrative.mjs';
 import {siteCopy,languageHref} from './site-copy.mjs';
@@ -429,3 +430,5 @@ if(!reportDemo&&!authReturn){
 }
 
 document.addEventListener('click',event=>{if(event.target.closest('[data-cloud-action="retry-sync"]'))checkinSync.retry();});
+
+bindReportExploration(document);

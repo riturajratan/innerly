@@ -1,6 +1,6 @@
 import {validWorkbookReport} from './innerly-v1-model.mjs?v=languages-1';
 import {reportSnapshot,icon,escapeHTML as esc} from './report-concept-view.mjs?v=highlights-1';
-import {areaNotesMarkup,answerRecordMarkup,reflectionProfileMarkup,sixAreaChartMarkup} from './six-area-report.mjs';
+import {consolidatedReportMarkup,areaNotesMarkup,answerRecordMarkup,reflectionProfileMarkup,sixAreaChartMarkup} from './six-area-report.mjs';
 
 const say=(l,en,hi)=>l==='hi'?hi:en;
 export const usesPersonalReport=validWorkbookReport;
@@ -22,10 +22,7 @@ export function personalReportMarkup(report,history=[],language='en'){
  <button class="mh-primary" data-action="print">${icon('print')}${say(l,'Print / PDF','Print / PDF')}</button>
  ${saved?`<button class="report-delete-button" ${cloud?'data-cloud-delete':'data-delete'}="${esc(report.id)}">${say(l,'Delete report','रिपोर्ट हटाएँ')}</button>`:''}
  </div><p id="mh-report-status" role="status"></p>
- ${reflectionProfileMarkup(snapshot,report.version,l)}
- ${sixAreaChartMarkup(snapshot,report.version,l)}
- ${areaNotesMarkup(snapshot,report.version,l)}
- ${answerRecordMarkup(report,l)}
+ ${consolidatedReportMarkup(report,l)}
  <button class="mh-secondary six-report-restart" data-action="new-test">${say(l,'Start a new check-in','नया चेक-इन शुरू करें')}</button>
  </div>`;
 }

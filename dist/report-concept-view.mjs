@@ -3,7 +3,7 @@ import {currentProfileMarkup} from './current-profile.mjs?v=4';
 import {answerInterpretation} from './answer-interpretations.mjs?v=1';
 import {reportHighlightsMarkup,consolidatedDetailsMarkup} from './consolidated-insights.mjs?v=8';
 import {siteHeaderMarkup} from './site-header-view.mjs?v=brand-1';
-import {areaNotesMarkup,answerRecordMarkup,reflectionProfileMarkup,sixAreaChartMarkup} from './six-area-report.mjs';
+import {consolidatedReportMarkup,areaNotesMarkup,answerRecordMarkup,reflectionProfileMarkup,sixAreaChartMarkup} from './six-area-report.mjs';
 import {workbookDimensions, workbookQuestions, workbookChoices, completeStoredWorkbook, completeWorkbook, makeWorkbookReport} from './innerly-v1-model.mjs?v=languages-1';
 import {workbookAreaGuidance} from './innerly-v1-guidance.mjs?v=report-5';
 
@@ -86,8 +86,7 @@ export function consolidatedSummaryMarkup(snapshot,language='en',{sample=false}=
 
 export function sampleConceptContent(answers){
  const report=conceptSampleReport(answers),snapshot=reportSnapshot(answers);
- return reflectionProfileMarkup(snapshot,report.version)+sixAreaChartMarkup(snapshot,report.version)+
-  areaNotesMarkup(snapshot,report.version)+answerRecordMarkup(report);
+ return consolidatedReportMarkup(report);
 }
 
 export function reportConceptPage(){

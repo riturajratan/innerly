@@ -23,7 +23,9 @@ function copySection(node){
 
 export function collectReportExport(root,mode,language='en'){
  exportTitle(mode,language);
- const intro=copySection(root.querySelector('[data-report-intro]'));
+ let intro=copySection(root.querySelector('[data-report-intro]'));
+ const exploration=root.querySelector('[data-consolidated-report]')?.dataset;
+ if(exploration&&exploration.reportAnswers!==exploration.reportOriginal)intro+=`<p><strong>${text(language,'Exploration preview — contains temporary answer changes. Original saved report is unchanged.','प्रयोग का प्रीव्यू — अस्थायी बदले हुए जवाब शामिल हैं। मूल सेव रिपोर्ट सुरक्षित है।')}</strong></p>`;
  const overview=copySection(root.querySelector('[data-report-profile]'));
  const summary=copySection(root.querySelector('[data-report-chart]'));
  const notes=[...root.querySelectorAll('[data-report-area-note]')];

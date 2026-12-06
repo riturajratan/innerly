@@ -1,3 +1,4 @@
+import {bindReportExploration} from './report-exploration.mjs?v=1';
 import {sampleConceptContent,sampleProfiles} from './report-concept-view.mjs?v=six-areas-1';
 import {createReportExporter} from './report-export.mjs?v=six-areas-1';
 
@@ -11,3 +12,5 @@ profiles.addEventListener('change',()=>{
  if(profile)content.innerHTML=sampleConceptContent(profile.answers);
 });
 print.addEventListener('click',()=>exporter.open(print));
+
+bindReportExploration(document);
