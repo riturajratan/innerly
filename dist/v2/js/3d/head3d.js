@@ -34,18 +34,19 @@ function row(y) {
   for (let i = 0; i < n; i++) { const a = P[i], b = P[(i + 1) % n]; if ((a[1] > k) !== (b[1] > k)) xs.push(a[0] + (b[0] - a[0]) * (k - a[1]) / (b[1] - a[1])); }
   const r = xs.length >= 2 ? { xb: Math.min(...xs), xf: Math.max(...xs) } : null; ROWS.set(k, r); return r;
 }
-// the face without the nose and lips: a gentle line from the bridge of the nose to the chin
-// (blended at each change, so the slice width never jumps: a jump shows as a crease right round the head)
+// the face without the nose and lips: a smooth line from the brow to the chin. The nose, lips and chin are added on top of it as
+// rounded features (front() below), so the face keeps its profile in the middle and eases back into the cheeks on each side
 const faceX = (y, xf) => {
   if (y < 478 || y > 772) return xf;
-  const nose = Math.min(xf, lerp(868, 884, clamp((y - 478) / 150))), lips = Math.max(Math.min(xf, 884), xf - 7);
-  const v = y < 618 ? nose : y < 648 ? lerp(Math.min(xf, 884), lips, (y - 618) / 30) : lips;
-  return y > 742 ? lerp(v, xf, (y - 742) / 30) : v;
-}; // lips and chin stay on the face
+  const v = Math.min(xf, 868 + 14 * sstep(478, 742, y));
+  return y > 742 ? lerp(v, xf, sstep(742, 772, y)) : v; // the chin and jaw are as wide as the head
+};
 // width of the head relative to its depth at each height: skull, then the narrower jaw, then the neck
 const sstep = (a, b, x) => { const u = clamp((x - a) / (b - a)); return u * u * (3 - 2 * u); };
 const ratio = y => 0.8 - 0.16 * sstep(540, 780, y) + 0.33 * sstep(760, 880, y); // smooth, so no crease shows at the jaw
-const noseW = y => (y < 630 ? lerp(22, 42, clamp((y - 478) / 150)) : 44);
+// half-width of the nose, lips and chin at each height (a narrow bridge, a wider nose at the nostrils, the mouth wider still)
+const FW = [[478, 18], [540, 30], [590, 44], [614, 54], [632, 62], [700, 64], [742, 68], [772, 84]];
+const featW = y => { for (let i = 1; i < FW.length; i++) if (y <= FW[i][0]) return lerp(FW[i - 1][1], FW[i][1], sstep(FW[i - 1][0], FW[i][0], y)); return FW[FW.length - 1][1]; };
 const N = 2.6; // the back of the skull is fuller; the face side rounds off like an ellipse
 // below the chin the profile steps in sharply (the jaw); the head's width follows that step only gradually, so the jaw reads as a soft
 // slope on the side of the head instead of a shelf running all the way round it
@@ -56,14 +57,40 @@ function hxSoft(y, hx) {
   const v = w ? lerp(hx, s / w, clamp((y - 680) / 60)) : hx; HXS.set(k, v); return v;
 }
 
+// the plain head: a rounded slice between the back of the head and the smooth face line
+function zBase(x, y, r) {
+  const xfe = faceX(y, r.xf), xc = (r.xb + xfe) / 2, hx = (xfe - r.xb) / 2;
+  if (x < r.xb || x > xfe || hx <= 0) return 0;
+  const u = (x - xc) / hx, n = u > 0 ? 2.05 : N, base = Math.pow(Math.max(0, 1 - Math.pow(Math.abs(u), n)), 1 / n);
+  return hxSoft(y, hx) * ratio(y) * (1 - 0.13 * u) * base;
+}
+// the front of each slice with the nose, lips and chin: every point of the plain face moves forward by the profile's lead over the
+// face line, d, times a bump that is 1 on the middle line and eases to 0 at the feature's edge with no step, so the middle keeps the
+// brand's exact profile and the sides blend into the cheeks. Kept as [x, z] pairs, x rising, one list per half-unit row.
+const FRONTS = new Map(), FN = 120;
+function front(y) {
+  const k = Math.round(y * 2) / 2; if (FRONTS.has(k)) return FRONTS.get(k);
+  const r = row(k); let out = null;
+  if (r) {
+    const xfe = faceX(k, r.xf), d = r.xf - xfe, xc = (r.xb + xfe) / 2, hx = (xfe - r.xb) / 2;
+    if (d > 0.25 && hx > 0) {
+      const w = featW(k), X = new Float64Array(FN + 1), Zs = new Float64Array(FN + 1);
+      for (let i = 0; i <= FN; i++) {
+        const t = i / FN, x = xc + hx * (1 - (1 - t) * (1 - t)), z = i === FN ? 0 : zBase(x, k, r), u = z / w;
+        X[i] = x + (u < 1 ? d * (1 - u * u) * (1 - u * u) : 0); Zs[i] = z;
+      }
+      out = { xc, X, Zs };
+    }
+  }
+  FRONTS.set(k, out); return out;
+}
 /* half-width of the head (|z| of the surface) at stage x, y; 0 outside */
 export function Z(x, y) {
   const r = row(y); if (!r || x < r.xb || x > r.xf) return 0;
-  const xfe = faceX(y, r.xf), xc = (r.xb + xfe) / 2, hx = (xfe - r.xb) / 2;
-  let zb = 0, zn = 0;
-  if (x <= xfe && hx > 0) { const u = (x - xc) / hx, n = u > 0 ? 2.05 : N, base = Math.pow(Math.max(0, 1 - Math.pow(Math.abs(u), n)), 1 / n); zb = hxSoft(y, hx) * ratio(y) * (1 - 0.13 * u) * base; }
-  if (r.xf > xfe + 0.5 && x > xfe - 24) { const un = clamp((x - xfe) / (r.xf - xfe)); zn = noseW(y) * Math.sqrt(Math.max(0, 1 - un * un)) * (x < xfe ? (x - (xfe - 24)) / 24 : 1); }
-  const k = 9; return 0.5 * (zb + zn + Math.sqrt((zb - zn) * (zb - zn) + k * k)) - 0.5 * k; // a soft union, so the nose and lips grow out of the face
+  const f = front(y); if (!f || x <= f.xc) return zBase(x, y, r);
+  const { X, Zs } = f; if (x >= X[FN]) return 0;
+  let lo = 0, hi = FN; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (X[m] <= x) lo = m; else hi = m; }
+  return Zs[lo] + (Zs[hi] - Zs[lo]) * (x - X[lo]) / ((X[hi] - X[lo]) || 1);
 }
 export const inside = (x, y, z) => Math.abs(z) < Z(x, y);
 

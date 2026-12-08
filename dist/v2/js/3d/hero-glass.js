@@ -76,7 +76,7 @@ export function create(canvas, o = {}) {
       const s = sel[tp.id], c0 = home[tp.id], O = ORB[i], fg = new THREE.Color(tp.fg), L = loops[i], settle = calm * s;
       const ecc = 0.42 + 0.58 * settle, R = O.R * (1 + 0.08 * settle), drift = t * (0.05 + 0.03 * O.turns) + O.spin;
       const ct = Math.cos(O.tilt), st = Math.sin(O.tilt), others = anySel ? 1 - s : 0;
-      const a = (0.26 + 0.5 * s + 0.15 * notice * s) * (1 - 0.7 * others), mixc = 0.5 + 0.5 * s;
+      const a = (0.22 + 0.54 * s + 0.15 * notice * s) * (1 - 0.7 * others), mixc = 1; // its thought's colour, faint until chosen, like its thread
       for (let k = 0; k < LP; k++) {
         const u = k / LP * Math.PI * 2 * O.turns, prec = u / O.turns + drift; // the ellipse turns once over all its turns, so the orbit closes
         const ex = Math.cos(u) * R, ey = Math.sin(u) * R * ecc;
@@ -116,7 +116,8 @@ export function create(canvas, o = {}) {
     calm += ((phase === 'reflect' ? 1 : 0) - calm) * Math.min(1, dt * 0.8);
     notice += ((phase === 'notice' ? 1 : 0) - notice) * Math.min(1, dt * 1.6);
     const [gy, gp] = glance(dt);
-    turn.rotation.set(0.22 + 0.02 * Math.sin(t * 0.11), -0.5 + 0.12 * Math.sin(t * 0.14) + gy, gp);
+    // nearly side on: the head has no eyes or ears, so turned toward us it reads as an egg; from the side its outline is the brand's profile
+    turn.rotation.set(0.06 + 0.02 * Math.sin(t * 0.11), -0.15 + 0.05 * Math.sin(t * 0.14) + gy, gp);
     updateLoops(t, sel, calm, notice); TH.update(t, head, sel, calm, threadIn, threadOut);
     renderer.render(scene, camera);
     if (running) raf = requestAnimationFrame(frame);

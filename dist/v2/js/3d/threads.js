@@ -72,8 +72,8 @@ export function makeThreads(scene, o) {
           tmp.copy(p).applyMatrix4(inv); const st = H.toStage([tmp.x, tmp.y, tmp.z]); const inn = H.inside(st[0], st[1], st[2]);
           const glow = k === 1 ? Math.exp(-(((u - pulse) / 0.045) ** 2)) * (0.5 + 0.5 * s) * (1 - calm * 0.7) : 0;
           const fadeIn = clamp(threadIn * 1.6 - u * 0.6) * clamp(threadOut * 1.6 - (1 - u) * 0.6);
-          const a = (0.2 + 0.62 * s) * (inn ? IA[0] + IA[1] * s : 1) * (0.25 + 0.75 * Math.min(1, u * 5)) * fadeIn + glow * 0.55 * fadeIn;
-          const c = Ln.attrs.col[i]; c[0] = ink.r + (fg.r - ink.r) * s; c[1] = ink.g + (fg.g - ink.g) * s; c[2] = ink.b + (fg.b - ink.b) * s;
+          const a = (0.26 + 0.56 * s) * (inn ? IA[0] + IA[1] * s : 1) * (0.25 + 0.75 * Math.min(1, u * 5)) * fadeIn + glow * 0.55 * fadeIn;
+          const c = Ln.attrs.col[i]; c[0] = fg.r; c[1] = fg.g; c[2] = fg.b; // every thread in its thought's colour, faint until chosen
           Ln.attrs.al[i] = Math.min(1, a); Ln.attrs.hw[i] = (k === 1 ? 0.62 : 0.48) + 0.32 * s;
         }
       }

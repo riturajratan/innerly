@@ -67,7 +67,7 @@ export function create(canvas, o = {}) {
           float ends = smoothstep(0.0, 0.06, u) * (1.0 - smoothstep(0.86, 1.0, u));
           float others = uAny * (1.0 - s);
           vA = (0.3 + 0.6 * s) * (1.0 - 0.6 * others) * ends * uAlpha * clamp(uIn * 1.6 - u * 0.6, 0.0, 1.0) * clamp(uOut * 1.6 - (1.0 - u) * 0.6, 0.0, 1.0);
-          vC = mix(uInk, uCol[i], s);
+          vC = uCol[i]; // every stream in its thought's colour, faint until chosen
           gl_PointSize = (1.05 + 0.6 * rnd.z + 0.45 * s) * uDpr;
           gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
         }`,
