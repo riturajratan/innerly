@@ -10,19 +10,20 @@
   window.KYM3D = {
     looks: Object.keys(LOOKS),
     create(look, canvas, o = {}) {
-      let real = null; const q = { topic: null, opt: 0, phase: 'pattern', show: !o.startHidden };
+      let real = null; const q = { topic: null, opt: 0, phase: 'pattern', show: !o.startHidden, threads: true };
       const api = {
         setTopic(id, v) { q.topic = id; q.opt = v || 0; real && real.setTopic(id, v); },
         setOption(i) { real && real.setOption(i); },
         setPhase(p) { q.phase = p; real && real.setPhase(p); },
         show(on = true) { q.show = on; real && real.show(on); },
+        threads(on = true) { q.threads = on; real && real.threads && real.threads(on); },
         start() { real && real.start(); }, stop() { real && real.stop(); }, resize() { real && real.resize(); }, draw() { real && real.draw(); },
         labelPoint(id) { if (real) return real.labelPoint(id); const p = LABELS[id], r = canvas.getBoundingClientRect(); if (!p || r.width / r.height < 1.45) return null; return { x: p[0] / 1600 * r.width, y: p[1] / 1000 * r.height, side: LEFT.has(id) ? 'left' : 'right' }; },
         get topic() { return q.topic; },
       };
       import(new URL(LOOKS[look], BASE).href).then(m => {
         real = m.create(canvas, Object.assign({}, o, { startHidden: !q.show, style: STYLE[look] }));
-        if (q.topic) real.setTopic(q.topic, q.opt); real.setPhase(q.phase); o.onLayout && o.onLayout();
+        if (q.topic) real.setTopic(q.topic, q.opt); real.setPhase(q.phase); if (!q.threads && real.threads) real.threads(false); o.onLayout && o.onLayout();
       }).catch(e => console.error('3D hero failed to load', e));
       return api;
     },

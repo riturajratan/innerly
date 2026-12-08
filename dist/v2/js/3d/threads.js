@@ -50,7 +50,8 @@ export function makeThreads(scene, o) {
   const mesh = new THREE.Mesh(g, mat); mesh.renderOrder = o.renderOrder || 5; mesh.frustumCulled = false; scene.add(mesh);
   const tmp = new THREE.Vector3(), inv = new THREE.Matrix4(), base = Array.from({ length: PER }, () => new THREE.Vector3());
   const IA = o.insideAlpha || [0.28, 0.5];
-  function update(t, head, sel, calm, threadIn) {
+  // threadIn draws the threads in from their names (the intro); threadOut < 1 withdraws them into the head, outer end first
+  function update(t, head, sel, calm, threadIn, threadOut = 1) {
     head.updateMatrixWorld(true); inv.copy(head.matrixWorld).invert();
     let li = 0;
     topics.forEach((tp, ti) => {
@@ -70,7 +71,7 @@ export function makeThreads(scene, o) {
           Ln.pts[i][0] = p.x + nx * off; Ln.pts[i][1] = p.y + ny * off; Ln.pts[i][2] = p.z;
           tmp.copy(p).applyMatrix4(inv); const st = H.toStage([tmp.x, tmp.y, tmp.z]); const inn = H.inside(st[0], st[1], st[2]);
           const glow = k === 1 ? Math.exp(-(((u - pulse) / 0.045) ** 2)) * (0.5 + 0.5 * s) * (1 - calm * 0.7) : 0;
-          const fadeIn = clamp(threadIn * 1.6 - u * 0.6);
+          const fadeIn = clamp(threadIn * 1.6 - u * 0.6) * clamp(threadOut * 1.6 - (1 - u) * 0.6);
           const a = (0.2 + 0.62 * s) * (inn ? IA[0] + IA[1] * s : 1) * (0.25 + 0.75 * Math.min(1, u * 5)) * fadeIn + glow * 0.55 * fadeIn;
           const c = Ln.attrs.col[i]; c[0] = ink.r + (fg.r - ink.r) * s; c[1] = ink.g + (fg.g - ink.g) * s; c[2] = ink.b + (fg.b - ink.b) * s;
           Ln.attrs.al[i] = Math.min(1, a); Ln.attrs.hw[i] = (k === 1 ? 0.62 : 0.48) + 0.32 * s;

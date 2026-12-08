@@ -7,8 +7,9 @@ THREE.ColorManagement.enabled = false; // our shaders write colours straight out
 import * as H from './head3d.js';
 import { RIBBON_VS, RIBBON_FS_AA, ribbonGeometry, writeRibbon } from './ribbon.js';
 import { makeThreads, labelPoint, frame as fitView, HOME, AMP } from './threads.js';
+import { gaze } from './gaze.js';
 
-const DX = 0.7, clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const DX = 0.7;
 
 export function create(canvas, o = {}) {
   const topics = (o.topics || []).filter(t => HOME[t.id]);
@@ -102,24 +103,26 @@ export function create(canvas, o = {}) {
   outline.renderOrder = 0; head.add(outline);
 
   let topic = null, phase = 'pattern', running = false, visible = true, raf = 0, last = 0, t = 0, threadIn = o.startHidden ? 0 : 1, showT = uAlpha.value;
+  let threadOut = 1, threadOutT = 1; // 0: the threads are withdrawn into the head (their names are elsewhere on the page)
   const sel = {}; topics.forEach(tp => (sel[tp.id] = 0));
-  let calm = 0, notice = 0, px = 0, pxT = 0;
-  addEventListener('pointermove', e => { pxT = clamp((e.clientX / innerWidth - 0.5) * 2, -1, 1); }, { passive: true });
+  let calm = 0, notice = 0;
+  const glance = gaze(canvas, camera, turn); // a few degrees toward the cursor, no more
   function frame(now) {
     const dt = last ? Math.min(0.1, (now - last) / 1000) : 0.016; last = now; t += dt; uT.value = t;
     uAlpha.value += (showT - uAlpha.value) * Math.min(1, dt * 2.2);
     if (uAlpha.value > 0.6) threadIn = Math.min(1, threadIn + dt * 0.6);
+    threadOut += Math.sign(threadOutT - threadOut) * Math.min(Math.abs(threadOutT - threadOut), dt * 1.4);
     topics.forEach(tp => { sel[tp.id] += ((tp.id === topic ? 1 : 0) - sel[tp.id]) * Math.min(1, dt * 2.2); });
     calm += ((phase === 'reflect' ? 1 : 0) - calm) * Math.min(1, dt * 0.8);
     notice += ((phase === 'notice' ? 1 : 0) - notice) * Math.min(1, dt * 1.6);
-    px += (pxT - px) * Math.min(1, dt * 1.5);
-    turn.rotation.set(0.22 + 0.02 * Math.sin(t * 0.11), -0.5 + 0.12 * Math.sin(t * 0.14) + 0.07 * px, 0);
-    updateLoops(t, sel, calm, notice); TH.update(t, head, sel, calm, threadIn);
+    const [gy, gp] = glance(dt);
+    turn.rotation.set(0.22 + 0.02 * Math.sin(t * 0.11), -0.5 + 0.12 * Math.sin(t * 0.14) + gy, gp);
+    updateLoops(t, sel, calm, notice); TH.update(t, head, sel, calm, threadIn, threadOut);
     renderer.render(scene, camera);
     if (running) raf = requestAnimationFrame(frame);
   }
   const paused = () => document.documentElement.classList.contains('motion-paused') || document.documentElement.classList.contains('still');
-  function still() { threadIn = 1; uAlpha.value = showT; topics.forEach(tp => (sel[tp.id] = tp.id === topic ? 1 : 0)); calm = phase === 'reflect' ? 1 : 0; notice = phase === 'notice' ? 1 : 0; last = 0; frame(performance.now()); }
+  function still() { threadIn = 1; threadOut = threadOutT; uAlpha.value = showT; topics.forEach(tp => (sel[tp.id] = tp.id === topic ? 1 : 0)); calm = phase === 'reflect' ? 1 : 0; notice = phase === 'notice' ? 1 : 0; last = 0; frame(performance.now()); }
   function start() { if (running || !visible || document.hidden) return; if (reduce || paused()) { still(); return; } running = true; last = 0; raf = requestAnimationFrame(frame); }
   function stop() { running = false; cancelAnimationFrame(raf); }
   function resize() {
@@ -135,6 +138,7 @@ export function create(canvas, o = {}) {
     setTopic(id) { topic = id || null; if (!running) still(); }, setOption() {},
     setPhase(p) { phase = p || 'pattern'; if (!running) still(); },
     show(on = true) { showT = on ? 1 : 0; if (!running) still(); },
+    threads(on = true) { threadOutT = on ? 1 : 0; if (!running) still(); },
     start, stop, resize, draw: () => still(), labelPoint: id => labelPoint(canvas, id), get topic() { return topic; },
   };
   resize(); start();

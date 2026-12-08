@@ -23,7 +23,7 @@
 <style>
   /* ---------- One stage: hero + explorer share the person and their thoughts ---------- */
   .mind { position: relative; }
-  .mind-grid { display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); grid-template-areas: "hero stage" "explore stage"; gap: 0 var(--s7); align-items: start; }
+  .mind-grid { display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); grid-template-areas: "hero stage" "explore explore"; gap: 0 var(--s7); align-items: start; }
   .hero { grid-area: hero; } .mind-stage { grid-area: stage; } .explorer { grid-area: explore; }
   .hero { min-height: calc(100svh - 76px); display: flex; flex-direction: column; justify-content: center; padding: var(--s7) 0 var(--sec-y); }
   .hero h1 .line { display: block; }
@@ -34,18 +34,18 @@
   .facts li { display: inline-flex; align-items: center; gap: 9px; white-space: nowrap; }
   .facts li::before { content: ""; width: 7px; height: 7px; border-radius: 50%; border: 1.5px solid var(--ink); flex: none; }
 
+  /* the head sits beside the hero copy and scrolls away with it; its thoughts' names come down to the explorer below */
   .mind-stage { align-self: stretch; position: relative; }
-  .stage-sticky { position: sticky; top: 88px; height: calc(100svh - 104px); max-height: 820px; display: grid; place-items: center; }
+  .stage-frame { height: 100%; display: grid; place-items: center; padding: var(--s6) 0; }
   .stage-wrap { position: relative; width: min(100%, calc((100svh - 220px) * 1.6)); }
   /* Mind box: the head and its thoughts, drawn in 1600 × 1000 units. */
   .mind-box { position: relative; aspect-ratio: 1600 / 1000; width: 100%; }
   .mind-box > canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-  /* the question under the picture; the picture grows smaller so picture, question and thoughts fit the sticky stage */
-  html .stage-wrap { width: min(100%, calc((100svh - 400px) * 1.6)); }
-  .ask { margin-top: var(--s4); text-align: center; transition: opacity 900ms var(--ease-out); scroll-margin-top: 92px; }
-  .ask h2 { font-size: 1.375rem; line-height: 1.3; font-weight: 500; }
-  .ask .hint { margin-top: 4px; font-size: var(--fs-small); color: var(--ink-2); }
-  .ask .chips { justify-content: center; margin-top: var(--s4); }
+  /* the explorer opens with the question and the thoughts' names, centred */
+  .ask { text-align: center; transition: opacity 900ms var(--ease-out); scroll-margin-top: 92px; }
+  .ask h2 { font-weight: 500; }
+  .ask .chips { justify-content: center; margin-top: var(--s5); }
+  @media (min-width: 961px) { .ask .chips { display: grid; grid-template-columns: repeat(5, auto); justify-content: center; } } /* wide: two even rows of five */
   /* until a thought is picked (or the explorer is reached), no chip looks chosen and no thought line is coloured */
   .chips.unpicked .chip[aria-selected="true"] { background: var(--surface); border-color: var(--line-2); color: var(--ink); }
   .chips.unpicked .chip[aria-selected="true"] i { background: var(--tf); }
@@ -61,6 +61,8 @@
   .chips.on-waves .chip.edge i { width: 6px; height: 6px; }
   .chips.on-waves .chip.edge-left { transform: translate(0, -50%); }
   .chips.on-waves .chip.edge-right { transform: translate(-100%, -50%); }
+  /* while the names fly between the picture and the explorer, they pass over everything in between */
+  .ask .chips.flying { position: relative; z-index: 6; }
   .stage-foot { margin: var(--s3) 0 0; display: flex; justify-content: center; align-items: center; gap: 8px; font-size: var(--fs-caption); color: var(--ink-2); transition: opacity 900ms var(--ease-out); }
   .stage-foot b { font-weight: 500; font-variant-numeric: tabular-nums; color: var(--ink); }
   .live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--d6); }
@@ -68,6 +70,7 @@
 
   /* explorer */
   .explorer { padding: var(--sec-y) 0; border-top: 1px solid var(--line); }
+  .explorer > * { max-width: 1040px; margin-left: auto; margin-right: auto; }
   .explorer .hint { margin-top: var(--s3); font-size: var(--fs-lede); color: var(--ink-2); }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: var(--s5); }
   .chip {
@@ -79,11 +82,13 @@
   .chip:hover { border-color: var(--tf); background: color-mix(in srgb, var(--tb) 40%, var(--surface)); }
   .chip[aria-selected="true"] { background: var(--tf); border-color: var(--tf); color: #fff; }
   .chip[aria-selected="true"] i { background: #fff; }
-  .xpanel { margin-top: var(--s5); padding: clamp(24px, 3vw, 40px); border-radius: 20px; background: var(--surface); box-shadow: 0 0 0 1px var(--line), 0 30px 60px -44px rgba(30, 26, 23, .35); position: relative; overflow: hidden; }
+  .xpanel { margin-top: var(--s6); padding: clamp(24px, 3vw, 40px); border-radius: 20px; background: var(--surface); box-shadow: 0 0 0 1px var(--line), 0 30px 60px -44px rgba(30, 26, 23, .35); position: relative; overflow: hidden;
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s5) var(--s7); align-items: start; } /* the thought on the left, its words and steps on the right */
   .xpanel::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: var(--tf); transition: background-color var(--d-3); }
-  .xpanel.swap > * { animation: xin 560ms var(--ease-out) both; }
-  .xpanel.swap > :nth-child(2) { animation-delay: 50ms; } .xpanel.swap > :nth-child(3) { animation-delay: 100ms; }
-  .xpanel.swap > :nth-child(4) { animation-delay: 150ms; } .xpanel.swap > :nth-child(5) { animation-delay: 200ms; } .xpanel.swap > :nth-child(6) { animation-delay: 250ms; }
+  .xpanel.swap :is(.xp-main, .xp-side) > * { animation: xin 560ms var(--ease-out) both; }
+  .xpanel.swap .xp-main > :nth-child(2) { animation-delay: 50ms; } .xpanel.swap .xp-main > :nth-child(3) { animation-delay: 100ms; }
+  .xpanel.swap .xp-main > :nth-child(4) { animation-delay: 150ms; } .xpanel.swap .xp-main > :nth-child(5) { animation-delay: 200ms; }
+  .xpanel.swap .xp-side > :nth-child(1) { animation-delay: 120ms; } .xpanel.swap .xp-side > :nth-child(2) { animation-delay: 220ms; }
   @keyframes xin { from { opacity: 0; transform: translateY(10px); } }
   .xp-title { font-size: 1.25rem; line-height: 1.3; color: var(--ink); }
   .xp-lede { margin-top: var(--s2); color: var(--ink-2); max-width: var(--measure); }
@@ -100,7 +105,7 @@
   .xp-opt[aria-checked="true"] { background: color-mix(in srgb, var(--tb) 70%, var(--surface)); border-color: var(--tf); color: var(--tf); font-weight: 500; }
   .xp-opt .arrow { font-weight: 400; }
   .xp-context { margin-top: var(--s3); color: var(--ink-3); font-size: var(--fs-small); }
-  .xp-quote { margin: var(--s5) 0 0; padding: var(--s5) var(--s6); border-radius: 14px; background: var(--tb); color: var(--tf); position: relative; overflow: hidden; }
+  .xp-quote { margin: 0; padding: var(--s5) var(--s6); border-radius: 14px; background: var(--tb); color: var(--tf); position: relative; overflow: hidden; }
   .xp-quote blockquote { margin: 0; font-family: var(--font-text); font-weight: 500; font-size: 1.25rem; line-height: 1.4; position: relative; }
   .xp-quote.swap blockquote { animation: xin 520ms var(--ease-out) both; }
   .xp-steps { margin: var(--s3) 0 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s3); }
@@ -279,43 +284,14 @@
     .mind-grid { gap: 0 var(--s6); }
     .xp-steps { grid-template-columns: 1fr; }
   }
-  /* ---------- walk (default): the ten thoughts as one scroll. ?explore=panel keeps the earlier single panel with tabs. ---------- */
-  .xwalk { list-style: none; margin: 0; padding: 0; display: none; }
-  html.walk .xwalk { display: grid; gap: clamp(64px, 14svh, 160px); }
-  html.walk .explorer > .xpanel { display: none; }
-  html.walk .explorer { padding-bottom: 18svh; }
-  .xcard { padding: clamp(22px, 2.6vw, 34px); border-radius: 20px; background: var(--surface); box-shadow: 0 0 0 1px var(--line), 0 30px 60px -44px rgba(30, 26, 23, .35);
-    position: relative; overflow: hidden; opacity: .4; transform: translateY(10px); transition: opacity 650ms var(--ease-out), transform 650ms var(--ease-out); }
-  .xcard::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: var(--tf); transform: scaleX(0); transform-origin: left; transition: transform 800ms var(--ease-out); }
-  .xcard.on { opacity: 1; transform: none; }
-  .xcard.on::before { transform: none; }
-  .xc-name { display: flex; align-items: center; gap: 8px; margin: 0 0 var(--s2); font-size: var(--fs-small); font-weight: 500; color: var(--tf); }
-  .xc-name i { width: 8px; height: 8px; border-radius: 50%; background: var(--tf); flex: none; }
-  .xcard .xp-opts { display: flex; flex-wrap: wrap; gap: 6px; }
-  .xcard .xp-opt { min-height: 40px; padding: 6px 14px; font-size: .9375rem; }
-  .xcard .xp-quote { margin-top: var(--s4); padding: var(--s4) var(--s5); }
-  .xcard .xp-quote blockquote { font-size: 1.125rem; }
-  .xcard .xp-quote.swap blockquote { animation: xin 520ms var(--ease-out) both; }
-  @media (prefers-reduced-motion: reduce) { .xcard, .xcard::before { transition: none; transform: none; } }
-  @media (max-width: 960px) {
-    /* the picture stays at the top as a slim band while the thoughts scroll under it */
-    html.walk .mind-stage { position: sticky; top: 64px; z-index: 5; align-self: start; margin: 0 calc(-1 * var(--gutter)); padding: 0 var(--gutter);
-      transition: background-color var(--d-3), box-shadow var(--d-3); }
-    html.walk.band-stuck .mind-stage { background: rgba(255, 252, 246, .5); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: 0 1px 0 var(--line); }
-    html.walk .mind-stage .stage-sticky { padding: 2px 0 4px; }
-    html.walk .mind-stage .stage-wrap { width: min(100%, 48svh); }
-    html.walk .mind-stage .stage-foot { display: none; }
-    html.walk .mind-grid > .ask { order: 3; margin: var(--s5) 0 0; }
-    html.walk .explorer { order: 4; }
-  }
   @media (max-width: 960px) {
     .mind-grid { grid-template-columns: 1fr; grid-template-areas: none; }
     .hero, .mind-stage, .explorer { grid-area: auto; }
-    html .stage-wrap { width: min(100%, 720px); }
     .hero { order: 1; min-height: 0; padding: var(--s6) 0 var(--s5); }
     .mind-stage { order: 2; }
-    .explorer { order: 3; border-top: 0; padding-top: var(--s5); }
-    .stage-sticky { position: relative; top: 0; height: auto; max-height: none; padding: var(--s3) 0 var(--s7); }
+    .explorer { order: 3; padding-top: var(--s7); }
+    .xpanel { grid-template-columns: minmax(0, 1fr); }
+    .stage-frame { height: auto; padding: var(--s3) 0 var(--s7); }
     .stage-wrap { width: min(100%, 720px); }
     .mind-box { aspect-ratio: 1.3; } /* a little taller, so the head keeps its thoughts' names round it (js/3d/threads.js frame) */
     .sec-head { grid-template-columns: 1fr; }
@@ -391,21 +367,20 @@
 
       <!-- the picture carries no words: the question sits under it, and picking a thought brings that thought's line forward -->
       <div class="mind-stage">
-        <div class="stage-sticky">
+        <div class="stage-frame">
           <div class="stage-wrap">
             <div class="mind-box" id="heroBox"><canvas id="heroCanvas" aria-hidden="true"></canvas></div>
-            <div class="ask" id="ask">
-              <h2 id="ex-title" data-c="explorer.eyebrow" data-sc></h2>
-              <p class="hint" data-c="explorer.hint"></p>
-              <div class="chips" role="tablist" aria-labelledby="ex-title" id="chips"></div>
-            </div>
             <p class="stage-foot"><span class="live-dot" aria-hidden="true"></span><b data-c="stats.1.n"></b><span data-c="stats.1.label"></span></p>
           </div>
         </div>
       </div>
 
       <div class="explorer" id="explore">
-        <ol class="xwalk" id="xwalk" aria-labelledby="ex-title"></ol>
+        <div class="ask" id="ask">
+          <h2 id="ex-title" data-c="explorer.eyebrow" data-sc></h2>
+          <p class="hint" data-c="explorer.hint"></p>
+          <div class="chips" role="tablist" aria-labelledby="ex-title" id="chips"></div>
+        </div>
         <div class="xpanel" role="tabpanel" id="xpanel" tabindex="0"></div>
         <p class="xnote" data-c="explorer.note"></p>
         <div class="cta-row">
@@ -586,10 +561,11 @@
   const WAVE_LABELS = (LOOK === 'network' || IS3D) && !/[?&]labels=0\b/.test(location.search);
   const heroOpts = { topics: TOPICS, ink: INK, startHidden: introOn, onLayout: () => placeLabels() };
   const hero = window.KYM3D.create(LOOK, document.getElementById('heroCanvas'), heroOpts);
+  let docked = false; // further down the page the names have left the picture for the explorer (see dock() below)
   function placeLabels() {
     const el = document.getElementById('chips'), ask = document.getElementById('ask');
     if (!el) return;
-    const on = WAVE_LABELS && hero.labelPoint && (IS3D || matchMedia('(min-width: 961px)').matches); // 3D heads keep their names on phones too
+    const on = !docked && WAVE_LABELS && hero.labelPoint && (IS3D || matchMedia('(min-width: 961px)').matches); // 3D heads keep their names on phones too
     if (!on) { if (el.parentElement !== ask) ask.appendChild(el); el.classList.remove('on-waves'); el.querySelectorAll('.chip').forEach(b => { b.style.left = b.style.top = ''; }); return; }
     if (el.parentElement !== heroBox) heroBox.appendChild(el);
     el.classList.add('on-waves');
@@ -607,24 +583,24 @@
   }
 
   /* ---------- explorer ---------- */
-  const chips = document.getElementById('chips'), panel = document.getElementById('xpanel');
+  const chips = document.getElementById('chips'), panel = document.getElementById('xpanel'), ask = document.getElementById('ask');
   chips.classList.add('unpicked');
   chips.innerHTML = TOPICS.map(t => `<button class="chip" type="button" role="tab" id="tab-${t.id}" aria-controls="xpanel" aria-selected="false" tabindex="-1" style="--tb:${t.bg};--tf:${t.fg}"><i aria-hidden="true"></i>${t.label}</button>`).join('');
   placeLabels();
-  let cur = 'relationships', opt = 0, engaged = false, exploreVisible = false;
+  let cur = TOPICS[0].id, opt = 0, engaged = false; // the explorer opens on the first thought
   function renderPanel(swap) {
     const t = TOPICS.find(x => x.id === cur), o = t.options[opt], [qo, qc] = C.explorer.quoteMarks;
     chips.querySelectorAll('.chip').forEach(b => { const on = b.id === 'tab-' + cur; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; });
     panel.setAttribute('aria-labelledby', 'tab-' + cur);
     panel.style.setProperty('--tb', t.bg); panel.style.setProperty('--tf', t.fg);
-    panel.innerHTML = `
+    panel.innerHTML = `<div class="xp-main">
       <h3 class="xp-title">${t.title}</h3>
       <p class="xp-lede">${t.lede}</p>
       <p class="label xp-fam" id="fam">${sc(C.explorer.familiar)}</p>
       <div class="xp-opts" role="radiogroup" aria-labelledby="fam">${t.options.map((x, k) => `<button class="xp-opt" type="button" role="radio" aria-checked="${k === opt}" tabindex="${k === opt ? 0 : -1}" data-k="${k}"><span>${x.label}</span><span class="arrow" aria-hidden="true">→</span></button>`).join('')}</div>
-      <p class="xp-context">${t.context}</p>
-      <figure class="xp-quote" id="xq"><blockquote>${qo}${o.quote}${qc}</blockquote></figure>
-      <div class="xp-steps">${C.explorer.steps.map((s, k) => `<button class="xp-step" type="button" data-step="${k}" aria-pressed="false"><span class="n">${s.n}</span><span class="label">${sc(s.label)}</span><span class="t">${k ? o.reflect : o.notice}</span></button>`).join('')}</div>`;
+      <p class="xp-context">${t.context}</p></div>
+      <div class="xp-side"><figure class="xp-quote" id="xq"><blockquote>${qo}${o.quote}${qc}</blockquote></figure>
+      <div class="xp-steps">${C.explorer.steps.map((s, k) => `<button class="xp-step" type="button" data-step="${k}" aria-pressed="false"><span class="n">${s.n}</span><span class="label">${sc(s.label)}</span><span class="t">${k ? o.reflect : o.notice}</span></button>`).join('')}</div></div>`;
     if (swap && !rm()) { panel.classList.remove('swap'); void panel.offsetWidth; panel.classList.add('swap'); }
   }
   function renderOption() {
@@ -640,12 +616,11 @@
     cur = id; opt = k || 0;
     if (fromUser) engaged = true;
     if (changed) renderPanel(true); else renderOption();
-    if (engaged || exploreVisible) stage(cur, opt);
+    if (engaged || docked) stage(cur, opt);
   }
   chips.addEventListener('click', e => {
     const b = e.target.closest('.chip'); if (!b) return; pick(b.id.slice(4), 0, true);
-    const wide = matchMedia('(min-width: 961px)').matches; // wide: the picture and the thoughts stay put while the left column moves to the panel
-    (wide ? document.getElementById('explore') : document.getElementById('ask')).scrollIntoView({ behavior: rm() ? 'auto' : 'smooth', block: 'start' });
+    if (!docked) ask.scrollIntoView({ behavior: rm() ? 'auto' : 'smooth', block: 'start' }); // a name on the picture: go down to its thought
   });
   chips.addEventListener('keydown', e => {
     const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (!d) return;
@@ -672,81 +647,36 @@
     e.preventDefault(); const k = (opt + d + 3) % 3; pick(cur, k, true); panel.querySelectorAll('.xp-opt')[k].focus();
   });
   renderPanel(false);
-  const WALK = !/[?&]explore=panel\b/.test(location.search);
-  if (!WALK && 'IntersectionObserver' in window) {
-    new IntersectionObserver(es => {
-      exploreVisible = es[0].isIntersecting;
-      if (exploreVisible && stageTopic !== cur) stage(cur, opt);
-      else if (!exploreVisible && !engaged && stageTopic) stage(null);
-    }, { rootMargin: '-35% 0px -35% 0px' }).observe(document.getElementById('explore'));
-  }
-
-  /* ---------- walk: the ten thoughts as one scroll (default). As a card reaches the middle of the screen (on phones, the middle of
-     the space under the picture), its thought is picked in the picture; reading on through the card, the thought goes from its own
-     pattern to 01 Notice (busier) and then 02 Reflect (it settles into one calm ring). A thought's name, in the picture or in the
-     row, scrolls to its card. Options and steps can still be chosen by hand. ---------- */
-  if (WALK) {
-    root.classList.add('walk');
-    const walkEl = document.getElementById('xwalk'), ask = document.getElementById('ask'), mindStage = document.querySelector('.mind-stage'), wrapEl = ask.parentElement;
-    const opts = {}; TOPICS.forEach(t => (opts[t.id] = 0));
-    const [qo, qc] = C.explorer.quoteMarks;
-    walkEl.innerHTML = TOPICS.map(t => { const o = t.options[0]; return `<li class="xcard" id="x-${t.id}" data-id="${t.id}" style="--tb:${t.bg};--tf:${t.fg}">
-      <p class="xc-name"><i aria-hidden="true"></i>${t.label}</p>
-      <h3 class="xp-title">${t.title}</h3>
-      <p class="xp-lede">${t.lede}</p>
-      <p class="label xp-fam" id="fam-${t.id}">${sc(C.explorer.familiar)}</p>
-      <div class="xp-opts" role="radiogroup" aria-labelledby="fam-${t.id}">${t.options.map((x, k) => `<button class="xp-opt" type="button" role="radio" aria-checked="${k === 0}" tabindex="${k === 0 ? 0 : -1}" data-k="${k}"><span>${x.label}</span></button>`).join('')}</div>
-      <p class="xp-context">${t.context}</p>
-      <figure class="xp-quote"><blockquote>${qo}${o.quote}${qc}</blockquote></figure>
-      <div class="xp-steps">${C.explorer.steps.map((s, k) => `<button class="xp-step" type="button" data-step="${k}" aria-pressed="false"><span class="n">${s.n}</span><span class="label">${sc(s.label)}</span><span class="t">${k ? o.reflect : o.notice}</span></button>`).join('')}</div>
-    </li>`; }).join('');
-    const cards = [...walkEl.children], narrow = () => !matchMedia('(min-width: 961px)').matches;
-    chips.querySelectorAll('.chip').forEach(b => { b.setAttribute('role', 'button'); b.removeAttribute('aria-controls'); b.removeAttribute('aria-selected'); b.setAttribute('aria-pressed', 'false'); b.tabIndex = 0; });
-    chips.removeAttribute('role');
-    // phones: the question and the names leave the band, so the band is only the picture
-    function placeAsk() { if (narrow()) { if (ask.parentElement !== mindStage.parentElement) mindStage.after(ask); } else if (ask.parentElement !== wrapEl) wrapEl.insertBefore(ask, wrapEl.querySelector('.stage-foot')); }
-    placeAsk();
-    const focusY = () => { if (!narrow()) return innerHeight * 0.5; const b = mindStage.getBoundingClientRect().bottom; return b + (innerHeight - b) * 0.42; };
-    let active = null, bucket = -2, ticking = false;
-    function setActive(id) {
-      active = id; if (id) cur = id;
-      cards.forEach(c => c.classList.toggle('on', c.dataset.id === id));
-      chips.querySelectorAll('.chip').forEach(b => { const on = b.id === 'tab-' + id; b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-selected', String(on)); });
-      if (id) stage(id, opts[id]); else if (!engaged) stage(null);
-      bucket = -2;
-    }
-    function walkStep(card, k) {
-      card.querySelectorAll('.xp-step').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.step === k)));
-      if (card.dataset.id === stageTopic) hero.setPhase(k === 1 ? 'reflect' : k === 0 ? 'notice' : 'pattern');
-    }
-    function update() {
-      ticking = false; const y = focusY(); let hit = null, f = 0;
-      root.classList.toggle('band-stuck', narrow() && mindStage.getBoundingClientRect().top <= 66);
-      for (const c of cards) { const r = c.getBoundingClientRect(); if (r.top <= y && r.bottom >= y) { hit = c; f = (y - r.top) / r.height; break; } }
-      if (!hit) { if (cards[0].getBoundingClientRect().top > y && active) setActive(null); return; } // above the first card: nothing picked; between cards: keep
-      if (hit.dataset.id !== active) setActive(hit.dataset.id);
-      const b = f < 0.2 ? -1 : f < 0.56 ? 0 : 1;
-      if (b !== bucket) { bucket = b; walkStep(hit, b); }
-    }
-    addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
-    addEventListener('resize', () => { placeAsk(); update(); });
-    function go(id) { const r = document.getElementById('x-' + id).getBoundingClientRect(); scrollTo({ top: scrollY + r.top + r.height * 0.3 - focusY(), behavior: rm() ? 'auto' : 'smooth' }); }
-    chips.addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; e.stopImmediatePropagation(); engaged = true; go(b.id.slice(4)); }, true);
-    chips.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') return; e.stopImmediatePropagation(); }, true); // plain buttons now: Tab moves between them
-    walkEl.addEventListener('click', e => {
-      const card = e.target.closest('.xcard'); if (!card) return; const id = card.dataset.id, t = TOPICS.find(x => x.id === id);
-      const st = e.target.closest('.xp-step');
-      if (st) { engaged = true; if (active !== id) setActive(id); bucket = +st.dataset.step; walkStep(card, bucket); return; }
-      const ob = e.target.closest('.xp-opt'); if (!ob) return;
-      const k = +ob.dataset.k, o = t.options[k]; opts[id] = k; engaged = true;
-      card.querySelectorAll('.xp-opt').forEach((b, j) => { b.setAttribute('aria-checked', String(j === k)); b.tabIndex = j === k ? 0 : -1; });
-      const q = card.querySelector('.xp-quote'); q.querySelector('blockquote').textContent = qo + o.quote + qc;
-      if (!rm()) { q.classList.remove('swap'); void q.offsetWidth; q.classList.add('swap'); }
-      const ps = card.querySelectorAll('.xp-step .t'); ps[0].textContent = o.notice; ps[1].textContent = o.reflect;
-      if (active === id) { hero.setTopic(id, k); hero.setPhase('pattern'); bucket = -2; update(); }
+  /* ---------- the names travel. In the opening view they ride on the head's threads; as the page moves on to the explorer (the head
+     scrolling away, the question coming up) they fly down into it as its row of thoughts, the first one chosen, and the threads
+     withdraw into the head. Scrolling back up sends them home to their threads. The explorer itself does not move with scrolling:
+     pick a thought to read it, and scroll on to the next section. The row opens and closes smoothly, so what is below it glides. ---------- */
+  function dock(on, animate) {
+    if (on === docked) return;
+    const bs = [...chips.querySelectorAll('.chip')], from = bs.map(b => b.getBoundingClientRect()), had = chips.contains(document.activeElement) && document.activeElement, h0 = ask.offsetHeight;
+    docked = on; placeLabels(); hero.threads && hero.threads(!on);
+    if (on) stage(cur, opt); else if (!engaged) stage(null);
+    if (had) had.focus({ preventScroll: true });
+    if (!animate || rm()) return;
+    ask.animate([{ height: h0 + 'px' }, { height: ask.offsetHeight + 'px' }], { duration: 620, easing: 'cubic-bezier(.2, .75, .2, 1)' });
+    chips.classList.add('flying');
+    bs.forEach((b, i) => {
+      const a = from[i], z = b.getBoundingClientRect(); if (!a.width || !z.width) return;
+      const dx = a.left + a.width / 2 - z.left - z.width / 2, dy = a.top + a.height / 2 - z.top - z.height / 2, base = getComputedStyle(b).transform, bt = base === 'none' ? '' : base;
+      b.animate([{ transform: `translate(${dx}px, ${dy}px) ${bt} scale(${a.width / z.width}, ${a.height / z.height})` }, { transform: bt || 'none' }],
+        { duration: 620, delay: i * 24, easing: 'cubic-bezier(.2, .75, .2, 1)', fill: 'backwards' });
     });
-    update();
+    clearTimeout(dock.t); dock.t = setTimeout(() => chips.classList.remove('flying'), 620 + bs.length * 24);
   }
+  let ready = false, ticking = false;
+  function dockCheck() { // docked once the question is well up the screen and the head's middle has passed the top third
+    ticking = false;
+    const a = ask.getBoundingClientRect().top / innerHeight, r = heroBox.getBoundingClientRect(), c = (r.top + r.height / 2) / innerHeight;
+    if (!docked && a < 0.75 && c < 0.38) dock(true, ready); else if (docked && (a > 0.88 || c > 0.48)) dock(false, ready);
+  }
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(dockCheck); } }, { passive: true });
+  addEventListener('resize', dockCheck);
+  dockCheck(); ready = true; // on load the names simply start where the page is; from here on they fly
 
   /* ---------- report demo ---------- */
   const CATS = ['strength', 'sometimes', 'grow'];

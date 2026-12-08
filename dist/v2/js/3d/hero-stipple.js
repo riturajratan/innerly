@@ -10,8 +10,9 @@ THREE.ColorManagement.enabled = false; // our shaders write colours straight out
 import * as H from './head3d.js';
 import { labelPoint, frame as fitView, HOME, LEFT, RIGHT, AMP, homes } from './threads.js';
 import { DOT_FS, makeSkin, makeSwarms, topicStates } from './stipple.js';
+import { gaze } from './gaze.js';
 
-const DX = 0.7, clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const DX = 0.7;
 const NT = 10;
 
 export function create(canvas, o = {}) {
@@ -38,6 +39,7 @@ export function create(canvas, o = {}) {
   for (let i = topics.length; i < NT; i++) SW.uOn.value[i] = 0;
   const { uSel, uAmp, uNotice, uAny, uIn } = SW, uCol = SW.uCol, uCalm = { value: 0 };
   uIn.value = o.startHidden ? 0 : 1;
+  const uOut = { value: 1 }; let outT = 1; // 0: the threads are withdrawn into the head (their names are elsewhere on the page)
 
   /* 3 · the streams: dots flowing from each name, along a soft curve, into the head */
   const SPER = 560, uB = { value: Array.from({ length: NT * 4 }, () => new THREE.Vector3()) };
@@ -46,9 +48,9 @@ export function create(canvas, o = {}) {
     for (let i = 0; i < n; i++) { tid[i] = Math.floor(i / SPER); rnd.set([rand(), rand(), rand(), rand()], i * 4); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3)); g.setAttribute('tid', new THREE.BufferAttribute(tid, 1)); g.setAttribute('rnd', new THREE.BufferAttribute(rnd, 4));
     const stream = new THREE.Points(g, new THREE.ShaderMaterial({
-      uniforms: Object.assign({ uB, uSel, uAmp, uCol, uCalm, uNotice, uAny, uIn }, U),
+      uniforms: Object.assign({ uB, uSel, uAmp, uCol, uCalm, uNotice, uAny, uIn, uOut }, U),
       vertexShader: `uniform float uT; uniform float uAlpha; uniform float uDpr; uniform vec3 uInk; uniform vec3 uB[${NT * 4}]; uniform float uSel[${NT}]; uniform float uAmp[${NT}]; uniform vec3 uCol[${NT}];
-        uniform float uCalm; uniform float uNotice; uniform float uAny; uniform float uIn;
+        uniform float uCalm; uniform float uNotice; uniform float uAny; uniform float uIn; uniform float uOut;
         attribute float tid; attribute vec4 rnd; varying float vA; varying vec3 vC;
         vec3 bz(vec3 a, vec3 b, vec3 c, vec3 d, float u){ float v = 1.0 - u; return a*v*v*v + b*3.0*v*v*u + c*3.0*v*u*u + d*u*u*u; }
         vec3 bzd(vec3 a, vec3 b, vec3 c, vec3 d, float u){ float v = 1.0 - u; return (b - a)*3.0*v*v + (c - b)*6.0*v*u + (d - c)*3.0*u*u; }
@@ -64,7 +66,7 @@ export function create(canvas, o = {}) {
           p.xy += nn * sp * (lane + wav);
           float ends = smoothstep(0.0, 0.06, u) * (1.0 - smoothstep(0.86, 1.0, u));
           float others = uAny * (1.0 - s);
-          vA = (0.3 + 0.6 * s) * (1.0 - 0.6 * others) * ends * uAlpha * clamp(uIn * 1.6 - u * 0.6, 0.0, 1.0);
+          vA = (0.3 + 0.6 * s) * (1.0 - 0.6 * others) * ends * uAlpha * clamp(uIn * 1.6 - u * 0.6, 0.0, 1.0) * clamp(uOut * 1.6 - (1.0 - u) * 0.6, 0.0, 1.0);
           vC = mix(uInk, uCol[i], s);
           gl_PointSize = (1.05 + 0.6 * rnd.z + 0.45 * s) * uDpr;
           gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
@@ -95,25 +97,25 @@ export function create(canvas, o = {}) {
     topics.forEach((tp, i) => { SW.uSet.value[i] = uCalm.value * uSel.value[i]; glow.S.value[i] = 0.14 + 0.86 * uSel.value[i]; });
   }
   let topic = null, phase = 'pattern', running = false, visible = true, raf = 0, last = 0, t = 0, showT = U.uAlpha.value;
-  let px = 0, pxT = 0;
-  addEventListener('pointermove', e => { pxT = clamp((e.clientX / innerWidth - 0.5) * 2, -1, 1); }, { passive: true });
-  function pose() { turn.rotation.set(0.2 + 0.025 * Math.sin(t * 0.11), -0.55 + 0.16 * Math.sin(t * 0.12) + 0.07 * px, 0); curves(); }
+  const glance = gaze(canvas, camera, turn); let g = [0, 0]; // a few degrees toward the cursor, no more
+  function pose() { turn.rotation.set(0.2 + 0.025 * Math.sin(t * 0.11), -0.55 + 0.16 * Math.sin(t * 0.12) + g[0], g[1]); curves(); }
   function frame(now) {
     const dt = last ? Math.min(0.1, (now - last) / 1000) : 0.016; last = now; t += dt; U.uT.value = t;
     U.uAlpha.value += (showT - U.uAlpha.value) * Math.min(1, dt * 2.2);
     if (showT > 0.5) U.uReveal.value = Math.min(1.2, U.uReveal.value + dt * 0.45);
     if (U.uAlpha.value > 0.6) uIn.value = Math.min(1, uIn.value + dt * 0.5);
+    uOut.value += Math.sign(outT - uOut.value) * Math.min(Math.abs(outT - uOut.value), dt * 1.4);
     let any = 0; if (!rep) topics.forEach((tp, i) => { uSel.value[i] += ((tp.id === topic ? 1 : 0) - uSel.value[i]) * Math.min(1, dt * 2.2); any = Math.max(any, uSel.value[i]); });
     uAny.value = any;
     uCalm.value += ((phase === 'reflect' ? 1 : 0) - uCalm.value) * Math.min(1, dt * 0.7); settle();
     uNotice.value += ((phase === 'notice' ? 1 : 0) - uNotice.value) * Math.min(1, dt * 1.6);
-    px += (pxT - px) * Math.min(1, dt * 1.5);
+    g = glance(dt);
     pose(); renderer.render(scene, camera);
     if (running) raf = requestAnimationFrame(frame);
   }
   const paused = () => document.documentElement.classList.contains('motion-paused') || document.documentElement.classList.contains('still');
   function still() {
-    U.uAlpha.value = showT; U.uReveal.value = showT ? 1.2 : 0; uIn.value = 1; if (!t) t = 6; U.uT.value = t;
+    U.uAlpha.value = showT; U.uReveal.value = showT ? 1.2 : 0; uIn.value = 1; uOut.value = outT; if (!t) t = 6; U.uT.value = t;
     if (!rep) { topics.forEach((tp, i) => (uSel.value[i] = tp.id === topic ? 1 : 0)); uAny.value = topic ? 1 : 0; }
     uCalm.value = phase === 'reflect' ? 1 : 0; uNotice.value = phase === 'notice' ? 1 : 0; settle();
     last = 0; pose(); renderer.render(scene, camera);
@@ -133,6 +135,7 @@ export function create(canvas, o = {}) {
     setTopic(id) { topic = id || null; if (!running) still(); }, setOption() {},
     setPhase(p) { phase = p || 'pattern'; if (!running) still(); },
     show(on = true) { showT = on ? 1 : 0; if (!running) still(); },
+    threads(on = true) { outT = on ? 1 : 0; if (!running) still(); },
     setReport(values) { rep = topicStates(values, topics); if (!running) { for (let q = 0; q < 80; q++) settle(); still(); } },
     start, stop, resize, draw: () => still(), labelPoint: id => labelPoint(canvas, id), get topic() { return topic; },
   };
