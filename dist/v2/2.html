@@ -1,0 +1,906 @@
+<!doctype html>
+<html lang="en" id="top" class="theme">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Know Your Mind</title>
+<meta name="description" content="A private mental wellbeing check-in. Understand your thoughts, emotions and relationships.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@400..600&family=Red+Hat+Text:ital,wght@0,400..600;1,400&display=swap">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/theme.css">
+<script>
+  /* Before first paint: the opening plays on every page load, never with reduced motion or Pause motion. */
+  (function () {
+    var rm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches, still = false;
+    try { still = JSON.parse(localStorage.getItem('kym4:still')); } catch (e) {}
+    if (still) document.documentElement.classList.add('still');
+    if (!rm && !still && !/[?&]intro=0\b/.test(location.search)) { document.documentElement.classList.add('intro'); document.documentElement.classList.add('c4op'); } // the page waits under the opening
+  })();
+</script>
+<style>
+  /* ---------- One stage: hero + explorer share the person and their thoughts ---------- */
+  .mind { position: relative; }
+  .mind-grid { display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); grid-template-areas: "hero stage" "explore stage"; gap: 0 var(--s7); align-items: start; }
+  .hero { grid-area: hero; } .mind-stage { grid-area: stage; } .explorer { grid-area: explore; }
+  .hero { min-height: calc(100svh - 76px); display: flex; flex-direction: column; justify-content: center; padding: var(--s7) 0 var(--sec-y); }
+  .hero h1 .line { display: block; }
+  .hero .lede { margin-top: var(--s4); }
+  .hero .lede span { display: block; }
+  .cta-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s4) var(--s6); margin-top: var(--s6); }
+  .facts { list-style: none; padding: 0; margin: var(--s5) 0 0; display: flex; flex-wrap: wrap; gap: 10px var(--s5); font-size: var(--fs-small); color: var(--ink-2); }
+  .facts li { display: inline-flex; align-items: center; gap: 9px; white-space: nowrap; }
+  .facts li::before { content: ""; width: 7px; height: 7px; border-radius: 50%; border: 1.5px solid var(--ink); flex: none; }
+
+  .mind-stage { align-self: stretch; position: relative; }
+  .stage-sticky { position: sticky; top: 88px; height: calc(100svh - 104px); max-height: 820px; display: grid; place-items: center; }
+  .stage-wrap { position: relative; width: min(100%, calc((100svh - 220px) * 1.6)); }
+  /* Mind box: the head and its thoughts, drawn in 1600 × 1000 units. */
+  .mind-box { position: relative; aspect-ratio: 1600 / 1000; width: 100%; }
+  .mind-box > canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  /* the question under the picture; the picture grows smaller so picture, question and thoughts fit the sticky stage */
+  html .stage-wrap { width: min(100%, calc((100svh - 400px) * 1.6)); }
+  .ask { margin-top: var(--s4); text-align: center; transition: opacity 900ms var(--ease-out); scroll-margin-top: 92px; }
+  .ask h2 { font-size: 1.375rem; line-height: 1.3; font-weight: 500; }
+  .ask .hint { margin-top: 4px; font-size: var(--fs-small); color: var(--ink-2); }
+  .ask .chips { justify-content: center; margin-top: var(--s4); }
+  /* until a thought is picked (or the explorer is reached), no chip looks chosen and no thought line is coloured */
+  .chips.unpicked .chip[aria-selected="true"] { background: var(--surface); border-color: var(--line-2); color: var(--ink); }
+  .chips.unpicked .chip[aria-selected="true"] i { background: var(--tf); }
+  /* network look: the topic buttons ride on their waves (wide screens); below 961px they stay a row under the question */
+  .mind-box .chips.on-waves { position: absolute; inset: 0; margin: 0; display: block; pointer-events: none; }
+  .chips.on-waves .chip { position: absolute; transform: translate(-50%, -50%); pointer-events: auto; min-height: 32px; padding: 0 12px 0 10px; gap: 7px; font-size: .8125rem; white-space: nowrap;
+    background: color-mix(in srgb, var(--surface) 88%, transparent); box-shadow: 0 1px 2px rgba(30, 26, 23, .05); }
+  .chips.on-waves .chip i { width: 7px; height: 7px; }
+  .chips.on-waves .chip[aria-selected="true"] { background: var(--tf); }
+  .chips.on-waves.unpicked .chip[aria-selected="true"] { background: color-mix(in srgb, var(--surface) 88%, transparent); }
+  /* phones: the names line the two edges of the picture (left ones start at their point, right ones end at it), a little smaller */
+  .chips.on-waves .chip.edge { min-height: 30px; padding: 0 10px 0 8px; gap: 6px; font-size: .78125rem; }
+  .chips.on-waves .chip.edge i { width: 6px; height: 6px; }
+  .chips.on-waves .chip.edge-left { transform: translate(0, -50%); }
+  .chips.on-waves .chip.edge-right { transform: translate(-100%, -50%); }
+  .stage-foot { margin: var(--s3) 0 0; display: flex; justify-content: center; align-items: center; gap: 8px; font-size: var(--fs-caption); color: var(--ink-2); transition: opacity 900ms var(--ease-out); }
+  .stage-foot b { font-weight: 500; font-variant-numeric: tabular-nums; color: var(--ink); }
+  .live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--d6); }
+  @keyframes live { 0% { box-shadow: 0 0 0 0 rgba(59, 116, 32, .35); } 70%, 100% { box-shadow: 0 0 0 7px rgba(59, 116, 32, 0); } }
+
+  /* explorer */
+  .explorer { padding: var(--sec-y) 0; border-top: 1px solid var(--line); }
+  .explorer .hint { margin-top: var(--s3); font-size: var(--fs-lede); color: var(--ink-2); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: var(--s5); }
+  .chip {
+    display: inline-flex; align-items: center; gap: 9px; min-height: 44px; padding: 0 16px 0 13px; border-radius: 10px;
+    border: 1px solid var(--line-2); background: var(--surface); font-weight: 500; font-size: var(--fs-small); cursor: pointer; color: var(--ink);
+    transition: background-color var(--d-2) var(--ease-soft), border-color var(--d-2) var(--ease-soft), color var(--d-2) var(--ease-soft);
+  }
+  .chip i { width: 8px; height: 8px; border-radius: 50%; background: var(--tf); flex: none; opacity: .85; }
+  .chip:hover { border-color: var(--tf); background: color-mix(in srgb, var(--tb) 40%, var(--surface)); }
+  .chip[aria-selected="true"] { background: var(--tf); border-color: var(--tf); color: #fff; }
+  .chip[aria-selected="true"] i { background: #fff; }
+  .xpanel { margin-top: var(--s5); padding: clamp(24px, 3vw, 40px); border-radius: 20px; background: var(--surface); box-shadow: 0 0 0 1px var(--line), 0 30px 60px -44px rgba(30, 26, 23, .35); position: relative; overflow: hidden; }
+  .xpanel::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: var(--tf); transition: background-color var(--d-3); }
+  .xpanel.swap > * { animation: xin 560ms var(--ease-out) both; }
+  .xpanel.swap > :nth-child(2) { animation-delay: 50ms; } .xpanel.swap > :nth-child(3) { animation-delay: 100ms; }
+  .xpanel.swap > :nth-child(4) { animation-delay: 150ms; } .xpanel.swap > :nth-child(5) { animation-delay: 200ms; } .xpanel.swap > :nth-child(6) { animation-delay: 250ms; }
+  @keyframes xin { from { opacity: 0; transform: translateY(10px); } }
+  .xp-title { font-size: 1.25rem; line-height: 1.3; color: var(--ink); }
+  .xp-lede { margin-top: var(--s2); color: var(--ink-2); max-width: var(--measure); }
+  .xp-fam { margin-top: var(--s5); }
+  .xp-opts { display: grid; gap: 8px; margin-top: var(--s3); }
+  .xp-opt {
+    display: flex; align-items: center; justify-content: space-between; gap: var(--s4); min-height: 52px; padding: 10px 18px; border-radius: 10px; text-align: left;
+    border: 1px solid var(--line-2); background: var(--bg); font-size: 1rem; font-weight: 500; cursor: pointer; color: var(--ink);
+    transition: background-color var(--d-2) var(--ease-soft), border-color var(--d-2) var(--ease-soft), color var(--d-2);
+  }
+  .xp-opt:hover { border-color: var(--tf); }
+  .xp-opt .arrow { transition: transform var(--d-3) var(--ease-out); }
+  .xp-opt:hover .arrow { transform: translateX(3px); }
+  .xp-opt[aria-checked="true"] { background: color-mix(in srgb, var(--tb) 70%, var(--surface)); border-color: var(--tf); color: var(--tf); font-weight: 500; }
+  .xp-opt .arrow { font-weight: 400; }
+  .xp-context { margin-top: var(--s3); color: var(--ink-3); font-size: var(--fs-small); }
+  .xp-quote { margin: var(--s5) 0 0; padding: var(--s5) var(--s6); border-radius: 14px; background: var(--tb); color: var(--tf); position: relative; overflow: hidden; }
+  .xp-quote blockquote { margin: 0; font-family: var(--font-text); font-weight: 500; font-size: 1.25rem; line-height: 1.4; position: relative; }
+  .xp-quote.swap blockquote { animation: xin 520ms var(--ease-out) both; }
+  .xp-steps { margin: var(--s3) 0 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s3); }
+  .xp-step {
+    display: block; text-align: left; padding: var(--s4) var(--s5) var(--s5); border-radius: 14px; border: 1px solid var(--line); background: var(--bg);
+    cursor: pointer; color: var(--ink-3); position: relative; overflow: hidden;
+    transition: border-color var(--d-3) var(--ease-soft), background-color var(--d-3) var(--ease-soft), color var(--d-3) var(--ease-soft);
+  }
+  .xp-step::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--tf); transform: scaleY(0); transform-origin: top; transition: transform var(--d-4) var(--ease-out); }
+  .xp-step:hover { border-color: var(--line-2); color: var(--ink-2); }
+  .xp-step[aria-pressed="true"] { background: var(--surface); border-color: var(--line-2); color: var(--ink); }
+  .xp-step[aria-pressed="true"]::before { transform: scaleY(1); }
+  .xp-step .n { display: inline-block; font-family: var(--font-text); font-weight: 500; font-size: var(--fs-small); color: var(--tf); font-variant-numeric: tabular-nums; margin-right: 6px; }
+  .xp-step .label { display: inline; color: inherit; }
+  .xp-step .t { display: block; margin-top: 6px; font-size: 1rem; font-weight: 500; line-height: 1.4; }
+  .xnote { margin-top: var(--s4); font-size: var(--fs-caption); color: var(--ink-3); }
+  .explorer .cta-row { margin-top: var(--s6); }
+
+  /* loading: the page waits under the opening, then the head draws itself */
+  html.intro .stage-foot, html.intro .ask { opacity: 0; }
+  html.c4op .nav, html.c4op main, html.c4op .foot { opacity: 0; }
+
+  /* ---------- Sections ---------- */
+  section { position: relative; }
+  .sec-head { position: relative; max-width: 760px; margin-bottom: var(--head-gap); }
+  /* One quiet motion per section, in the open space beside the heading: never under text. */
+  .sec-art { position: absolute; top: calc(-1 * var(--s6)); bottom: calc(-1 * var(--s5)); left: calc(100% + var(--s8)); pointer-events: none;
+    width: min(calc(var(--maxw) - 100% - var(--s8)), calc(100vw - 2 * var(--gutter) - 100% - var(--s8) - 16px));
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 22%, #000 82%, transparent); mask-image: linear-gradient(90deg, transparent, #000 22%, #000 82%, transparent); }
+  @media (min-width: 1101px) { .voices .sec-art { top: calc(-1 * var(--s8)); } }
+  @media (max-width: 1100px) {
+    .sec-head { max-width: none; }
+    .sec-head > :not(.sec-art) { max-width: 760px; }
+    .sec-art { position: relative; inset: auto; width: auto; height: 112px; margin-top: var(--s4); opacity: .85; }
+  }
+  @media (max-width: 640px) { .sec-art { height: 96px; } }
+  .sec-head .lede { margin-top: var(--s3); }
+
+  /* stats */
+  .stats { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--surface); }
+  .stats ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .stats li { padding: var(--s6) var(--s5); display: grid; gap: 4px; justify-items: center; text-align: center; }
+  .stats li + li { border-left: 1px solid var(--line); }
+  .stats b { font-weight: 500; font-size: clamp(1.75rem, 2.6vw, 2.25rem); line-height: 1.2; font-variant-numeric: tabular-nums; display: inline-flex; align-items: center; gap: 10px; }
+  .stats li > span { color: var(--ink-2); font-size: var(--fs-small); }
+
+  /* report */
+  .report { background: var(--bg); }
+  .rep-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s6); align-items: start; }
+  .rep-card { background: var(--surface); border-radius: 20px; padding: clamp(24px, 3vw, 40px); box-shadow: 0 0 0 1px var(--line), 0 40px 80px -56px rgba(30, 26, 23, .4); }
+  .rep-top { display: flex; justify-content: space-between; align-items: center; gap: var(--s3); }
+  .rep-name { font-weight: 500; }
+  .tag { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border-radius: 8px; background: var(--sunk); font-size: var(--fs-caption); font-weight: 500; letter-spacing: 0; text-decoration: none; color: var(--ink); }
+  .tag:hover { background: var(--ink); color: var(--bg); }
+  .rep-card h3 { margin-top: var(--s5); }
+  .rep-stage { position: relative; margin: var(--s3) auto 0; max-width: 440px; }
+  .stage-box { position: relative; aspect-ratio: 1; width: 100%; }
+  .stage-box > canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; }
+  .alabel { position: absolute; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; font-size: .8125rem; font-weight: 500; color: var(--d); pointer-events: none; }
+  .alabel .glyph { width: 10px; height: 10px; }
+  .gauge { margin-top: var(--s4); }
+  .gauge-bar { display: flex; height: 14px; border-radius: 7px; overflow: hidden; box-shadow: inset 0 0 0 1.5px var(--ink); background: var(--sunk); }
+  .gauge-bar i { display: block; height: 100%; transition: flex-grow 700ms var(--ease-out); border-right: 1.5px solid var(--ink); }
+  .gauge-bar i:last-child { border-right: 0; }
+  .gauge-ticks { display: flex; justify-content: space-between; margin-top: 6px; font-size: .8125rem; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+  .strong-line { margin-top: var(--s4); display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .strong-line b { font-weight: 500; font-size: 1.5rem; font-variant-numeric: tabular-nums; }
+  .strong-line span { color: var(--ink-2); }
+  .cats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: var(--s4); }
+  .cat {
+    display: grid; justify-items: start; gap: 4px; padding: 12px 14px; border-radius: 16px; border: 1.5px solid var(--line); background: var(--bg); cursor: pointer; text-align: left;
+    transition: border-color var(--d-2), background-color var(--d-2), transform var(--d-2) var(--ease-out);
+  }
+  .cat:hover { border-color: var(--ink); transform: translateY(-2px); }
+  .cat[aria-pressed="true"] { border-color: var(--ink); background: var(--surface); box-shadow: 0 0 0 1.5px var(--ink) inset; }
+  .cat .glyph { width: 22px; height: 22px; }
+  .cat b { font-family: var(--font-text); font-weight: 500; font-size: 1.5rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .cat span { font-size: var(--fs-caption); font-weight: 500; }
+  .rep-card .fict { margin-top: var(--s4); }
+
+  .rep-demo { padding: clamp(8px, 1vw, 16px) 0 0 clamp(0px, 2vw, 24px); }
+  .demo-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .demo-bar .label { display: inline-flex; align-items: center; gap: 8px; margin-right: auto; }
+  .demo-bar .label i { width: 8px; height: 8px; border-radius: 50%; background: var(--d3); }
+  .demo-bar.running .label i { animation: live 1.6s var(--ease-in-out) infinite; }
+  .pill-btn { min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--line-2); background: var(--surface); font-size: var(--fs-caption); font-weight: 500; cursor: pointer; transition: border-color var(--d-2), background-color var(--d-2), color var(--d-2); }
+  .pill-btn:hover { border-color: var(--ink); }
+  .pill-btn[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .auto-note { margin-top: var(--s2); }
+  .rep-demo h3 { margin-top: var(--s5); }
+  .rep-demo .intro-p { margin-top: var(--s2); color: var(--ink-2); max-width: var(--measure); }
+  .rel-h { margin-top: var(--s5); }
+  .related { display: flex; flex-wrap: wrap; gap: 6px; margin-top: var(--s3); align-content: flex-start; }
+  .rq {
+    display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 13px 0 10px; border-radius: 8px; border: 1px solid var(--line-2); background: var(--surface);
+    font-size: var(--fs-caption); font-weight: 500; cursor: pointer; transition: border-color var(--d-2), background-color var(--d-2), color var(--d-2);
+  }
+  .rq .glyph { width: 14px; height: 14px; }
+  .rq:hover { border-color: var(--ink); }
+  .rq[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .qcard { margin-top: var(--s5); padding: var(--s5); border-radius: 14px; background: var(--surface); box-shadow: 0 0 0 1px var(--line); }
+  .qtext { font-family: var(--font-text); font-weight: 500; font-size: 1.25rem; line-height: 1.4; }
+  .qcard .label { margin-top: var(--s4); }
+  .dscale { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-top: var(--s3); }
+  .dscale button {
+    min-height: 52px; padding: 6px 4px; border-radius: 14px; border: 1.5px solid var(--line-2); background: var(--bg); font-size: .8125rem; font-weight: 500; line-height: 1.2; cursor: pointer;
+    transition: background-color var(--d-2), border-color var(--d-2), color var(--d-2), transform var(--d-2) var(--ease-out);
+  }
+  .dscale button:hover { border-color: var(--ink); transform: translateY(-2px); }
+  .dscale button[aria-checked="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .qcat { margin-top: var(--s3); display: inline-flex; align-items: center; gap: 8px; font-weight: 500; font-size: var(--fs-small); }
+  .qcat .glyph { width: 18px; height: 18px; }
+  .reflect { margin-top: var(--s4); padding: var(--s5); border-radius: 14px; background: var(--t4); }
+  .reflect p:last-child { margin-top: 6px; font-family: var(--font-text); font-weight: 500; font-size: 1.1875rem; line-height: 1.45; }
+  .reflect.swap p:last-child { animation: xin 520ms var(--ease-out) both; }
+  .status { margin-top: var(--s4); }
+  .rep-demo .cta-row { margin-top: var(--s6); }
+
+  /* journey */
+  .frames { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s5); }
+  .frame { display: flex; flex-direction: column; }
+  .frame-art { aspect-ratio: 4 / 4.2; border-radius: 18px; background: var(--t); display: grid; place-items: center; padding: var(--s5); overflow: hidden; position: relative; }
+  .frame .num { margin-top: var(--s5); font-family: var(--font-text); font-weight: 500; font-size: var(--fs-small); color: var(--d); font-variant-numeric: tabular-nums; }
+  .frame h3 { margin-top: 4px; }
+  .frame p { margin-top: var(--s2); color: var(--ink-2); max-width: 26em; }
+  .mock { width: 100%; max-width: 320px; background: var(--surface); border-radius: 14px; padding: var(--s5); box-shadow: var(--shadow-1); }
+  .mock .meta { font-size: .8125rem; color: var(--ink-3); font-weight: 500; font-variant-numeric: tabular-nums; }
+  .mock .q { font-size: 1rem; line-height: 1.4; margin-top: 8px; font-weight: 500; }
+  .mock-opts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: var(--s4); }
+  .mock-opts span { display: inline-flex; align-items: center; min-height: 32px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--line-2); font-size: .8125rem; font-weight: 500; color: var(--ink-2); line-height: 1.2; }
+  .mock-opts span.sel { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .mock-shape { width: 70%; max-width: 280px; }
+  .mock-cap { position: absolute; left: 0; right: 0; bottom: 18px; text-align: center; font-size: var(--fs-caption); color: var(--ink-2); font-weight: 500; }
+  .mock-ref p:last-child { margin-top: 6px; font-family: var(--font-text); font-weight: 500; font-size: 1.0625rem; line-height: 1.45; }
+
+  /* voices */
+  .quotes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s8); align-items: start; }
+  .quotes figure { margin: 0; }
+  .quotes blockquote { margin: 0; font-family: var(--font-text); font-weight: 400; font-size: 1.25rem; line-height: 1.6; color: var(--ink); max-width: var(--measure); text-wrap: pretty; }
+  .qmark { font-family: var(--font-text); font-size: 2.5rem; line-height: 1; height: 28px; display: block; font-weight: 500; }
+  .quotes figcaption { display: flex; align-items: center; gap: 10px; margin-top: var(--s4); font-weight: 500; }
+
+  /* giving */
+  .give-in { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s7); align-items: center; padding: clamp(28px, 5vw, 64px); border-radius: 24px; background: var(--t1); }
+  .give-art { position: relative; width: clamp(180px, 20vw, 250px); aspect-ratio: 1; }
+  .give-art svg { width: 100%; height: 100%; overflow: visible; }
+  .give-art .slice { transition: fill-opacity var(--d-4) var(--ease-soft); }
+  .give-in:hover .slice { fill-opacity: .85; }
+  .give-num { position: absolute; inset: 0; display: grid; place-items: center; align-content: center; text-align: center; gap: 2px; }
+  .give-num b { font-weight: 500; font-size: clamp(2rem, 3vw, 2.5rem); line-height: 1; font-variant-numeric: tabular-nums; }
+  .give-num span { font-size: .8125rem; font-weight: 500; letter-spacing: 0; color: var(--ink-2); }
+  .give-sub span { display: block; }
+  .give-copy .body { margin-top: var(--s3); color: var(--ink-2); max-width: var(--measure); }
+  .give-sub { margin-top: var(--s4); font-weight: 500; }
+  .give-copy .micro { margin-top: var(--s3); color: var(--d1); font-weight: 500; }
+
+  /* final */
+  .final { text-align: center; }
+  .final-canvas { position: relative; isolation: isolate; width: min(200px, 52vw); aspect-ratio: 1; margin: 0 auto; }
+  .breath-field { position: absolute; inset: 0; z-index: -1; pointer-events: none; } /* the disc stops short of the heading */
+  /* section art in the report shape's language (orbit-art.js; ?art=old keeps the earlier art beside the headings) */
+  html.orbit-art .sec-art, html.orbit-art .breath-field { display: none; }
+  html.orbit-art section.sec { isolation: isolate; }
+  .sec-bg { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+  /* ending: the brain at rest, large and faint in the footer's lower right, cut by its edges (texture, not another logo) */
+  .foot { overflow: hidden; }
+  .foot-bg { position: absolute; right: -9%; bottom: -16%; width: min(720px, 58vw); height: auto; z-index: -1; opacity: .06; pointer-events: none; }
+  .final-canvas canvas { width: 100%; height: 100%; }
+  .final h2 span { display: block; }
+  .final .btn { margin-top: var(--s6); }
+  .final .note { margin-top: var(--s4); color: var(--ink-2); font-size: var(--fs-small); }
+  .btn-l { --h: 52px; padding: 0 26px; font-size: 1.0625rem; }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 1060px) {
+    .mind-grid { gap: 0 var(--s6); }
+    .xp-steps { grid-template-columns: 1fr; }
+  }
+  /* ---------- walk (default): the ten thoughts as one scroll. ?explore=panel keeps the earlier single panel with tabs. ---------- */
+  .xwalk { list-style: none; margin: 0; padding: 0; display: none; }
+  html.walk .xwalk { display: grid; gap: clamp(64px, 14svh, 160px); }
+  html.walk .explorer > .xpanel { display: none; }
+  html.walk .explorer { padding-bottom: 18svh; }
+  .xcard { padding: clamp(22px, 2.6vw, 34px); border-radius: 20px; background: var(--surface); box-shadow: 0 0 0 1px var(--line), 0 30px 60px -44px rgba(30, 26, 23, .35);
+    position: relative; overflow: hidden; opacity: .4; transform: translateY(10px); transition: opacity 650ms var(--ease-out), transform 650ms var(--ease-out); }
+  .xcard::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: var(--tf); transform: scaleX(0); transform-origin: left; transition: transform 800ms var(--ease-out); }
+  .xcard.on { opacity: 1; transform: none; }
+  .xcard.on::before { transform: none; }
+  .xc-name { display: flex; align-items: center; gap: 8px; margin: 0 0 var(--s2); font-size: var(--fs-small); font-weight: 500; color: var(--tf); }
+  .xc-name i { width: 8px; height: 8px; border-radius: 50%; background: var(--tf); flex: none; }
+  .xcard .xp-opts { display: flex; flex-wrap: wrap; gap: 6px; }
+  .xcard .xp-opt { min-height: 40px; padding: 6px 14px; font-size: .9375rem; }
+  .xcard .xp-quote { margin-top: var(--s4); padding: var(--s4) var(--s5); }
+  .xcard .xp-quote blockquote { font-size: 1.125rem; }
+  .xcard .xp-quote.swap blockquote { animation: xin 520ms var(--ease-out) both; }
+  @media (prefers-reduced-motion: reduce) { .xcard, .xcard::before { transition: none; transform: none; } }
+  @media (max-width: 960px) {
+    /* the picture stays at the top as a slim band while the thoughts scroll under it */
+    html.walk .mind-stage { position: sticky; top: 64px; z-index: 5; align-self: start; margin: 0 calc(-1 * var(--gutter)); padding: 0 var(--gutter);
+      transition: background-color var(--d-3), box-shadow var(--d-3); }
+    html.walk.band-stuck .mind-stage { background: rgba(255, 252, 246, .5); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: 0 1px 0 var(--line); }
+    html.walk .mind-stage .stage-sticky { padding: 2px 0 4px; }
+    html.walk .mind-stage .stage-wrap { width: min(100%, 48svh); }
+    html.walk .mind-stage .stage-foot { display: none; }
+    html.walk .mind-grid > .ask { order: 3; margin: var(--s5) 0 0; }
+    html.walk .explorer { order: 4; }
+  }
+  @media (max-width: 960px) {
+    .mind-grid { grid-template-columns: 1fr; grid-template-areas: none; }
+    .hero, .mind-stage, .explorer { grid-area: auto; }
+    html .stage-wrap { width: min(100%, 720px); }
+    .hero { order: 1; min-height: 0; padding: var(--s6) 0 var(--s5); }
+    .mind-stage { order: 2; }
+    .explorer { order: 3; border-top: 0; padding-top: var(--s5); }
+    .stage-sticky { position: relative; top: 0; height: auto; max-height: none; padding: var(--s3) 0 var(--s7); }
+    .stage-wrap { width: min(100%, 720px); }
+    .mind-box { aspect-ratio: 1.3; } /* a little taller, so the head keeps its thoughts' names round it (js/3d/threads.js frame) */
+    .sec-head { grid-template-columns: 1fr; }
+    .rep-grid { grid-template-columns: 1fr; gap: var(--s7); }
+    .rep-demo { padding: 0; }
+    .frames { grid-template-columns: 1fr; gap: var(--s7); }
+    .frame-art { aspect-ratio: auto; min-height: 260px; padding: var(--s6) var(--s5) var(--s7); }
+    .quotes { grid-template-columns: 1fr; gap: var(--s7); }
+    .give-in { grid-template-columns: 1fr; gap: var(--s6); justify-items: start; }
+  }
+  @media (max-width: 640px) {
+    .cta-row { gap: var(--s4); }
+    .cta-row .btn { width: 100%; }
+    .sec-head h2 .line, .rep-card h3 span, .give-copy h2 span { display: block; }
+    .demo-bar .label { flex-basis: 100%; margin-bottom: 4px; }
+    .quotes blockquote { font-size: var(--fs-lede); }
+    .final .breath-field { opacity: .85; }
+    .foot-bg { width: 112vw; right: -50vw; bottom: -6%; opacity: .06; }
+    .chip { padding: 0 14px 0 11px; }
+    .mind-box { width: auto; margin: 0 calc(-1 * var(--gutter)); } /* the picture runs edge to edge */
+    .stats ul { grid-template-columns: 1fr; }
+    .stats li { padding: var(--s5); }
+    .stats li + li { border-left: 0; border-top: 1px solid var(--line); }
+    .alabel { display: none; }
+    .dscale { display: flex; flex-wrap: wrap; gap: 6px; }
+    .dscale button { flex: 1 1 auto; min-height: 44px; padding: 0 14px; font-size: .875rem; border-radius: 10px; }
+    .cats { gap: 6px; }
+    .cat { padding: 10px; }
+    .cat span { font-size: .8125rem; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main" data-c="nav.skip"></a>
+
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="2.html"><span class="brand-mark" data-mark></span><span class="brand-word" data-c="nav.brand"></span></a>
+    <nav class="nav-links">
+      <a href="2.html" aria-current="page" data-c="nav.home"></a>
+      <a href="https://knowyourmind.ai/how-it-works" data-c="footer.cols.0.links.0"></a>
+      <a href="https://knowyourmind.ai/report-preview" data-c="footer.cols.0.links.1"></a>
+      <a href="https://knowyourmind.ai/?view=history" data-c="nav.reports"></a>
+    </nav>
+    <div class="nav-tools">
+      <div class="lang">
+        <button class="tool" type="button" data-lang-btn aria-haspopup="listbox" aria-expanded="false" aria-label="Language">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><circle cx="8" cy="8" r="6.3"/><path d="M1.8 8h12.4M8 1.7c1.8 1.8 2.6 3.9 2.6 6.3S9.8 12.5 8 14.3M8 1.7C6.2 3.5 5.4 5.6 5.4 8s.8 4.5 2.6 6.3"/></svg>
+          <span class="lang-label">English</span>
+        </button>
+        <div class="lang-pop" data-lang-pop role="listbox" aria-label="Language" hidden></div>
+      </div>
+      <button class="tool aa" type="button" data-aa aria-pressed="false">A+</button>
+      <a class="tool signin" href="https://knowyourmind.ai/?account=1" data-c="nav.signin"></a>
+      <a class="btn btn-ink btn-s nav-cta" href="/?start=1" data-c="hero.cta"></a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <!-- HERO + EXPLORER: one living stage -->
+  <section class="mind" aria-labelledby="hero-title">
+    <div class="wrap mind-grid">
+      <div class="hero" data-hero>
+        <h1 id="hero-title"><span class="line" data-c="hero.title.0"></span> <span class="line" data-c="hero.title.1"></span></h1>
+        <p class="lede"><span data-c="hero.lead.0"></span> <span data-c="hero.lead.1"></span></p>
+        <div class="cta-row">
+          <a class="btn btn-ink btn-l" href="/?start=1"><span class="btn-mark" data-btnmark></span><span data-c="hero.cta"></span><span class="arrow" aria-hidden="true">→</span></a>
+          <a class="link" href="https://knowyourmind.ai/report-preview"><span data-c="footer.cols.0.links.1"></span> ↗</a>
+        </div>
+        <ul class="facts"><li data-c="hero.facts.0"></li><li data-c="hero.facts.1"></li><li data-c="hero.facts.2"></li></ul>
+      </div>
+
+      <!-- the picture carries no words: the question sits under it, and picking a thought brings that thought's line forward -->
+      <div class="mind-stage">
+        <div class="stage-sticky">
+          <div class="stage-wrap">
+            <div class="mind-box" id="heroBox"><canvas id="heroCanvas" aria-hidden="true"></canvas></div>
+            <div class="ask" id="ask">
+              <h2 id="ex-title" data-c="explorer.eyebrow" data-sc></h2>
+              <p class="hint" data-c="explorer.hint"></p>
+              <div class="chips" role="tablist" aria-labelledby="ex-title" id="chips"></div>
+            </div>
+            <p class="stage-foot"><span class="live-dot" aria-hidden="true"></span><b data-c="stats.1.n"></b><span data-c="stats.1.label"></span></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="explorer" id="explore">
+        <ol class="xwalk" id="xwalk" aria-labelledby="ex-title"></ol>
+        <div class="xpanel" role="tabpanel" id="xpanel" tabindex="0"></div>
+        <p class="xnote" data-c="explorer.note"></p>
+        <div class="cta-row">
+          <a class="btn btn-ink" href="/?start=1"><span data-c="hero.cta"></span><span class="arrow" aria-hidden="true">→</span></a>
+          <ul class="facts" style="margin:0"><li data-c="hero.facts.0"></li><li data-c="hero.facts.1"></li><li data-c="hero.facts.2"></li></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <section class="stats">
+    <ul class="wrap">
+      <li><b data-c="stats.0.n"></b><span data-c="stats.0.label"></span></li>
+      <li><b><span class="live-dot" aria-hidden="true"></span><span data-c="stats.1.n"></span></b><span data-c="stats.1.label"></span></li>
+      <li><b data-c="stats.2.n"></b><span data-c="stats.2.label"></span></li>
+    </ul>
+  </section>
+
+  <!-- REPORT -->
+  <section class="report sec" id="report" aria-labelledby="rep-title">
+    <div class="wrap">
+      <header class="sec-head">
+        <h2 id="rep-title"><span class="line" data-c="report.title.0"></span> <span class="line" data-c="report.title.1"></span></h2>
+        <p class="lede" data-c="report.lead"></p>
+        <div class="sec-art" id="artReport" aria-hidden="true"></div>
+      </header>
+      <div class="rep-grid">
+        <article class="rep-card" aria-labelledby="rep-h">
+          <div class="rep-top"><span class="rep-name" data-c="report.card"></span><a class="tag" href="https://knowyourmind.ai/report-preview"><span data-c="report.tag" data-sc></span> ↗</a></div>
+          <h3 id="rep-h"><span data-c="report.heading.0"></span> <span data-c="report.heading.1"></span></h3>
+          <div class="rep-stage"><div class="stage-box" id="readBox"><canvas id="readCanvas" aria-hidden="true"></canvas></div></div>
+          <div class="gauge" aria-hidden="true">
+            <div class="gauge-bar" id="gaugeBar"><i style="background:#9ED870"></i><i style="background:#FFFDF9"></i><i style="background:#FF9BB3"></i></div>
+            <div class="gauge-ticks"><span data-c="report.ticks.0"></span><span data-c="report.ticks.1"></span><span data-c="report.ticks.2"></span></div>
+          </div>
+          <p class="strong-line" aria-live="polite"><b id="sCount"></b><span data-c="report.showStrengths"></span></p>
+          <div class="cats" id="cats"></div>
+          <p class="micro fict" data-c="report.fictional"></p>
+        </article>
+
+        <div class="rep-demo">
+          <div class="demo-bar" id="demoBar">
+            <span class="label"><i aria-hidden="true"></i><span data-c="report.autoDemo" data-sc></span></span>
+            <button class="pill-btn" type="button" id="demoPause" aria-pressed="false" data-c="report.pause"></button>
+            <button class="pill-btn" type="button" id="demoReset" data-c="report.reset"></button>
+          </div>
+          <p class="micro auto-note" data-c="report.autoNote"></p>
+          <h3 data-c="report.behind"></h3>
+          <p class="intro-p" data-c="report.behindIntro"></p>
+          <p class="label rel-h" id="rel-h" data-c="report.related" data-sc></p>
+          <div class="related" id="related" role="group" aria-labelledby="rel-h"></div>
+          <div class="qcard">
+            <p class="qtext" id="dqText"></p>
+            <p class="label" id="chg-h" data-c="report.change"></p>
+            <div class="dscale" id="dScale" role="radiogroup" aria-labelledby="chg-h"></div>
+            <p class="qcat" id="dCat"></p>
+          </div>
+          <div class="reflect" id="dReflectBox"><p class="label" data-c="report.next" data-sc></p><p id="dReflect"></p></div>
+          <p class="micro status" data-c="report.status"></p>
+          <div class="cta-row">
+            <a class="btn btn-ink" href="/?start=1"><span data-c="report.cta"></span><span class="arrow" aria-hidden="true">→</span></a>
+            <a class="link" href="https://knowyourmind.ai/report-preview" data-c="report.explore"></a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- JOURNEY -->
+  <section class="sec journey" aria-labelledby="jr-title">
+    <div class="wrap">
+      <header class="sec-head">
+        <h2 id="jr-title"><span class="line" data-c="journey.title.0"></span> <span class="line" data-c="journey.title.1"></span></h2>
+        <p class="lede" data-c="journey.lead"></p>
+        <div class="sec-art" id="artJourney" aria-hidden="true"></div>
+      </header>
+      <ol class="frames">
+        <li class="frame" style="--t:var(--t5);--d:var(--d5)">
+          <div class="frame-art" aria-hidden="true">
+            <div class="mock"><div class="meta" id="mockMeta"></div><p class="q" id="mockQ"></p><div class="mock-opts" id="mockOpts"></div></div>
+          </div>
+          <span class="num" data-c="journey.steps.0.n"></span><h3 data-c="journey.steps.0.title"></h3><p data-c="journey.steps.0.text"></p>
+        </li>
+        <li class="frame" style="--t:var(--t1);--d:var(--d1)">
+          <div class="frame-art" aria-hidden="true"><div class="mock-shape" id="mockShape"></div><span class="mock-cap" id="mockCap"></span></div>
+          <span class="num" data-c="journey.steps.1.n"></span><h3 data-c="journey.steps.1.title"></h3><p data-c="journey.steps.1.text"></p>
+        </li>
+        <li class="frame" style="--t:var(--t4);--d:var(--d4)">
+          <div class="frame-art" aria-hidden="true"><div class="mock mock-ref"><p class="label" data-c="report.next" data-sc></p><p id="mockRef"></p></div></div>
+          <span class="num" data-c="journey.steps.2.n"></span><h3 data-c="journey.steps.2.title"></h3><p data-c="journey.steps.2.text"></p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- VOICES -->
+  <section class="sec voices" aria-labelledby="vo-title">
+    <div class="wrap">
+      <header class="sec-head">
+        <h2 id="vo-title" data-c="voices.title"></h2>
+        <div class="sec-art" id="artVoices" aria-hidden="true"></div>
+      </header>
+      <div class="quotes">
+        <figure><span class="qmark" style="color:var(--d2)" aria-hidden="true">“</span><blockquote data-c="voices.items.0.text"></blockquote><figcaption><span data-qmark="0"></span><span data-c="voices.items.0.name"></span></figcaption></figure>
+        <figure><span class="qmark" style="color:var(--d5)" aria-hidden="true">“</span><blockquote data-c="voices.items.1.text"></blockquote><figcaption><span data-qmark="1"></span><span data-c="voices.items.1.name"></span></figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- GIVING -->
+  <section class="sec giving" aria-labelledby="gv-title">
+    <div class="wrap">
+      <div class="give-in">
+        <div class="give-art">
+          <svg viewBox="0 0 200 200" aria-hidden="true">
+            <circle cx="100" cy="100" r="92" fill="#FFFDF9" stroke="#1E1A17" stroke-opacity=".7" stroke-width="1" vector-effect="non-scaling-stroke"/>
+            <circle cx="100" cy="100" r="80" fill="none" stroke="#1E1A17" stroke-opacity=".1" stroke-width="1" vector-effect="non-scaling-stroke"/>
+            <path class="slice" d="M100 100 L100 8 A92 92 0 0 1 128.43 12.5 Z" fill="#FFC94D" fill-opacity=".55"/>
+            <path class="arc" d="M100 8 A92 92 0 0 1 128.43 12.5" fill="none" stroke="#8A5A00" stroke-width="3" vector-effect="non-scaling-stroke"/>
+            <path d="M100 100 L100 8 M100 100 L128.43 12.5" stroke="#8A5A00" stroke-opacity=".5" stroke-width="1" vector-effect="non-scaling-stroke"/>
+          </svg>
+          <div class="give-num"><b data-c="giving.big"></b><span data-c="giving.bigLabel" data-sc></span></div>
+        </div>
+        <div class="give-copy">
+          <h2 id="gv-title"><span data-c="giving.title.0"></span> <span data-c="giving.title.1"></span></h2>
+          <p class="body" data-c="giving.body"></p>
+          <p class="give-sub"><span data-c="giving.sub.0"></span> <span data-c="giving.sub.1"></span></p>
+          <p class="micro" data-c="giving.bigSub"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FINAL -->
+  <section class="final sec" aria-labelledby="fn-title">
+    <div class="wrap">
+      <div class="final-canvas"><div class="breath-field" id="finalBreath" aria-hidden="true"></div><canvas id="finalCanvas" aria-hidden="true"></canvas></div>
+      <h2 id="fn-title"><span data-c="final.title.0"></span> <span data-c="final.title.1"></span></h2>
+      <a class="btn btn-ink btn-l" href="/?start=1"><span class="btn-mark" data-btnmark></span><span data-c="final.cta"></span><span class="arrow" aria-hidden="true">→</span></a>
+      <p class="note" data-c="final.note"></p>
+    </div>
+  </section>
+</main>
+
+<footer class="foot" data-foot></footer>
+<div class="toast" data-toast role="dialog" aria-labelledby="toast-t" aria-live="polite"></div>
+
+<script src="js/data.js"></script>
+<script src="js/copy.js"></script>
+<script src="js/brain-shape.js"></script>
+<script src="js/3d/loader.js"></script>
+<script src="js/kym-motion.js"></script>
+<script src="js/orbit-art.js"></script>
+<script src="js/shape.js"></script>
+<script src="js/brain-mark.js"></script>
+<script src="js/orbit-site.js"></script>
+<script src="js/site.js"></script>
+<script>
+(function () {
+  const K = window.KYM, S = window.Signature, C = window.KYM_COPY, Q = K.QUESTIONS;
+  const rm = S.reduced, root = document.documentElement;
+  const TOPICS = C.explorer.topics;
+  const sc = window.sentenceCase || (t => t);
+  const INK = '#1E1A17', FILL = 'rgba(30,26,23,0.04)';
+
+  /* ---------- small marks ---------- */
+  document.querySelectorAll('[data-btnmark]').forEach(el => el.replaceChildren(S.markCanvas(K.SAMPLES.varied.v, 24, { line: 1.1, rings: 0, pad: 0.04 })));
+  document.querySelectorAll('[data-qmark]').forEach(el => el.replaceChildren(S.markCanvas(K.SAMPLES[['everyday', 'varied'][+el.dataset.qmark]].v, 26, { line: 1.1, rings: 0, pad: 0.04 })));
+
+  /* ---------- the stage: a person and their thoughts. A metaphor, not anatomy. The 3D head (js/3d/loader.js),
+     topic names on their threads. ---------- */
+  const heroBox = document.getElementById('heroBox');
+  const introOn = root.classList.contains('intro');
+  const LOOK = 'glass';
+  window.KYM_HERO = LOOK;
+  const IS3D = window.KYM3D && window.KYM3D.looks.includes(LOOK);
+  const WAVE_LABELS = (LOOK === 'network' || IS3D) && !/[?&]labels=0\b/.test(location.search);
+  const heroOpts = { topics: TOPICS, ink: INK, startHidden: introOn, onLayout: () => placeLabels() };
+  const hero = window.KYM3D.create(LOOK, document.getElementById('heroCanvas'), heroOpts);
+  function placeLabels() {
+    const el = document.getElementById('chips'), ask = document.getElementById('ask');
+    if (!el) return;
+    const on = WAVE_LABELS && hero.labelPoint && (IS3D || matchMedia('(min-width: 961px)').matches); // 3D heads keep their names on phones too
+    if (!on) { if (el.parentElement !== ask) ask.appendChild(el); el.classList.remove('on-waves'); el.querySelectorAll('.chip').forEach(b => { b.style.left = b.style.top = ''; }); return; }
+    if (el.parentElement !== heroBox) heroBox.appendChild(el);
+    el.classList.add('on-waves');
+    el.querySelectorAll('.chip').forEach(b => {
+      const p = hero.labelPoint(b.id.slice(4)); b.style.visibility = p ? '' : 'hidden'; if (!p) return; // not placed yet: wait for the scene
+      b.style.left = p.x + 'px'; b.style.top = p.y + 'px';
+      b.classList.toggle('edge', !!p.edge); b.classList.toggle('edge-left', !!p.edge && p.side === 'left'); b.classList.toggle('edge-right', !!p.edge && p.side === 'right');
+    });
+  }
+  let stageTopic = null;
+  function stage(id, v) {
+    stageTopic = id;
+    hero.setTopic(id, v || 0); hero.setPhase('pattern');
+    chips.classList.toggle('unpicked', !id);
+  }
+
+  /* ---------- explorer ---------- */
+  const chips = document.getElementById('chips'), panel = document.getElementById('xpanel');
+  chips.classList.add('unpicked');
+  chips.innerHTML = TOPICS.map(t => `<button class="chip" type="button" role="tab" id="tab-${t.id}" aria-controls="xpanel" aria-selected="false" tabindex="-1" style="--tb:${t.bg};--tf:${t.fg}"><i aria-hidden="true"></i>${t.label}</button>`).join('');
+  placeLabels();
+  let cur = 'relationships', opt = 0, engaged = false, exploreVisible = false;
+  function renderPanel(swap) {
+    const t = TOPICS.find(x => x.id === cur), o = t.options[opt], [qo, qc] = C.explorer.quoteMarks;
+    chips.querySelectorAll('.chip').forEach(b => { const on = b.id === 'tab-' + cur; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; });
+    panel.setAttribute('aria-labelledby', 'tab-' + cur);
+    panel.style.setProperty('--tb', t.bg); panel.style.setProperty('--tf', t.fg);
+    panel.innerHTML = `
+      <h3 class="xp-title">${t.title}</h3>
+      <p class="xp-lede">${t.lede}</p>
+      <p class="label xp-fam" id="fam">${sc(C.explorer.familiar)}</p>
+      <div class="xp-opts" role="radiogroup" aria-labelledby="fam">${t.options.map((x, k) => `<button class="xp-opt" type="button" role="radio" aria-checked="${k === opt}" tabindex="${k === opt ? 0 : -1}" data-k="${k}"><span>${x.label}</span><span class="arrow" aria-hidden="true">→</span></button>`).join('')}</div>
+      <p class="xp-context">${t.context}</p>
+      <figure class="xp-quote" id="xq"><blockquote>${qo}${o.quote}${qc}</blockquote></figure>
+      <div class="xp-steps">${C.explorer.steps.map((s, k) => `<button class="xp-step" type="button" data-step="${k}" aria-pressed="false"><span class="n">${s.n}</span><span class="label">${sc(s.label)}</span><span class="t">${k ? o.reflect : o.notice}</span></button>`).join('')}</div>`;
+    if (swap && !rm()) { panel.classList.remove('swap'); void panel.offsetWidth; panel.classList.add('swap'); }
+  }
+  function renderOption() {
+    const t = TOPICS.find(x => x.id === cur), o = t.options[opt], [qo, qc] = C.explorer.quoteMarks;
+    panel.querySelectorAll('.xp-opt').forEach((b, k) => { b.setAttribute('aria-checked', String(k === opt)); b.tabIndex = k === opt ? 0 : -1; });
+    const q = panel.querySelector('#xq'); q.querySelector('blockquote').textContent = qo + o.quote + qc;
+    if (!rm()) { q.classList.remove('swap'); void q.offsetWidth; q.classList.add('swap'); }
+    const ps = panel.querySelectorAll('.xp-step .t'); ps[0].textContent = o.notice; ps[1].textContent = o.reflect;
+    setStep(-1);
+  }
+  function pick(id, k, fromUser) {
+    const changed = id !== cur;
+    cur = id; opt = k || 0;
+    if (fromUser) engaged = true;
+    if (changed) renderPanel(true); else renderOption();
+    if (engaged || exploreVisible) stage(cur, opt);
+  }
+  chips.addEventListener('click', e => {
+    const b = e.target.closest('.chip'); if (!b) return; pick(b.id.slice(4), 0, true);
+    const wide = matchMedia('(min-width: 961px)').matches; // wide: the picture and the thoughts stay put while the left column moves to the panel
+    (wide ? document.getElementById('explore') : document.getElementById('ask')).scrollIntoView({ behavior: rm() ? 'auto' : 'smooth', block: 'start' });
+  });
+  chips.addEventListener('keydown', e => {
+    const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (!d) return;
+    e.preventDefault();
+    const i = TOPICS.findIndex(t => t.id === cur), n = TOPICS[(i + d + TOPICS.length) % TOPICS.length].id;
+    pick(n, 0, true); document.getElementById('tab-' + n).focus();
+  });
+  // 01 Notice adds becoming aware (insula, dorsal ACC, then executive regions); 02 Reflect adds naming and
+  // reappraising (prefrontal first, the amygdala response easing a few seconds later). -1 = the topic's own pattern.
+  function setStep(k) {
+    panel.querySelectorAll('.xp-step').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.step === k)));
+    if (stageTopic !== cur) return;
+    hero.setPhase(k === 1 ? 'reflect' : k === 0 ? 'notice' : 'pattern');
+  }
+  panel.addEventListener('click', e => {
+    const st = e.target.closest('.xp-step');
+    if (st) { engaged = true; if (stageTopic !== cur) stage(cur, opt); setStep(+st.dataset.step); return; }
+    const b = e.target.closest('.xp-opt'); if (!b) return;
+    pick(cur, +b.dataset.k, true);
+  });
+  panel.addEventListener('keydown', e => {
+    const b = e.target.closest('.xp-opt'); if (!b) return;
+    const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (!d) return;
+    e.preventDefault(); const k = (opt + d + 3) % 3; pick(cur, k, true); panel.querySelectorAll('.xp-opt')[k].focus();
+  });
+  renderPanel(false);
+  const WALK = !/[?&]explore=panel\b/.test(location.search);
+  if (!WALK && 'IntersectionObserver' in window) {
+    new IntersectionObserver(es => {
+      exploreVisible = es[0].isIntersecting;
+      if (exploreVisible && stageTopic !== cur) stage(cur, opt);
+      else if (!exploreVisible && !engaged && stageTopic) stage(null);
+    }, { rootMargin: '-35% 0px -35% 0px' }).observe(document.getElementById('explore'));
+  }
+
+  /* ---------- walk: the ten thoughts as one scroll (default). As a card reaches the middle of the screen (on phones, the middle of
+     the space under the picture), its thought is picked in the picture; reading on through the card, the thought goes from its own
+     pattern to 01 Notice (busier) and then 02 Reflect (it settles into one calm ring). A thought's name, in the picture or in the
+     row, scrolls to its card. Options and steps can still be chosen by hand. ---------- */
+  if (WALK) {
+    root.classList.add('walk');
+    const walkEl = document.getElementById('xwalk'), ask = document.getElementById('ask'), mindStage = document.querySelector('.mind-stage'), wrapEl = ask.parentElement;
+    const opts = {}; TOPICS.forEach(t => (opts[t.id] = 0));
+    const [qo, qc] = C.explorer.quoteMarks;
+    walkEl.innerHTML = TOPICS.map(t => { const o = t.options[0]; return `<li class="xcard" id="x-${t.id}" data-id="${t.id}" style="--tb:${t.bg};--tf:${t.fg}">
+      <p class="xc-name"><i aria-hidden="true"></i>${t.label}</p>
+      <h3 class="xp-title">${t.title}</h3>
+      <p class="xp-lede">${t.lede}</p>
+      <p class="label xp-fam" id="fam-${t.id}">${sc(C.explorer.familiar)}</p>
+      <div class="xp-opts" role="radiogroup" aria-labelledby="fam-${t.id}">${t.options.map((x, k) => `<button class="xp-opt" type="button" role="radio" aria-checked="${k === 0}" tabindex="${k === 0 ? 0 : -1}" data-k="${k}"><span>${x.label}</span></button>`).join('')}</div>
+      <p class="xp-context">${t.context}</p>
+      <figure class="xp-quote"><blockquote>${qo}${o.quote}${qc}</blockquote></figure>
+      <div class="xp-steps">${C.explorer.steps.map((s, k) => `<button class="xp-step" type="button" data-step="${k}" aria-pressed="false"><span class="n">${s.n}</span><span class="label">${sc(s.label)}</span><span class="t">${k ? o.reflect : o.notice}</span></button>`).join('')}</div>
+    </li>`; }).join('');
+    const cards = [...walkEl.children], narrow = () => !matchMedia('(min-width: 961px)').matches;
+    chips.querySelectorAll('.chip').forEach(b => { b.setAttribute('role', 'button'); b.removeAttribute('aria-controls'); b.removeAttribute('aria-selected'); b.setAttribute('aria-pressed', 'false'); b.tabIndex = 0; });
+    chips.removeAttribute('role');
+    // phones: the question and the names leave the band, so the band is only the picture
+    function placeAsk() { if (narrow()) { if (ask.parentElement !== mindStage.parentElement) mindStage.after(ask); } else if (ask.parentElement !== wrapEl) wrapEl.insertBefore(ask, wrapEl.querySelector('.stage-foot')); }
+    placeAsk();
+    const focusY = () => { if (!narrow()) return innerHeight * 0.5; const b = mindStage.getBoundingClientRect().bottom; return b + (innerHeight - b) * 0.42; };
+    let active = null, bucket = -2, ticking = false;
+    function setActive(id) {
+      active = id; if (id) cur = id;
+      cards.forEach(c => c.classList.toggle('on', c.dataset.id === id));
+      chips.querySelectorAll('.chip').forEach(b => { const on = b.id === 'tab-' + id; b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-selected', String(on)); });
+      if (id) stage(id, opts[id]); else if (!engaged) stage(null);
+      bucket = -2;
+    }
+    function walkStep(card, k) {
+      card.querySelectorAll('.xp-step').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.step === k)));
+      if (card.dataset.id === stageTopic) hero.setPhase(k === 1 ? 'reflect' : k === 0 ? 'notice' : 'pattern');
+    }
+    function update() {
+      ticking = false; const y = focusY(); let hit = null, f = 0;
+      root.classList.toggle('band-stuck', narrow() && mindStage.getBoundingClientRect().top <= 66);
+      for (const c of cards) { const r = c.getBoundingClientRect(); if (r.top <= y && r.bottom >= y) { hit = c; f = (y - r.top) / r.height; break; } }
+      if (!hit) { if (cards[0].getBoundingClientRect().top > y && active) setActive(null); return; } // above the first card: nothing picked; between cards: keep
+      if (hit.dataset.id !== active) setActive(hit.dataset.id);
+      const b = f < 0.2 ? -1 : f < 0.56 ? 0 : 1;
+      if (b !== bucket) { bucket = b; walkStep(hit, b); }
+    }
+    addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+    addEventListener('resize', () => { placeAsk(); update(); });
+    function go(id) { const r = document.getElementById('x-' + id).getBoundingClientRect(); scrollTo({ top: scrollY + r.top + r.height * 0.3 - focusY(), behavior: rm() ? 'auto' : 'smooth' }); }
+    chips.addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; e.stopImmediatePropagation(); engaged = true; go(b.id.slice(4)); }, true);
+    chips.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') return; e.stopImmediatePropagation(); }, true); // plain buttons now: Tab moves between them
+    walkEl.addEventListener('click', e => {
+      const card = e.target.closest('.xcard'); if (!card) return; const id = card.dataset.id, t = TOPICS.find(x => x.id === id);
+      const st = e.target.closest('.xp-step');
+      if (st) { engaged = true; if (active !== id) setActive(id); bucket = +st.dataset.step; walkStep(card, bucket); return; }
+      const ob = e.target.closest('.xp-opt'); if (!ob) return;
+      const k = +ob.dataset.k, o = t.options[k]; opts[id] = k; engaged = true;
+      card.querySelectorAll('.xp-opt').forEach((b, j) => { b.setAttribute('aria-checked', String(j === k)); b.tabIndex = j === k ? 0 : -1; });
+      const q = card.querySelector('.xp-quote'); q.querySelector('blockquote').textContent = qo + o.quote + qc;
+      if (!rm()) { q.classList.remove('swap'); void q.offsetWidth; q.classList.add('swap'); }
+      const ps = card.querySelectorAll('.xp-step .t'); ps[0].textContent = o.notice; ps[1].textContent = o.reflect;
+      if (active === id) { hero.setTopic(id, k); hero.setPhase('pattern'); bucket = -2; update(); }
+    });
+    update();
+  }
+
+  /* ---------- report demo ---------- */
+  const CATS = ['strength', 'sometimes', 'grow'];
+  const GLY = { strength: 'strength', sometimes: 'sometimes', grow: 'grow' };
+  const readBox = document.getElementById('readBox');
+  K.AREAS.forEach((ar, a) => {
+    const ang = (-90 + a * 60) * Math.PI / 180, R = 0.5 * (1 - 0.22) * 1.08;
+    const el = document.createElement('span'); el.className = 'alabel'; el.style.setProperty('--d', S.DEEP[a]);
+    el.innerHTML = S.glyph('strength', a, 10) + ar.short;
+    el.style.left = (50 + Math.cos(ang) * R * 100) + '%'; el.style.top = (50 + Math.sin(ang) * R * 100) + '%';
+    const c = Math.cos(ang), s = Math.sin(ang);
+    el.style.transform = Math.abs(c) < 0.2 ? (s < 0 ? 'translate(-50%,-115%)' : 'translate(-50%,15%)') : c > 0 ? 'translate(2%,-50%)' : 'translate(-102%,-50%)';
+    readBox.appendChild(el);
+  });
+  const read = new S.MindShape(document.getElementById('readCanvas'), { pad: 0.22, mode: 'reveal', cursor: false });
+  let vals = K.SAMPLES.everyday.v.slice(), group = 'strength', qSel = null, auto = !rm(), paused = false, demoTimer = 0, repVisible = false;
+  const catsEl = document.getElementById('cats'), relEl = document.getElementById('related'), scaleEl = document.getElementById('dScale');
+  scaleEl.innerHTML = K.SCALE.map((s, v) => `<button type="button" role="radio" aria-checked="false" tabindex="-1" data-v="${v}">${s}</button>`).join('');
+  function renderReport() {
+    const sum = K.summarize(vals);
+    read.set(vals, 'reveal');
+    document.getElementById('sCount').textContent = C.checkin.count.replace('{n}', sum.strength);
+    const bar = document.getElementById('gaugeBar').children;
+    bar[0].style.flexGrow = sum.strength; bar[1].style.flexGrow = sum.sometimes; bar[2].style.flexGrow = sum.grow;
+    catsEl.innerHTML = CATS.map(c => `<button class="cat" type="button" data-cat="${c}" aria-pressed="${c === group}">${S.glyph(GLY[c], null, 22)}<b>${sum[c]}</b><span>${C.report.cats[c]}</span></button>`).join('');
+    // Related questions: the six in the selected answer's area, each wearing its current form.
+    if (qSel == null) qSel = 16;
+    const a = Q[qSel].area;
+    relEl.innerHTML = Q.filter(q => q.area === a).map(q => { const i = q.n - 1; return `<button class="rq" type="button" data-q="${i}" aria-pressed="${i === qSel}">${S.glyph(GLY[K.classify(i, vals[i])], a, 14)}${q.label}</button>`; }).join('');
+    renderQ();
+  }
+  function renderQ() {
+    if (qSel == null) qSel = 16;
+    const q = Q[qSel], v = vals[qSel], c = K.classify(qSel, v), [qo, qc] = C.explorer.quoteMarks;
+    document.getElementById('dqText').textContent = qo + q.text + qc;
+    scaleEl.querySelectorAll('button').forEach(b => { const on = +b.dataset.v === v; b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; });
+    document.getElementById('dCat').innerHTML = `${S.glyph(GLY[c], q.area, 18)}${C.report.cats[c]}`;
+    const box = document.getElementById('dReflectBox'), r = document.getElementById('dReflect');
+    if (r.textContent !== q.reflection) { r.textContent = q.reflection; if (!rm()) { box.classList.remove('swap'); void box.offsetWidth; box.classList.add('swap'); } }
+    relEl.querySelectorAll('.rq').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.q === qSel)));
+    read.highlight(q.area);
+  }
+  function setAnswer(v) { vals[qSel] = v; group = K.classify(qSel, v); renderReport(); read.nudge(Q[qSel].area, 0.8); }
+  function stopAuto() { auto = false; clearTimeout(demoTimer); document.getElementById('demoBar').classList.remove('running'); }
+  catsEl.addEventListener('click', e => { const b = e.target.closest('.cat'); if (!b) return; stopAuto(); group = b.dataset.cat; const first = Q.findIndex((q, i) => K.classify(i, vals[i]) === group); if (first >= 0) qSel = first; renderReport(); read.mark(group); });
+  catsEl.addEventListener('pointerover', e => { const b = e.target.closest('.cat'); if (b) read.mark(b.dataset.cat); });
+  catsEl.addEventListener('pointerleave', () => read.mark(null));
+  relEl.addEventListener('click', e => { const b = e.target.closest('.rq'); if (!b) return; stopAuto(); qSel = +b.dataset.q; group = K.classify(qSel, vals[qSel]); renderReport(); });
+  scaleEl.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; stopAuto(); setAnswer(+b.dataset.v); });
+  scaleEl.addEventListener('keydown', e => {
+    const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (!d) return;
+    e.preventDefault(); stopAuto(); const v = Math.max(0, Math.min(4, vals[qSel] + d)); setAnswer(v); scaleEl.querySelector(`[data-v="${v}"]`).focus();
+  });
+  const pauseBtn = document.getElementById('demoPause');
+  pauseBtn.addEventListener('click', () => {
+    paused = !paused; pauseBtn.setAttribute('aria-pressed', String(paused));
+    if (paused) stopAuto(); else { auto = !rm(); runDemo(); }
+  });
+  document.getElementById('demoReset').addEventListener('click', () => {
+    vals = K.SAMPLES.everyday.v.slice(); group = 'strength'; qSel = 16; renderReport(); read.mark(null);
+    if (!paused) { auto = !rm(); runDemo(); }
+  });
+  // Auto demo: one answer changes at a time, and the picture responds.
+  const DEMO = [16, 6, 31, 12, 24, 33];
+  let demoStep = 0;
+  function runDemo() {
+    clearTimeout(demoTimer);
+    if (!auto || paused || !repVisible) { document.getElementById('demoBar').classList.remove('running'); return; }
+    document.getElementById('demoBar').classList.add('running');
+    demoTimer = setTimeout(() => {
+      const q = DEMO[Math.floor(demoStep / 2) % DEMO.length], base = K.SAMPLES.everyday.v[q];
+      qSel = q; group = K.classify(q, demoStep % 2 ? base : vals[q]) || group;
+      const next = demoStep % 2 ? base : (base + 2) % 5;
+      vals[q] = next; group = K.classify(q, next); renderReport(); read.nudge(Q[q].area, 0.8);
+      demoStep++; runDemo();
+    }, 2400);
+  }
+  renderReport();
+  if ('IntersectionObserver' in window) new IntersectionObserver(es => { repVisible = es[0].isIntersecting; runDemo(); }, { threshold: .35 }).observe(document.querySelector('.rep-grid'));
+
+  /* ---------- journey illustrations ---------- */
+  document.getElementById('mockMeta').textContent = C.checkin.count.replace('{n}', 17);
+  document.getElementById('mockQ').textContent = Q[16].text;
+  document.getElementById('mockOpts').innerHTML = K.SCALE.map((s, v) => `<span class="${v === 3 ? 'sel' : ''}">${s}</span>`).join('');
+  const ms = document.getElementById('mockShape');
+  ms.replaceChildren(S.markCanvas(K.SAMPLES.everyday.v.map((x, i) => (i < 21 ? x : null)), Math.min(280, Math.round(ms.getBoundingClientRect().width) || 240), { mode: 'neutral', line: 1.5, pad: 0.08 }));
+  document.getElementById('mockCap').textContent = C.checkin.growthMany.replace('{n}', 21);
+  document.getElementById('mockRef').textContent = Q[16].reflection;
+
+  /* ---------- final: an uncoloured shape waiting to be drawn ---------- */
+  const fin = new S.MindShape(document.getElementById('finalCanvas'), { pad: 0.12, mode: 'neutral', cursor: true });
+  fin.set(K.SAMPLES.everyday.v.map(() => null), 'neutral'); fin.snap();
+
+  /* ---------- opening (opening.js): the logo shape is signed, then flies into the nav logo as the page fades in ---------- */
+  if (introOn && window.C4Opening) window.C4Opening.play({ values: K.SAMPLES.everyday.v, onReveal: () => { hero.show(true); root.classList.remove('intro'); } });
+  else { root.classList.remove('c4op'); if (introOn) { root.classList.remove('intro'); hero.show(true); } }
+
+  /* ---------- motion budget: a layer animates only while its box is mostly on screen, and a layer gives way to its neighbour
+     when both are in view, so scrolling never has more than two canvases (and never two ambient motions) moving at once.
+     These observers are made after each module's own, so they have the last word. Under reduced motion or Pause motion the
+     modules draw their own still frames. ---------- */
+  const lanes = [], live = () => !root.classList.contains('still') && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const on = L => L.ratio >= L.min;
+  const apply = () => { if (live()) lanes.forEach(L => (on(L) && !L.yieldTo.some(on) ? L.h.start() : L.h.stop())); };
+  function lane(el, min, h, yieldTo = []) {
+    if (!el || !h) return null;
+    const L = { min, h, ratio: 0, yieldTo }; lanes.push(L);
+    new IntersectionObserver(([e]) => { L.ratio = e.intersectionRatio; apply(); }, { threshold: [0, min] }).observe(el);
+    return L;
+  }
+  addEventListener('kym:motion', apply); document.addEventListener('visibilitychange', apply);
+  const heroLane = lane(heroBox, 0.5, hero);
+
+  /* ---------- section motion (shared KYMMotion): one per section, each tied to one finding, never under text.
+     Desktop: in the open space beside the heading. Below 1100px: a slim band between the heading block and the content. ---------- */
+  const ART = !/[?&]art=old\b/.test(location.search) && window.KYMOrbitArt;
+  if (ART) root.classList.add('orbit-art');
+  if (window.KYMMotion) {
+    const M = window.KYMMotion, $id = id => document.getElementById(id);
+    const bg = (id, type, o) => M.mount($id(id), type, Object.assign({ ink: INK, minRatio: 0.6 }, o));
+    // naming settles (affect labelling, Lieberman 2007): resolves once as the report arrives, then holds still,
+    // so it never competes with the report's own auto demo.
+    let breath = null;
+    if (ART) {
+      // section art in the report shape's language (orbit-art.js): large, faint stipple orbits behind the whole section
+      const O = window.KYMOrbitArt, layer = sec => { const d = document.createElement('div'); d.className = 'sec-bg'; d.setAttribute('aria-hidden', 'true'); sec.prepend(d); return d; };
+      O.mount(layer($id('report')), 'settle', { alpha: 0.11 });
+      O.mount(layer(document.querySelector('.journey')), 'practice', { alpha: 0.13, colours: S.DEEP });
+      O.mount(layer(document.querySelector('.voices')), 'ties', { alpha: 0.11, accent: '#4F55B5' });
+      breath = O.mount(layer(document.querySelector('.final')), 'breath', { alpha: 0.11, centerEl: $id('finalCanvas'), r: 0.34, managed: true });
+    } else {
+    window.kymSettleOnce(bg('artReport', 'settle', { alpha: 0.09 }), $id('artReport'), 0.6);
+    bg('artJourney', 'practice', { alpha: 0.1 });
+    bg('artVoices', 'ties', { accent: '#4F55B5', alpha: 0.1 });
+    breath = bg('finalBreath', 'breath', { accent: '#17708F', alpha: 0.12 }); // 0.1 Hz breathing, behind the waiting shape (Lehrer & Gevirtz 2014)
+    }
+
+    // Ending: the page opens with the brain (the opening) and closes with it at rest: the same stipple brain, large and faint
+    // behind the footer, cut by its lower right edges. Still (the final section's breath above is the one motion here); drawn
+    // once, when the footer comes near, in coarse dots so it reads as texture.
+    const foot = document.querySelector('.foot');
+    if (foot && window.KYMBrainMark) {
+      const cv = document.createElement('canvas'); cv.className = 'foot-bg'; cv.setAttribute('aria-hidden', 'true'); foot.prepend(cv);
+      const io = new IntersectionObserver(([e]) => {
+        if (!e.isIntersecting) return; io.disconnect();
+        const w = cv.getBoundingClientRect().width, r = Math.min(2, devicePixelRatio || 1), W = Math.round(w * r), H = Math.round(W * 0.78);
+        cv.width = W; cv.height = H;
+        window.KYMBrainMark.draw(cv.getContext('2d'), W / 2, H / 2, W * 0.46, r * 2.4);
+      }, { rootMargin: '600px 0px' });
+      io.observe(foot);
+    }
+    lane($id('finalBreath'), 0.6, breath);
+  }
+})();
+</script>
+</body>
+</html>
