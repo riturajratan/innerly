@@ -25,7 +25,7 @@
   const HREF = {
     'How it works': 'https://knowyourmind.ai/how-it-works', 'Sample report': 'https://knowyourmind.ai/report-preview',
     'FAQs': 'https://knowyourmind.ai/faq', 'Self-reflection guide': 'https://knowyourmind.ai/self-reflection-check-in',
-    'Journaling prompts': 'https://knowyourmind.ai/journaling-prompts-for-overthinking', 'Start a check-in ↗': '/?start=1',
+    'Journaling prompts': 'https://knowyourmind.ai/journaling-prompts-for-overthinking', 'Start a check-in ↗': 'checkin.html',
     'My reports': 'https://knowyourmind.ai/?view=history', 'My account': 'https://knowyourmind.ai/?account=1',
     'Privacy policy': 'https://knowyourmind.ai/privacy', 'Terms of use': 'https://knowyourmind.ai/terms', 'Feedback': 'https://knowyourmind.ai/',
   };

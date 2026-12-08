@@ -1,0 +1,743 @@
+<!doctype html>
+<html lang="en" class="theme">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Know Your Mind</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@400..600&family=Red+Hat+Text:ital,wght@0,400..600;1,400&display=swap">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/theme.css">
+<script>
+  (function () { try { if (JSON.parse(localStorage.getItem('kym4:still'))) document.documentElement.classList.add('still'); } catch (e) {} })();
+</script>
+<style>
+  /* Every visible word on this page comes from copy.js (checkin + a few report labels) and data.js. */
+  body { min-height: 100svh; }
+  main { padding-bottom: 32px; }
+  .screen[hidden], [hidden] { display: none !important; }
+  h1[tabindex="-1"]:focus { outline: none; }
+  .rise > * { animation: rise 760ms var(--ease-out) both; }
+  .rise > *:nth-child(2) { animation-delay: 60ms; } .rise > *:nth-child(3) { animation-delay: 120ms; }
+  .rise > *:nth-child(4) { animation-delay: 180ms; } .rise > *:nth-child(5) { animation-delay: 240ms; }
+  .rise > *:nth-child(6) { animation-delay: 300ms; } .rise > *:nth-child(7) { animation-delay: 360ms; }
+  @keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; } }
+
+  /* ---------- top bar ---------- */
+  .ci-top { position: sticky; top: 0; z-index: 30; background: rgba(251, 248, 243, .9); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
+  .ci-bar { min-height: 64px; display: flex; align-items: center; gap: var(--s2); }
+  .ci-bar .brand { margin-right: var(--s3); }
+  .ci-back { color: var(--ink-2); }
+  .ci-status { margin: 0 auto 0 var(--s3); display: flex; align-items: center; gap: 12px; font-size: var(--fs-small); color: var(--ink-2); min-width: 0; }
+  .ci-status b { color: var(--ink); font-weight: 500; font-variant-numeric: tabular-nums; }
+  .ci-status .sep { width: 1px; height: 16px; background: var(--line-2); }
+  .ci-tools { display: flex; align-items: center; gap: 2px; margin-left: auto; }
+  .ci-tools .tool { min-height: 44px; min-width: 44px; justify-content: center; }
+  .ci-tools .gl { font-weight: 500; color: var(--ink); }
+  .ticks { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; height: 3px; margin-bottom: -1px; }
+  .tgroup { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 2px; }
+  .tick { height: 3px; background: var(--line); transition: background-color var(--d-3) var(--ease-soft); }
+  .tick.done { background: var(--c); }
+  .tick.cur { background: var(--ink); }
+  body[data-screen="intro"] .ci-status, body[data-screen="intro"] .ci-tools .tool:not(.aa):not([data-motion]), body[data-screen="result"] .ci-tools .tool:not(.aa):not([data-motion]) { display: none; }
+
+  /* ---------- intro ---------- */
+  .intro { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: var(--s8); align-items: center; min-height: calc(100svh - 68px); padding-top: var(--s7); padding-bottom: var(--s8); }
+  .intro h1 { max-width: 16em; }
+  .intro .lede { margin-top: var(--s4); }
+  .intro-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3) var(--s5); margin-top: var(--s6); }
+  .resume-line { margin-top: var(--s5); display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  .resume-line b { font-weight: 500; font-size: 1.5rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .resume-line span { color: var(--ink-2); }
+  .saveline { display: flex; align-items: center; gap: 10px; margin-top: var(--s5); font-size: var(--fs-small); color: var(--ink-2); }
+  .saveline::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--d6); flex: none; }
+  .notice { margin-top: var(--s6); padding-top: var(--s4); border-top: 1px solid var(--line); font-size: var(--fs-caption); line-height: 1.6; color: var(--ink-3); max-width: var(--measure); }
+  .textbtn { background: none; border: 0; padding: 10px 0; min-height: 44px; cursor: pointer; font-weight: 500; font-size: var(--fs-small); color: var(--ink-2); text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 4px; text-decoration-thickness: 1px; }
+  .textbtn:hover { color: var(--ink); text-decoration-color: var(--ink); }
+  .intro-art { display: grid; justify-items: center; }
+  .intro-art .stage-box { position: relative; isolation: isolate; width: min(100%, 460px); aspect-ratio: 4 / 3.3; }
+  .stage-box canvas { width: 100%; height: 100%; display: block; }
+  .journey { width: min(100%, 460px); margin-top: var(--s7); }
+  .journey ol { list-style: none; margin: var(--s3) 0 0; padding: 0; border-top: 1px solid var(--line); }
+  .journey li { display: grid; grid-template-columns: 22px 14px minmax(0, 1fr); gap: 4px 12px; align-items: baseline; padding: 10px 2px; border-bottom: 1px solid var(--line); transition: background-color var(--d-2) var(--ease-soft); }
+  .journey li:hover { background: var(--t); }
+  .journey .jn { font-size: .8125rem; font-weight: 500; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+  .journey .glyph { width: 12px; height: 12px; align-self: center; }
+  .journey b { font-weight: 500; color: var(--d); }
+  .journey small { grid-column: 3; color: var(--ink-3); font-size: var(--fs-caption); line-height: 1.45; }
+  .journey li.done .jn { color: var(--d); }
+
+  /* ---------- area interlude ---------- */
+  #chapter { background: var(--tint, var(--bg)); transition: background-color 900ms var(--ease-soft); }
+  .chap { min-height: calc(100svh - 68px); display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: var(--s8); align-items: center; padding-top: var(--s7); padding-bottom: var(--s8); }
+  /* the brain at rest: the same stipple brain as the logo and the opening (js/brain-mark.js), faint, still */
+  .chap-art { position: relative; width: min(100%, 600px); aspect-ratio: 1.3; justify-self: end; }
+  .chap-art canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .2; }
+  .chap-num { font-weight: 500; font-size: var(--fs-small); color: var(--d); font-variant-numeric: tabular-nums; }
+  .chap h1 { margin-top: var(--s2); }
+  .chap .lede { margin-top: var(--s3); color: var(--ink-2); }
+  .segs { display: grid; grid-template-columns: repeat(6, 28px); gap: 6px; margin-top: var(--s6); }
+  .segs i { height: 3px; background: rgba(30, 26, 23, .14); }
+  .segs i.done { background: var(--ink-3); }
+  .segs i.cur { background: var(--d); }
+  .chap .btn { margin-top: var(--s6); }
+
+  /* ---------- question ---------- */
+  #question { --d: var(--ink); }
+  .q-wrap { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); gap: var(--s8); align-items: center; min-height: calc(100svh - 68px); padding-top: var(--s6); padding-bottom: var(--s8); }
+  .q-meta { display: flex; align-items: center; gap: 10px; font-size: var(--fs-small); color: var(--ink-3); font-variant-numeric: tabular-nums; }
+  .q-meta .ar { display: inline-flex; align-items: center; gap: 8px; font-weight: 500; color: var(--d); }
+  .q-meta .glyph { width: 12px; height: 12px; }
+  .q-text { margin: var(--s4) 0 0; font-family: var(--font-text); font-weight: 500; font-size: clamp(1.5rem, 2.3vw, 2rem); line-height: 1.3; max-width: 30ch; min-height: 3.9em; text-wrap: pretty; outline: none; }
+  .q-text .qn { color: var(--ink-3); font-variant-numeric: tabular-nums; margin-right: .35em; }
+  .q-text.in { animation: qin 560ms var(--ease-out) both; }
+  .q-text.back { animation: qback 560ms var(--ease-out) both; }
+  @keyframes qin { from { opacity: 0; transform: translateY(14px); } }
+  @keyframes qback { from { opacity: 0; transform: translateY(-14px); } }
+  .q-help { margin-top: var(--s3); color: var(--ink-3); font-size: var(--fs-small); }
+  .opts { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin: var(--s6) 0 0; padding: 0; border: 0; min-width: 0; }
+  .opts legend { padding: 0; }
+  .opt { position: relative; display: block; }
+  .opt input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
+  .opt-face {
+    position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: var(--s3);
+    min-height: 116px; padding: 16px 14px 14px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line-2); cursor: pointer; user-select: none;
+    transition: background-color var(--d-2) var(--ease-soft), border-color var(--d-2) var(--ease-soft), color var(--d-2) var(--ease-soft), box-shadow var(--d-2) var(--ease-soft);
+  }
+  .opt-face:hover { border-color: var(--ink); }
+  .opt input:checked + .opt-face { background: var(--ink); border-color: var(--ink); color: var(--bg); box-shadow: var(--shadow-1); }
+  .opt input:focus-visible + .opt-face { outline: 3px solid var(--focus); outline-offset: 3px; }
+  .bars { display: flex; gap: 3px; align-items: flex-end; height: 20px; }
+  .bars i { width: 5px; background: var(--line-2); transition: background-color var(--d-2) var(--ease-soft); }
+  .bars i:nth-child(1) { height: 6px; } .bars i:nth-child(2) { height: 10px; } .bars i:nth-child(3) { height: 15px; } .bars i:nth-child(4) { height: 20px; }
+  .bars i.on { background: var(--d); }
+  .opt input:checked + .opt-face .bars i { background: rgba(251, 248, 243, .25); }
+  .opt input:checked + .opt-face .bars i.on { background: var(--bg); }
+  .opt-label { font-weight: 500; font-size: 1rem; line-height: 1.25; }
+  .opt .k { position: absolute; top: 12px; right: 12px; font-size: .8125rem; font-weight: 500; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+  .opt input:checked + .opt-face .k { color: rgba(251, 248, 243, .6); }
+  /* Skip: a quiet secondary row under the scale */
+  .opt.opt-na { grid-column: 1 / -1; justify-self: start; }
+  .opt.opt-na .opt-face { min-height: 44px; flex-direction: row; align-items: center; justify-content: flex-start; gap: 10px; padding: 0 12px; background: transparent; border-color: transparent; color: var(--ink-2); box-shadow: none; }
+  .opt.opt-na .opt-label { font-weight: 500; font-size: var(--fs-small); }
+  .opt.opt-na .dot { width: 12px; height: 12px; border-radius: 50%; border: 1px solid var(--ink-3); flex: none; transition: background-color var(--d-2) var(--ease-soft), box-shadow var(--d-2) var(--ease-soft); }
+  .opt.opt-na .k { position: static; margin-left: 4px; }
+  .opt.opt-na .opt-face:hover { border-color: var(--line-2); color: var(--ink); }
+  .opt.opt-na input:checked + .opt-face { background: var(--surface); border-color: var(--ink); color: var(--ink); box-shadow: none; }
+  .opt.opt-na input:checked + .opt-face .dot { background: var(--ink); border-color: var(--ink); box-shadow: inset 0 0 0 2px var(--surface); }
+  .opt.opt-na input:checked + .opt-face .k { color: var(--ink-3); }
+  .q-missing { margin-top: var(--s5); padding: var(--s4) var(--s5); border-radius: 12px; background: var(--surface); border: 1px solid var(--line-2); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px var(--s4); }
+  .q-missing p { font-weight: 500; }
+  .q-nav { display: flex; justify-content: space-between; align-items: center; gap: var(--s4); margin-top: var(--s6); }
+  .q-nav .btn { font-variant-numeric: tabular-nums; }
+  .shape-col { display: grid; justify-items: center; align-self: center; }
+  .shape-col .stage-box { position: relative; isolation: isolate; width: min(100%, 480px); aspect-ratio: 4 / 3.3; }
+  /* One quiet motion per screen, never under text: a breathing light inside the traced outline (intro, questions),
+     settling dots under the result shape. The light stays inside the outline so the strokes stay crisp. */
+  .breath-field { position: absolute; inset: 20%; z-index: -1; pointer-events: none; }
+  .growth { text-align: center; margin-top: var(--s2); font-size: var(--fs-small); color: var(--ink-2); min-height: 1.5em; }
+
+  /* ---------- result ---------- */
+  .r-wrap { padding-top: var(--s7); padding-bottom: var(--s9); }
+  .r-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s8); align-items: start; }
+  .r-shape { position: sticky; top: 96px; display: grid; justify-items: center; }
+  .r-shape .stage-box { width: min(100%, 540px); aspect-ratio: 1; position: relative; }
+  .r-art { position: relative; width: min(100%, 540px); height: 136px; margin-top: var(--s5); pointer-events: none;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 20%, #000 80%, transparent); mask-image: linear-gradient(90deg, transparent, #000 20%, #000 80%, transparent); }
+  .alabel { position: absolute; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 8px; white-space: nowrap; background: none; border: 0; cursor: pointer;
+    font-size: .8125rem; font-weight: 500; color: var(--d); border-radius: 8px; transition: background-color var(--d-2) var(--ease-soft); }
+  .alabel .glyph { width: 10px; height: 10px; }
+  .alabel:hover, .alabel[aria-pressed="true"] { background: var(--t); }
+  .r-copy h1 { margin: 0; }
+  .r-copy h1 .big { display: block; font-variant-numeric: tabular-nums; }
+  .r-copy h1 .rest { display: block; }
+  .gauge { margin-top: var(--s5); }
+  .gauge-bar { display: flex; height: 10px; overflow: hidden; border-radius: 2px; background: var(--sunk); }
+  .gauge-bar i { display: block; height: 100%; flex: 0 0 0%; transition: flex-basis 1100ms var(--ease-out); }
+  .gauge-bar i + i { box-shadow: inset 1px 0 0 var(--bg); }
+  .gauge-ticks { display: flex; justify-content: space-between; margin-top: 6px; font-size: .8125rem; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+  .counts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: var(--s5); }
+  .count { text-align: left; padding: var(--s4); border-radius: 12px; background: var(--surface); border: 1px solid var(--line); cursor: pointer; transition: border-color var(--d-2) var(--ease-soft), background-color var(--d-2) var(--ease-soft); }
+  .count:hover { border-color: var(--line-2); }
+  .count[aria-pressed="true"] { border-color: var(--ink); }
+  .count .glyph { width: 20px; height: 20px; }
+  .count b { display: block; font-weight: 500; font-size: 1.75rem; line-height: 1.1; margin-top: var(--s3); font-variant-numeric: tabular-nums; }
+  .count span { display: block; font-weight: 500; margin-top: 4px; font-size: var(--fs-small); }
+  .r-areas { list-style: none; margin: var(--s6) 0 0; padding: 0; border-top: 1px solid var(--line); }
+  .r-areas > li { border-bottom: 1px solid var(--line); }
+  .r-areas summary { list-style: none; display: grid; grid-template-columns: 1fr auto 16px; gap: var(--s4); align-items: center; min-height: 52px; padding: 8px var(--s3); cursor: pointer; transition: background-color var(--d-2) var(--ease-soft); }
+  .r-areas summary::-webkit-details-marker { display: none; }
+  .r-areas summary:hover, .r-areas details[open] summary { background: var(--t); }
+  .r-areas .nm { font-weight: 500; color: var(--d); }
+  .r-areas .gl { display: inline-flex; gap: 5px; }
+  .r-areas .gl .glyph { width: 14px; height: 14px; }
+  .chev { width: 14px; height: 14px; transition: transform var(--d-3) var(--ease-out); }
+  details[open] .chev { transform: rotate(180deg); }
+  .r-qs { list-style: none; margin: 0; padding: var(--s3) var(--s3) var(--s4); display: grid; gap: var(--s4); }
+  .r-qs li { display: grid; grid-template-columns: 18px 1fr; gap: var(--s3); font-size: var(--fs-small); line-height: 1.5; }
+  .r-qs .glyph { width: 14px; height: 14px; margin-top: 4px; }
+  .r-qs small { display: block; color: var(--ink-3); margin-top: 2px; font-size: var(--fs-caption); }
+  .step-card { margin-top: var(--s6); padding: var(--s5); border-radius: 14px; background: var(--surface); border: 1px solid var(--line); position: relative; overflow: hidden; }
+  .step-card::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--d, var(--ink)); }
+  .step-card h2 { font-size: var(--fs-h3); line-height: 1.3; letter-spacing: 0; }
+  .step-card .ns-label { margin-top: var(--s2); font-weight: 500; color: var(--d, var(--ink)); }
+  .step-card p.r { margin-top: 4px; color: var(--ink-2); }
+  .r-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3); margin-top: var(--s6); }
+  .r-sync { margin-top: var(--s4); font-size: var(--fs-small); color: var(--ink-2); display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
+  .r-sync a { font-weight: 500; }
+
+  /* ---------- dialogs ---------- */
+  dialog { border: 0; padding: 0; background: var(--surface); color: var(--ink); border-radius: 16px; box-shadow: var(--shadow-2); max-width: min(520px, calc(100vw - 32px)); width: 100%; }
+  dialog::backdrop { background: rgba(30, 26, 23, .32); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); }
+  dialog[open] { animation: dlg 420ms var(--ease-out); }
+  @keyframes dlg { from { opacity: 0; transform: translateY(8px); } }
+  .dlg { padding: var(--s6); }
+  .dlg h2 { font-size: 1.5rem; line-height: 1.25; }
+  .dlg p { margin-top: var(--s3); color: var(--ink-2); }
+  .dlg-actions { display: flex; flex-wrap: wrap; gap: var(--s3); margin-top: var(--s6); }
+  .x { width: 44px; height: 44px; border-radius: 50%; border: 0; background: none; cursor: pointer; font-size: 1.375rem; line-height: 1; color: var(--ink-2); }
+  .x:hover { background: var(--sunk); color: var(--ink); }
+  .brk { text-align: center; }
+  .brk .stage-box { width: min(64vw, 260px); aspect-ratio: 1; margin: 0 auto; }
+  .brk .dlg-actions { justify-content: center; }
+  dialog.drawer { margin: 0 0 0 auto; height: 100dvh; max-height: 100dvh; max-width: min(480px, 100vw); border-radius: 16px 0 0 16px; }
+  dialog.drawer[open] { animation: drawer 480ms var(--ease-out); }
+  @keyframes drawer { from { transform: translateX(32px); opacity: 0; } }
+  .drawer-head { position: sticky; top: 0; background: var(--surface); display: grid; grid-template-columns: 1fr auto; gap: 4px var(--s3); align-items: start; padding: var(--s5) var(--s5) var(--s4); border-bottom: 1px solid var(--line); z-index: 1; }
+  .drawer-head h2 { font-size: 1.5rem; line-height: 1.25; }
+  .drawer-head p { grid-column: 1; color: var(--ink-2); font-size: var(--fs-small); }
+  .rv-group { padding: var(--s2) var(--s3) var(--s3); }
+  .rv-group h3 { font-size: var(--fs-small); font-weight: 500; line-height: 1.4; color: var(--d); padding: var(--s3) var(--s3) var(--s2); letter-spacing: 0; }
+  .rv-item { display: grid; grid-template-columns: 20px 1fr auto; gap: var(--s3); align-items: baseline; width: 100%; text-align: left; background: none; border: 0; padding: 10px var(--s3); border-radius: 8px; cursor: pointer; font-size: var(--fs-small); line-height: 1.45; color: var(--ink); }
+  .rv-item:hover { background: var(--sunk); }
+  .rv-item .tk { font-weight: 500; color: var(--d); text-align: center; }
+  .rv-item .tk.no::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; border: 1px solid var(--ink-3); }
+  .rv-item .a { font-weight: 500; white-space: nowrap; font-size: var(--fs-caption); }
+  .rv-item .a.sk { white-space: normal; max-width: 8.5em; text-align: right; font-weight: 500; color: var(--ink-2); }
+  .rv-item[aria-current="true"] { background: var(--sunk); box-shadow: inset 2px 0 0 var(--ink); }
+
+  /* ---------- responsive ---------- */
+  @media (max-width: 960px) {
+    .intro { grid-template-columns: 1fr; gap: var(--s6); align-content: start; min-height: 0; padding-top: var(--s6); }
+    .intro-art { order: 2; }
+    .intro-art .stage-box { width: min(84vw, 360px); }
+    .chap { grid-template-columns: 1fr; gap: var(--s5); align-content: center; text-align: left; }
+    .chap-art { width: min(100%, 560px); justify-self: start; }
+    .q-wrap { grid-template-columns: 1fr; gap: 0; align-content: start; min-height: 0; padding-top: var(--s5); }
+    .shape-col { order: -1; grid-template-columns: 104px 1fr; align-items: center; justify-items: start; gap: var(--s3); margin-bottom: var(--s4); }
+    .shape-col .stage-box { width: 104px; }
+    .growth { text-align: left; margin: 0; }
+    .r-grid { grid-template-columns: 1fr; gap: var(--s6); }
+    .r-shape { position: relative; top: 0; }
+    .r-shape .stage-box { width: min(100%, 420px); }
+    .r-art { width: 100%; height: 96px; margin-top: var(--s4); opacity: .85; }
+  }
+  @media (max-width: 720px) {
+    main { padding-bottom: 96px; }
+    .ci-bar .brand-word, .ci-back, .ci-tools .txt, .ci-status .pct, .ci-status .sep { display: none; }
+    .ci-bar .brand { margin-right: 0; }
+    .opts { grid-template-columns: 1fr; gap: 8px; margin-top: var(--s5); }
+    .opt-face { min-height: 56px; flex-direction: row; align-items: center; justify-content: flex-start; gap: 16px; padding: 0 16px; }
+    .bars { height: 18px; }
+    .bars i:nth-child(1) { height: 5px; } .bars i:nth-child(2) { height: 9px; } .bars i:nth-child(3) { height: 13px; } .bars i:nth-child(4) { height: 18px; }
+    .opt .k { position: static; margin-left: auto; }
+    .opt.opt-na { justify-self: stretch; }
+    .opt.opt-na .opt-face { min-height: 48px; padding: 0 16px; }
+    .q-text { min-height: 0; font-size: clamp(1.25rem, 5.6vw, 1.5rem); max-width: none; }
+    .alabel { display: none; }
+    .counts { grid-template-columns: 1fr; }
+    .count { display: grid; grid-template-columns: 24px 56px 1fr; align-items: center; gap: 12px; padding: 12px var(--s4); }
+    .count b { margin: 0; font-size: 1.5rem; }
+    .count span { margin: 0; }
+    .intro-actions .btn { width: 100%; }
+    .r-actions .btn { width: 100%; }
+    .dlg { padding: var(--s5); }
+  }
+</style>
+</head>
+<body data-screen="intro">
+<a class="skip" href="#app" data-c="nav.skip"></a>
+
+<header class="ci-top">
+  <div class="wrap">
+    <div class="ci-bar">
+      <a class="brand" href="1.html"><span class="brand-mark" data-mark></span><span class="brand-word" data-c="nav.brand"></span></a>
+      <a class="tool ci-back" href="1.html" data-c="checkin.back"></a>
+      <div class="ci-status" id="status">
+        <b id="countLbl"></b><span class="sep" aria-hidden="true"></span><span class="pct"><b id="pctLbl"></b> <span data-c="checkin.complete"></span></span>
+      </div>
+      <div class="ci-tools">
+        <button class="tool" type="button" id="reviewBtn" aria-haspopup="dialog">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><path d="M6 4h8M6 8h8M6 12h8"/><path d="M1.6 4l.9.9L4 3.4M1.6 8l.9.9L4 7.4"/><circle cx="2.8" cy="12" r="1"/></svg>
+          <span class="txt" data-c="checkin.review"></span>
+        </button>
+        <button class="tool" type="button" id="breakBtn" aria-haspopup="dialog"><span class="gl" aria-hidden="true" data-c="checkin.breakGlyph"></span><span class="txt" data-c="checkin.break"></span></button>
+        <button class="tool" type="button" id="motionBtn" data-motion aria-pressed="false">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="6.3"/><path d="M6.4 5.6v4.8M9.6 5.6v4.8"/></svg>
+          <span class="txt" data-c="footer.cols.2.links.4"></span>
+        </button>
+        <button class="tool aa" type="button" data-aa aria-pressed="false" data-c="nav.bigText"></button>
+      </div>
+    </div>
+    <div class="ticks" id="ticks" role="progressbar" aria-labelledby="progLbl" aria-valuemin="0" aria-valuemax="36" aria-valuenow="0"></div>
+    <span class="sr-only" id="progLbl" data-c="checkin.progressLabel"></span>
+  </div>
+</header>
+
+<main id="app">
+  <!-- INTRO: a new draft or a draft to resume -->
+  <section class="screen" id="intro" aria-labelledby="intro-t">
+    <div class="wrap intro">
+      <div class="rise">
+        <h1 id="intro-t" tabindex="-1" data-c="checkin.title"></h1>
+        <div id="introNew">
+          <p class="lede" data-c="checkin.help"></p>
+          <div class="intro-actions">
+            <button class="btn btn-ink" type="button" id="startBtn"><span class="btn-mark" data-btnmark></span><span data-c="hero.cta"></span><span class="arrow" aria-hidden="true">→</span></button>
+          </div>
+          <p class="saveline" data-c="checkin.autosave"></p>
+        </div>
+        <div id="introResume" hidden>
+          <p class="lede" data-c="checkin.resume"></p>
+          <p class="resume-line"><b id="rCount"></b><span id="rGrowth"></span></p>
+          <div class="intro-actions">
+            <button class="btn btn-ink" type="button" id="continueBtn"><span data-c="checkin.continue"></span><span class="arrow" aria-hidden="true">→</span></button>
+            <button class="btn btn-line" type="button" id="newBtn" aria-haspopup="dialog" data-c="checkin.startNew"></button>
+          </div>
+          <button class="textbtn" type="button" id="removeBtn" data-c="checkin.removeDraft"></button>
+          <p class="saveline" data-c="checkin.draft"></p>
+        </div>
+        <p class="notice" data-c="checkin.notice"></p>
+      </div>
+      <div class="intro-art">
+        <div class="stage-box"><div class="breath-field" id="introBreath" aria-hidden="true"></div><canvas id="introCanvas" aria-hidden="true"></canvas></div>
+        <div class="journey">
+          <p class="label" data-c="checkin.journey"></p>
+          <ol id="journey"></ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- AREA INTERLUDE -->
+  <section class="screen" id="chapter" hidden aria-labelledby="chapName">
+    <div class="wrap chap">
+      <div class="chap-art" id="chapArt"></div>
+      <div class="rise" id="chapIn">
+        <p class="chap-num" id="chapNum"></p>
+        <h1 id="chapName" tabindex="-1"></h1>
+        <p class="lede" id="chapBlurb"></p>
+        <div class="segs" id="segs" aria-hidden="true"></div>
+        <button class="btn btn-ink" type="button" id="chapGo"><span data-c="checkin.continueTest"></span><span class="arrow" aria-hidden="true">→</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- QUESTION -->
+  <section class="screen" id="question" hidden aria-labelledby="qText">
+    <div class="wrap q-wrap">
+      <div class="q-col">
+        <p class="q-meta" id="qMeta"></p>
+        <h1 class="q-text" id="qText" tabindex="-1"><span class="qn" id="qNum" aria-hidden="true"></span><span id="qStmt"></span></h1>
+        <p class="q-help" id="qHelp" data-c="checkin.help"></p>
+        <fieldset class="opts" id="opts" aria-labelledby="qStmt" aria-describedby="qHelp"></fieldset>
+        <div class="q-missing" id="qMissing" hidden>
+          <p data-c="checkin.missing"></p>
+          <button class="textbtn" type="button" id="goMissing" data-c="checkin.unanswered"></button>
+        </div>
+        <div class="q-nav">
+          <button class="btn btn-line btn-s" type="button" id="prevBtn"><span aria-hidden="true">←</span><span id="prevN"></span></button>
+          <button class="btn btn-ink btn-s" type="button" id="nextBtn"></button>
+        </div>
+      </div>
+      <div class="shape-col">
+        <div class="stage-box"><div class="breath-field" id="qBreath" aria-hidden="true"></div><canvas id="qCanvas" aria-hidden="true"></canvas></div>
+        <p class="growth" id="growth" aria-live="polite"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- DONE -->
+  <section class="screen" id="result" hidden aria-labelledby="rTitle">
+    <div class="wrap r-wrap">
+      <div class="r-grid">
+        <div class="r-shape">
+          <div class="stage-box" id="rBox"><canvas id="rCanvas" aria-hidden="true"></canvas></div>
+          <div class="r-art" id="rArt" aria-hidden="true"></div>
+        </div>
+        <div class="r-copy">
+          <h1 id="rTitle" tabindex="-1"><span class="big" id="rBig"></span><span class="rest" data-c="report.showStrengths"></span></h1>
+          <div class="gauge" aria-hidden="true">
+            <div class="gauge-bar" id="gauge"><i></i><i></i><i></i></div>
+            <div class="gauge-ticks"><span data-c="report.ticks.0"></span><span data-c="report.ticks.1"></span><span data-c="report.ticks.2"></span></div>
+          </div>
+          <div class="counts" id="counts"></div>
+          <ul class="r-areas" id="rAreas"></ul>
+          <div class="step-card" id="stepCard">
+            <h2 data-c="report.next" data-sc></h2>
+            <p class="ns-label" id="nsLabel"></p>
+            <p class="r" id="nsReflect"></p>
+          </div>
+          <div class="r-actions">
+            <a class="btn btn-ink" href="https://knowyourmind.ai/report-preview" data-c="checkin.report"></a>
+            <button class="btn btn-line" type="button" id="rReview" aria-haspopup="dialog" data-c="checkin.review"></button>
+          </div>
+          <p class="r-sync"><a href="https://knowyourmind.ai/?account=1" data-c="nav.signin"></a><span data-c="checkin.draft"></span></p>
+          <button class="textbtn" type="button" id="rNew" aria-haspopup="dialog" data-c="checkin.startNew"></button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Review drawer -->
+<dialog class="drawer" id="reviewDlg" aria-labelledby="rv-t">
+  <div class="drawer-head">
+    <h2 id="rv-t" data-c="checkin.reviewTitle"></h2>
+    <form method="dialog"><button class="x" type="submit" id="rvClose"><span aria-hidden="true">×</span><span class="sr-only" data-c="checkin.continue"></span></button></form>
+    <p data-c="checkin.reviewHelp"></p>
+  </div>
+  <div id="rvList"></div>
+</dialog>
+
+<!-- Save & take a break -->
+<dialog id="breakDlg" aria-labelledby="brk-t">
+  <div class="dlg brk">
+    <div class="stage-box"><canvas id="brkCanvas" aria-hidden="true"></canvas></div>
+    <h2 id="brk-t" data-c="checkin.saved"></h2>
+    <p data-c="checkin.draft"></p>
+    <p id="brkGrowth"></p>
+    <div class="dlg-actions">
+      <a class="btn btn-line" href="1.html" data-c="checkin.back"></a>
+      <form method="dialog"><button class="btn btn-ink" type="submit"><span data-c="checkin.continue"></span><span class="arrow" aria-hidden="true">→</span></button></form>
+    </div>
+  </div>
+</dialog>
+
+<!-- Start a new test? -->
+<dialog id="newDlg" aria-labelledby="new-t">
+  <div class="dlg">
+    <h2 id="new-t" data-c="checkin.newTitle"></h2>
+    <p data-c="checkin.newBody"></p>
+    <div class="dlg-actions">
+      <form method="dialog"><button class="btn btn-line" type="submit" value="keep" data-c="checkin.keep"></button></form>
+      <button class="btn btn-ink" type="button" id="confirmNew" data-c="checkin.startNew"></button>
+    </div>
+  </div>
+</dialog>
+
+<script src="js/data.js"></script>
+<script src="js/kym-progress.js"></script>
+<script src="js/copy.js"></script>
+<script src="js/brain-shape.js"></script>
+<script src="js/kym-motion.js"></script>
+<script src="js/shape.js"></script>
+<script src="js/brain-mark.js"></script>
+<script src="js/orbit-site.js"></script>
+<script src="js/site.js"></script>
+<script>
+(function () {
+  const K = window.KYM, S = window.Signature, C = window.KYM_COPY, CI = C.checkin, Q = K.QUESTIONS, A = K.AREAS;
+  const KEY = 'kym:draft', N = 36, CATS = ['strength', 'sometimes', 'grow'];
+  const $ = id => document.getElementById(id);
+  const rm = S.reduced;
+  const fmt = (t, n) => t.replace('{n}', n);
+  const areaVars = (el, a) => { el.style.setProperty('--d', S.DEEP[a]); el.style.setProperty('--t', S.TINT[a]); el.style.setProperty('--f', S.FILL[a]); };
+
+  // ---------- state: answers live only in this browser (never in the URL) ----------
+  let answers = Array(N).fill(null), cur = 0;
+  const d = K.store.get(KEY);
+  if (d && Array.isArray(d.answers) && d.answers.length === N) {
+    answers = d.answers.map(v => (v === 'skip' || (Number.isInteger(v) && v >= 0 && v <= 4) ? v : null));
+    cur = Number.isInteger(d.i) ? Math.max(0, Math.min(N - 1, d.i)) : 0;
+  }
+  const count = () => answers.filter(v => v != null).length;
+  const firstMissing = () => answers.findIndex(v => v == null);
+  const nextMissing = from => { for (let k = 1; k <= N; k++) { const i = (from + k) % N; if (answers[i] == null) return i; } return -1; };
+  const endMode = () => answers[N - 1] != null;
+  const save = () => K.store.set(KEY, { answers, i: cur, ts: Date.now() });
+  const growth = n => (n === 0 ? CI.growth0 : n === 1 ? CI.growthOne : fmt(CI.growthMany, n));
+
+  // aria names for glyph-only states come from the same live strings
+  $('reviewBtn').setAttribute('aria-label', CI.review);
+  $('breakBtn').setAttribute('aria-label', CI.break);
+  $('motionBtn').setAttribute('aria-label', C.footer.cols[2].links[4]);
+  const INK = '#1E1A17', FILL = 'rgba(30,26,23,0.04)';
+  document.querySelectorAll('[data-btnmark]').forEach(el => el.replaceChildren(S.markCanvas(K.SAMPLES.varied.v, 24, { line: 1.1, rings: 0, pad: 0.04 })));
+
+  // ---------- top bar ----------
+  const ticks = $('ticks');
+  ticks.innerHTML = A.map((ar, a) => `<span class="tgroup" style="--c:${S.DEEP[a]}">${'<i class="tick"></i>'.repeat(6)}</span>`).join('');
+  const tickEls = ticks.querySelectorAll('.tick');
+  function bar() {
+    const n = count();
+    $('countLbl').textContent = fmt(CI.count, n);
+    $('pctLbl').textContent = Math.round(n / N * 100) + '%';
+    ticks.setAttribute('aria-valuenow', String(n));
+    const onQ = document.body.dataset.screen === 'question';
+    tickEls.forEach((t, i) => { t.classList.toggle('done', answers[i] != null); t.classList.toggle('cur', onQ && i === cur); });
+  }
+
+  // ---------- screens ----------
+  function show(id, focusEl) {
+    document.querySelectorAll('.screen').forEach(s => { s.hidden = s.id !== id; });
+    document.body.dataset.screen = id;
+    bar();
+    if (window.scrollY > 0) window.scrollTo(0, 0);
+    const f = focusEl || document.querySelector(`#${id} h1`);
+    if (f) f.focus({ preventScroll: true });
+  }
+
+  // ---------- intro ----------
+  /* Progress while answering (shared KYMProgress 'traced'): one neutral six-lobed outline, the same for everyone, traced one
+     stroke per answer. It shows THAT you answered, never WHAT (context effects: Tourangeau, Rips & Rasinski 2000); the personal
+     shape belongs to the result. Count and area name are already in the top bar and above the statement, so it draws neither.
+     No bg: the canvas stays clear so the breathing light inside the outline shows through (the paper is the same colour). */
+  const areas = A.map((ar, i) => Object.assign({}, ar, { color: S.DEEP[i] })); // the pen matches the area name beside it
+  // Each answered question's slice takes its area's colour (the logo's six), so the last answer completes the full-colour mark.
+  const traced = cv => window.KYMProgress.create(cv, { ink: INK, font: '"Red Hat Text", sans-serif', count: false, labels: false, areas, fills: S.FILL });
+  const introP = traced($('introCanvas'));
+  const jl = $('journey');
+  jl.innerHTML = A.map((ar, a) => `<li data-a="${a}"><span class="jn">${a + 1}</span>${S.glyph('strength', a, 12)}<b>${ar.name}</b><small>${ar.blurb}</small></li>`).join('');
+  jl.querySelectorAll('li').forEach(li => areaVars(li, +li.dataset.a));
+  function renderIntro() {
+    const n = count(), resume = n > 0;
+    $('introNew').hidden = resume; $('introResume').hidden = !resume;
+    $('rCount').textContent = fmt(CI.count, n); $('rGrowth').textContent = growth(n);
+    jl.querySelectorAll('li').forEach(li => { const a = +li.dataset.a; li.classList.toggle('done', answers.slice(a * 6, a * 6 + 6).every(v => v != null)); });
+    introP.set(n, false);
+  }
+  $('startBtn').addEventListener('click', () => { cur = 0; save(); showChapter(0); });
+  $('continueBtn').addEventListener('click', () => { if (count() === N) showResult(); else showQuestion(cur, 1); });
+  $('removeBtn').addEventListener('click', () => { K.store.del(KEY); answers = Array(N).fill(null); cur = 0; renderIntro(); bar(); $('intro-t').focus(); });
+
+  // ---------- start a new test ----------
+  const newDlg = $('newDlg');
+  [$('newBtn'), $('rNew')].forEach(b => b.addEventListener('click', () => newDlg.showModal()));
+  $('confirmNew').addEventListener('click', () => {
+    newDlg.close(); K.store.del(KEY); answers = Array(N).fill(null); cur = 0; save(); showChapter(0);
+  });
+
+  // ---------- area interlude ----------
+  let chapArea = 0;
+  function showChapter(a) {
+    chapArea = a;
+    const sec = $('chapter');
+    sec.style.setProperty('--tint', S.TINT[a]); areaVars(sec, a);
+    $('chapNum').textContent = `${a + 1} / 6`;
+    $('chapName').textContent = A[a].name;
+    $('chapBlurb').textContent = A[a].blurb;
+    $('segs').innerHTML = A.map((_, k) => `<i class="${k < a ? 'done' : k === a ? 'cur' : ''}"></i>`).join('');
+    const ci = $('chapIn'); if (!rm()) { ci.classList.remove('rise'); void ci.offsetWidth; ci.classList.add('rise'); }
+    show('chapter');
+    chapBrain();
+  }
+  // One resting brain for every interlude: no area is mapped to a brain pattern (that link has no research basis). The same
+  // stipple brain as the logo and the opening (js/brain-mark.js), faint; drawn again only when its size changes.
+  let chapW = 0;
+  function chapBrain() {
+    const box = $('chapArt'), B = window.KYMBrainMark; if (!B) return;
+    let cv = box.querySelector('canvas');
+    if (!cv) { cv = document.createElement('canvas'); cv.setAttribute('aria-hidden', 'true'); box.appendChild(cv); }
+    const r = Math.min(2, devicePixelRatio || 1), w = Math.round(box.clientWidth * r), h = Math.round(box.clientHeight * r);
+    if (!w || w === chapW) return; chapW = w;
+    cv.width = w; cv.height = h; B.draw(cv.getContext('2d'), w / 2, h / 2, w * 0.46, r * 2);
+  }
+  $('chapGo').addEventListener('click', () => showQuestion(chapArea * 6, 1));
+
+  // ---------- question ----------
+  const qP = traced($('qCanvas'));
+  let doneAt = 0; // when the last answer landed: the picture's calm completion (~3 s) should be seen before the result
+  const opts = $('opts'), qText = $('qText');
+  let ptrAt = 0, keyAt = 0, advT = 0;
+  opts.addEventListener('pointerdown', () => { ptrAt = performance.now(); });
+
+  function nextLabel() {
+    const btn = $('nextBtn');
+    if (endMode() || cur === N - 1) {
+      btn.innerHTML = '';
+      const sp = document.createElement('span'); sp.textContent = count() === N ? CI.report : CI.remaining; btn.appendChild(sp);
+    } else btn.innerHTML = `<span>${cur + 2}</span><span class="arrow" aria-hidden="true">→</span>`;
+  }
+  function refreshMissing() { $('qMissing').hidden = !(endMode() && count() < N); }
+
+  function showQuestion(i, dir) {
+    clearTimeout(advT);
+    cur = i; save();
+    const q = Q[i], a = q.area, sec = $('question');
+    areaVars(sec, a);
+    $('qMeta').innerHTML = `<span class="ar">${S.glyph('strength', a, 12)}<span>${A[a].name}</span></span><span aria-hidden="true">·</span><span>${q.slot + 1} / 6</span>`;
+    $('qNum').textContent = String(q.n);
+    $('qStmt').textContent = q.text;
+    if (!rm()) { qText.classList.remove('in', 'back'); void qText.offsetWidth; qText.classList.add(dir < 0 ? 'back' : 'in'); }
+    opts.innerHTML = K.SCALE.map((lbl, v) => `<label class="opt"><input type="radio" name="ans" value="${v}"${answers[i] === v ? ' checked' : ''}><span class="opt-face"><span class="bars" aria-hidden="true">${[1, 2, 3, 4].map(k => `<i class="${k <= v ? 'on' : ''}"></i>`).join('')}</span><span class="opt-label">${lbl}</span><span class="k" aria-hidden="true">${v + 1}</span></span></label>`).join('')
+      + `<label class="opt opt-na"><input type="radio" name="ans" value="skip"${answers[i] === 'skip' ? ' checked' : ''}><span class="opt-face"><span class="dot" aria-hidden="true"></span><span class="opt-label">${K.SKIP}</span><span class="k" aria-hidden="true">0</span></span></label>`;
+    $('prevBtn').disabled = i === 0;
+    $('prevN').textContent = i === 0 ? '' : String(i);
+    nextLabel(); refreshMissing();
+    qP.set(count(), false);
+    $('growth').textContent = growth(count());
+    if (document.body.dataset.screen !== 'question') show('question', qText);
+    else { bar(); if (window.scrollY > 0) window.scrollTo(0, 0); qText.focus({ preventScroll: true }); }
+  }
+  /* Screen motion (shared KYMMotion), one per screen, never under text. Hidden screens are sized by the module when they show.
+     Intro and questions: 0.1 Hz breathing, 4 s in, 6 s out (Lehrer & Gevirtz 2014). Result: naming settles (Lieberman 2007), once. */
+  if (window.KYMMotion) {
+    const M = window.KYMMotion, breathe = { ink: INK, accent: '#17708F', alpha: 0.1, minRatio: 0.5 };
+    M.mount($('introBreath'), 'breath', breathe);
+    M.mount($('qBreath'), 'breath', breathe);
+    window.kymSettleOnce(M.mount($('rArt'), 'settle', { ink: INK, alpha: 0.07, minRatio: 0.6 }), $('rArt'), 0.6);
+  }
+
+  function answer(v, advance) {
+    const before = count();
+    answers[cur] = v; save(); bar();
+    qP.set(count());
+    if (count() === N && before < N) doneAt = performance.now();
+    $('growth').textContent = growth(count());
+    nextLabel(); refreshMissing();
+    clearTimeout(advT);
+    if (endMode() && count() === N) { $('nextBtn').focus(); return; }
+    if (!advance || cur === N - 1) return;
+    advT = setTimeout(goNext, rm() ? 150 : 440);
+  }
+  opts.addEventListener('change', e => {
+    const now = performance.now();
+    const v = e.target.value === 'skip' ? 'skip' : +e.target.value;
+    answer(v, now - ptrAt < 900 || now - keyAt < 300);
+  });
+
+  function goNext() {
+    if (endMode() || cur === N - 1) {
+      if (count() === N) { // let the picture finish its calm completion (~3 s), holding at most 1.2 s after the click
+        const wait = rm() || document.documentElement.classList.contains('still') ? 0 : Math.min(1200, Math.max(0, doneAt + 3000 - performance.now()));
+        clearTimeout(advT); advT = setTimeout(showResult, wait); return;
+      }
+      const m = nextMissing(cur); return showQuestion(m < 0 ? firstMissing() : m, 1);
+    }
+    const ni = cur + 1;
+    if (ni % 6 === 0 && answers.slice(ni, ni + 6).every(v => v == null)) showChapter(ni / 6);
+    else showQuestion(ni, 1);
+  }
+  $('nextBtn').addEventListener('click', goNext);
+  $('prevBtn').addEventListener('click', () => { if (cur > 0) showQuestion(cur - 1, -1); });
+  $('goMissing').addEventListener('click', () => { const m = firstMissing(); if (m >= 0) showQuestion(m, 1); });
+
+  // ---------- review drawer ----------
+  const reviewDlg = $('reviewDlg');
+  function openReview() {
+    const onQ = document.body.dataset.screen === 'question';
+    $('rvList').innerHTML = A.map((ar, a) => `<div class="rv-group" style="--d:${S.DEEP[a]}"><h3>${ar.name}</h3>${Q.slice(a * 6, a * 6 + 6).map(q => {
+      const v = answers[q.n - 1], i = q.n - 1;
+      return `<button class="rv-item" type="button" data-i="${i}"${onQ && i === cur ? ' aria-current="true"' : ''}><span class="tk${v == null ? ' no' : ''}" aria-hidden="true">${v == null ? '' : '✓'}</span><span>${q.n}. ${q.text}</span><span class="a${v === 'skip' ? ' sk' : ''}">${v == null ? '' : v === 'skip' ? K.SKIP : K.SCALE[v]}</span></button>`;
+    }).join('')}</div>`).join('');
+    reviewDlg.showModal();
+    const at = reviewDlg.querySelector('[aria-current="true"]'); if (at) at.scrollIntoView({ block: 'center' });
+  }
+  $('reviewBtn').addEventListener('click', openReview);
+  $('rReview').addEventListener('click', openReview);
+  $('rvList').addEventListener('click', e => { const b = e.target.closest('.rv-item'); if (!b) return; reviewDlg.close(); showQuestion(+b.dataset.i, 1); });
+  reviewDlg.addEventListener('click', e => { if (e.target === reviewDlg) reviewDlg.close(); });
+
+  // ---------- save & take a break: the shape evens out and breathes (a long, slow out-breath) ----------
+  const breakDlg = $('breakDlg');
+  const brkShape = new S.MindShape($('brkCanvas'), { pad: 0.1, mode: 'neutral', rings: 3, cursor: false });
+  $('breakBtn').addEventListener('click', () => {
+    save();
+    brkShape.set(Array(N).fill(2), 'neutral'); // an even, quiet form to breathe with
+    $('brkGrowth').textContent = growth(count());
+    breakDlg.showModal();
+    if (!rm()) brkShape.breathe(true);
+  });
+  breakDlg.addEventListener('close', () => brkShape.breathe(false));
+  breakDlg.addEventListener('click', e => { if (e.target === breakDlg) breakDlg.close(); });
+
+  // ---------- done ----------
+  const rShape = new S.MindShape($('rCanvas'), { pad: 0.2, mode: 'neutral', rings: 3 });
+  const rBox = $('rBox');
+  let markCat = null, openArea = null;
+  A.forEach((ar, a) => {
+    const ang = (-90 + a * 60) * Math.PI / 180, R = 0.5 * (1 - 0.2) * 1.06;
+    const el = document.createElement('button'); el.type = 'button'; el.className = 'alabel'; el.setAttribute('aria-pressed', 'false'); areaVars(el, a);
+    el.innerHTML = S.glyph('strength', a, 10) + `<span>${ar.short}</span>`;
+    el.style.left = (50 + Math.cos(ang) * R * 100) + '%'; el.style.top = (50 + Math.sin(ang) * R * 100) + '%';
+    const c = Math.cos(ang), s = Math.sin(ang);
+    el.style.transform = Math.abs(c) < 0.2 ? (s < 0 ? 'translate(-50%,-100%)' : 'translate(-50%,0)') : c > 0 ? 'translate(0,-50%)' : 'translate(-100%,-50%)';
+    el.addEventListener('click', () => focusArea(openArea === a ? null : a, true));
+    rBox.appendChild(el);
+  });
+  function focusArea(a, openDetails) {
+    openArea = a;
+    rShape.highlight(a);
+    rBox.querySelectorAll('.alabel').forEach((b, k) => b.setAttribute('aria-pressed', String(k === a)));
+    if (openDetails) $('rAreas').querySelectorAll('details').forEach((dt, k) => { dt.open = k === a; });
+  }
+  function showResult() {
+    save();
+    const sum = K.summarize(answers);
+    $('rBig').textContent = fmt(CI.count, sum.strength);
+    const g = $('gauge').children;
+    CATS.forEach((c, k) => { g[k].style.background = ['var(--ink)', 'var(--ink-3)', 'var(--line-2)'][k]; g[k].style.flexBasis = '0%'; });
+    $('counts').innerHTML = CATS.map(c => `<button class="count" type="button" data-cat="${c}" aria-pressed="false">${S.glyph(c, null, 20)}<b>${sum[c]}</b><span>${C.report.cats[c]}</span></button>`).join('');
+    const chev = '<svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>';
+    $('rAreas').innerHTML = A.map((ar, a) => `<li style="--d:${S.DEEP[a]};--t:${S.TINT[a]}"><details data-a="${a}"><summary><span class="nm">${ar.name}</span><span class="gl" aria-hidden="true">${Q.slice(a * 6, a * 6 + 6).map(q => { const c = K.classify(q.n - 1, answers[q.n - 1]); return c ? S.glyph(c, a, 14) : ''; }).join('')}</span>${chev}</summary>
+      <ul class="r-qs">${Q.slice(a * 6, a * 6 + 6).map(q => { const v = answers[q.n - 1], c = K.classify(q.n - 1, v); return `<li>${c ? S.glyph(c, a, 14) : '<span></span>'}<div><span>${q.n}. ${q.text}</span><small><span>${v == null ? C.report.guidance.unanswered : v === 'skip' ? K.SKIP : K.SCALE[v]}</span>${c && C.report.cats[c] !== K.SCALE[v] ? `<span aria-hidden="true"> · </span><span>${C.report.cats[c]}</span>` : ''}</small></div></li>`; }).join('')}</ul></details></li>`).join('');
+    $('rAreas').querySelectorAll('details').forEach(dt => dt.addEventListener('toggle', () => { if (dt.open) focusArea(+dt.dataset.a, false); else if (openArea === +dt.dataset.a) focusArea(null, false); }));
+    const ns = K.nextStep(answers);
+    $('stepCard').style.setProperty('--d', S.DEEP[ns.area]);
+    $('nsLabel').textContent = ns.label;
+    $('nsReflect').textContent = ns.reflection;
+    markCat = null; focusArea(null, false); rShape.mark(null);
+    show('result');
+    // The reveal: the even, uncoloured form takes on each answer's shape and colour.
+    rShape.set(answers, 'neutral'); rShape.snap();
+    const reveal = () => {
+      rShape.set(answers, 'reveal');
+      CATS.forEach((c, k) => { g[k].style.flexBasis = (sum[c] / N * 100) + '%'; });
+    };
+    if (rm()) reveal(); else setTimeout(reveal, 450);
+  }
+  $('counts').addEventListener('click', e => onCount(e));
+  function onCount(e) {
+    const b = e.target.closest('.count'); if (!b) return;
+    markCat = markCat === b.dataset.cat ? null : b.dataset.cat;
+    $('counts').querySelectorAll('.count').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.cat === markCat)));
+    rShape.mark(markCat);
+  }
+
+  // ---------- keyboard: 1–5 answer, ←/→ move (outside the radio group) ----------
+  document.addEventListener('keydown', e => {
+    if (document.querySelector('dialog[open]')) return;
+    const scr = document.body.dataset.screen;
+    if (e.shiftKey && (e.key === 'F' || e.key === 'f') && scr !== 'result') { // review helper: fill a fictional sample
+      answers = K.SAMPLES.everyday.v.slice(); save(); showQuestion(N - 1, 1); return;
+    }
+    if (scr !== 'question' || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (/^[0-5]$/.test(e.key)) {
+      const val = e.key === '0' ? 'skip' : +e.key - 1;
+      const inp = opts.querySelector(`input[value="${val}"]`);
+      keyAt = performance.now();
+      if (inp.checked) answer(val, true); else { inp.checked = true; inp.dispatchEvent(new Event('change', { bubbles: true })); }
+      return;
+    }
+    const inRadios = e.target.closest && e.target.closest('#opts');
+    if (inRadios && e.key === 'Enter') { e.preventDefault(); goNext(); return; }
+    if (inRadios) return;
+    if (e.key === 'ArrowRight' && !e.target.closest('button,a')) { e.preventDefault(); goNext(); }
+    if (e.key === 'ArrowLeft' && !e.target.closest('button,a') && cur > 0) { e.preventDefault(); showQuestion(cur - 1, -1); }
+  });
+
+  // ---------- start ----------
+  if (count() === N) showResult();
+  else { renderIntro(); show('intro'); }
+})();
+</script>
+<script>
+  /* Home and Back: the page this check-in was started from (?from=2 → 2.html, else 1.html) */
+  if (/[?&]from=2\b/.test(location.search)) document.querySelectorAll('a[href="1.html"]').forEach(a => a.setAttribute('href', '2.html'));
+</script>
+</body>
+</html>
