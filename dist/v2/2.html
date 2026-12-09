@@ -224,6 +224,62 @@
   .status { margin-top: var(--s4); }
   .rep-demo .cta-row { margin-top: var(--s6); }
 
+  /* report pictures (js/report-views.js): glass, lit from the top left like the head */
+  .rv { display: grid; gap: var(--s4); margin-top: var(--s4); }
+  .rv .strong-line { margin-top: 0; }
+  .rv-mk { width: 22px; height: 22px; overflow: visible; flex: none; }
+  .rv [data-c] { transition: opacity var(--d-2); }
+  .rv[data-mark="strength"] [data-c]:not([data-c="strength"]), .rv[data-mark="sometimes"] [data-c]:not([data-c="sometimes"]), .rv[data-mark="grow"] [data-c]:not([data-c="grow"]) { opacity: .22; }
+  .rv-read {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 12px; row-gap: 4px; padding: 12px 16px; border-radius: 14px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, .8), rgba(255, 255, 255, .5)); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .95), 0 0 0 1px var(--line), 0 12px 24px -20px rgba(30, 26, 23, .45);
+  }
+  .rv-read-area { grid-column: 1 / -1; display: inline-flex; align-items: center; gap: 7px; font-size: .8125rem; font-weight: 600; color: var(--d); }
+  .rv-read-area i { width: 8px; height: 8px; border-radius: 50%; box-shadow: 0 0 0 1px var(--ink); }
+  .rv-read-q { display: inline-flex; align-items: center; gap: 9px; min-width: 0; }
+  .rv-read-q b { font-weight: 500; line-height: 1.3; }
+  .rv-read-a { color: var(--ink-2); font-size: var(--fs-caption); white-space: nowrap; }
+  .rv-read.pulse { animation: rvRead 900ms var(--ease-out); }
+  .rv-read-scale { display: none; grid-column: 1 / -1; margin-top: var(--s2); }
+  @keyframes rvRead { from { box-shadow: inset 0 0 0 1px #fff, 0 0 0 2px var(--d), 0 12px 24px -20px rgba(30, 26, 23, .45); } }
+  .rv .cats { margin-top: 0; }
+  .rv .cat .rv-mk { width: 22px; height: 22px; }
+  .rv-note { font-size: var(--fs-caption); color: var(--ink-2); }
+  @keyframes rvPop { 0% { transform: scale(.35); } 55% { transform: scale(1.3); } 100% { transform: scale(1); } }
+
+  /* wheel */
+  .rv-wheel-box { position: relative; aspect-ratio: 1; width: 100%; max-width: 460px; margin: 0 auto; }
+  .rv-wheel-box > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 22px 30px rgba(30, 26, 23, .12)); }
+  .rv-rim { fill: rgba(255, 255, 255, .3); stroke: rgba(255, 255, 255, .95); stroke-width: 1.5; }
+  .rv-sector { cursor: pointer; transition: transform 560ms var(--ease-out); }
+  .rv-sector.on { transform: translate(var(--lx), var(--ly)); }
+  .rv-petal { stroke: rgba(255, 255, 255, .95); stroke-width: 1.5; transition: stroke var(--d-2); }
+  .rv-sector.on .rv-petal { stroke: var(--dd); stroke-opacity: .6; }
+  .rv-dot { cursor: pointer; outline: none; }
+  .rv-ring { fill: rgba(255, 255, 255, 0); transition: fill var(--d-2); }
+  .rv-dot:hover .rv-ring { fill: rgba(255, 255, 255, .75); }
+  .rv-dot.on .rv-ring { fill: #fff; stroke: var(--ink); stroke-width: 1.6; }
+  .rv-dot:focus-visible .rv-ring { stroke: var(--focus); stroke-width: 2.5; }
+  .rv-pop { transform-box: fill-box; transform-origin: center; }
+  .rv-dot.pulse .rv-pop { animation: rvPop 800ms var(--ease-out); }
+  .rv-alabel {
+    position: absolute; transform: translate(-50%, -50%); padding: 4px 10px; border-radius: var(--r-pill); border: 1px solid rgba(255, 255, 255, .95); background: rgba(255, 255, 255, .7);
+    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); box-shadow: 0 0 0 1px var(--line), 0 6px 14px -10px rgba(30, 26, 23, .45);
+    font-size: .8125rem; font-weight: 500; color: var(--d); white-space: nowrap; cursor: pointer; transition: background-color var(--d-2), box-shadow var(--d-2);
+  }
+  .rv-alabel:hover, .rv-alabel[aria-pressed="true"] { background: var(--t); box-shadow: 0 0 0 1.5px var(--d), 0 6px 14px -10px rgba(30, 26, 23, .45); }
+  .rv-hub {
+    position: absolute; left: 50%; top: 50%; width: 16%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none;
+    background: radial-gradient(circle at 38% 30%, #fff, rgba(255, 255, 255, .6) 70%); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .95), 0 0 0 1px var(--line), 0 8px 18px -10px rgba(30, 26, 23, .35);
+  }
+  .rv-hub canvas { display: block; width: 100%; height: 100%; }
+
+  /* phones: the readout in one column, smaller area names */
+  @media (max-width: 520px) {
+    .rv-read { padding: 10px 12px; grid-template-columns: minmax(0, 1fr); }
+    .rv-alabel { padding: 3px 8px; font-size: .75rem; }
+  }
+
   /* journey */
   .frames { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s5); }
   .frame { display: flex; flex-direction: column; }
@@ -296,6 +352,8 @@
     .mind-box { aspect-ratio: 1.3; } /* a little taller, so the head keeps its thoughts' names round it (js/3d/threads.js frame) */
     .sec-head { grid-template-columns: 1fr; }
     .rep-grid { grid-template-columns: 1fr; gap: var(--s7); }
+    .rv-read-scale { display: grid; } /* stacked: the question card is far below, so the answer changes here */
+    .rv-read-v { display: none; }
     .rep-demo { padding: 0; }
     .frames { grid-template-columns: 1fr; gap: var(--s7); }
     .frame-art { aspect-ratio: auto; min-height: 260px; padding: var(--s6) var(--s5) var(--s7); }
@@ -412,13 +470,16 @@
         <article class="rep-card" aria-labelledby="rep-h">
           <div class="rep-top"><span class="rep-name" data-c="report.card"></span><a class="tag" href="https://knowyourmind.ai/report-preview"><span data-c="report.tag" data-sc></span> ↗</a></div>
           <h3 id="rep-h"><span data-c="report.heading.0"></span> <span data-c="report.heading.1"></span></h3>
-          <div class="rep-stage"><div class="stage-box" id="readBox"><canvas id="readCanvas" aria-hidden="true"></canvas></div></div>
-          <div class="gauge" aria-hidden="true">
-            <div class="gauge-bar" id="gaugeBar"><i style="background:#9ED870"></i><i style="background:#FFFDF9"></i><i style="background:#FF9BB3"></i></div>
-            <div class="gauge-ticks"><span data-c="report.ticks.0"></span><span data-c="report.ticks.1"></span><span data-c="report.ticks.2"></span></div>
+          <div id="repNow">
+            <div class="rep-stage"><div class="stage-box" id="readBox"><canvas id="readCanvas" aria-hidden="true"></canvas></div></div>
+            <div class="gauge" aria-hidden="true">
+              <div class="gauge-bar" id="gaugeBar"><i style="background:#9ED870"></i><i style="background:#FFFDF9"></i><i style="background:#FF9BB3"></i></div>
+              <div class="gauge-ticks"><span data-c="report.ticks.0"></span><span data-c="report.ticks.1"></span><span data-c="report.ticks.2"></span></div>
+            </div>
+            <p class="strong-line" aria-live="polite"><b id="sCount"></b><span data-c="report.showStrengths"></span></p>
+            <div class="cats" id="cats"></div>
           </div>
-          <p class="strong-line" aria-live="polite"><b id="sCount"></b><span data-c="report.showStrengths"></span></p>
-          <div class="cats" id="cats"></div>
+          <div id="repAlt" hidden></div>
           <p class="micro fict" data-c="report.fictional"></p>
         </article>
 
@@ -539,6 +600,7 @@
 <script src="js/brain-mark.js"></script>
 <script src="js/orbit-site.js"></script>
 <script src="js/site.js"></script>
+<script src="js/report-views.js"></script>
 <script>
 (function () {
   const K = window.KYM, S = window.Signature, C = window.KYM_COPY, Q = K.QUESTIONS;
@@ -691,11 +753,13 @@
     el.style.transform = Math.abs(c) < 0.2 ? (s < 0 ? 'translate(-50%,-115%)' : 'translate(-50%,15%)') : c > 0 ? 'translate(2%,-50%)' : 'translate(-102%,-50%)';
     readBox.appendChild(el);
   });
-  const read = new S.MindShape(document.getElementById('readCanvas'), { pad: 0.22, mode: 'reveal', cursor: false });
+  const readShape = new S.MindShape(document.getElementById('readCanvas'), { pad: 0.22, mode: 'reveal', cursor: false });
+  const NOREAD = { set() {}, highlight() {}, nudge() {}, mark() {} }; // while another picture is shown, the shape rests
+  let read = readShape, view = null; // view: one of js/report-views.js, when the page shows one instead of the shape
   let vals = K.SAMPLES.everyday.v.slice(), group = 'strength', qSel = null, auto = !rm(), paused = false, demoTimer = 0, repVisible = false;
   const catsEl = document.getElementById('cats'), relEl = document.getElementById('related'), scaleEl = document.getElementById('dScale');
   scaleEl.innerHTML = K.SCALE.map((s, v) => `<button type="button" role="radio" aria-checked="false" tabindex="-1" data-v="${v}">${s}</button>`).join('');
-  function renderReport() {
+  function renderReport(changed) { // changed: the answer that just changed, if any
     const sum = K.summarize(vals);
     read.set(vals, 'reveal');
     document.getElementById('sCount').textContent = C.checkin.count.replace('{n}', sum.strength);
@@ -707,6 +771,7 @@
     const a = Q[qSel].area;
     relEl.innerHTML = Q.filter(q => q.area === a).map(q => { const i = q.n - 1; return `<button class="rq" type="button" data-q="${i}" aria-pressed="${i === qSel}">${S.glyph(GLY[K.classify(i, vals[i])], a, 14)}${q.label}</button>`; }).join('');
     renderQ();
+    if (view) view.render(vals, { q: qSel, group, changed });
   }
   function renderQ() {
     if (qSel == null) qSel = 16;
@@ -719,7 +784,7 @@
     relEl.querySelectorAll('.rq').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.q === qSel)));
     read.highlight(q.area);
   }
-  function setAnswer(v) { vals[qSel] = v; group = K.classify(qSel, v); renderReport(); read.nudge(Q[qSel].area, 0.8); }
+  function setAnswer(v) { vals[qSel] = v; group = K.classify(qSel, v); renderReport(qSel); read.nudge(Q[qSel].area, 0.8); }
   function stopAuto() { auto = false; clearTimeout(demoTimer); document.getElementById('demoBar').classList.remove('running'); }
   catsEl.addEventListener('click', e => { const b = e.target.closest('.cat'); if (!b) return; stopAuto(); group = b.dataset.cat; const first = Q.findIndex((q, i) => K.classify(i, vals[i]) === group); if (first >= 0) qSel = first; renderReport(); read.mark(group); });
   catsEl.addEventListener('pointerover', e => { const b = e.target.closest('.cat'); if (b) read.mark(b.dataset.cat); });
@@ -750,9 +815,20 @@
       const q = DEMO[Math.floor(demoStep / 2) % DEMO.length], base = K.SAMPLES.everyday.v[q];
       qSel = q; group = K.classify(q, demoStep % 2 ? base : vals[q]) || group;
       const next = demoStep % 2 ? base : (base + 2) % 5;
-      vals[q] = next; group = K.classify(q, next); renderReport(); read.nudge(Q[q].area, 0.8);
+      vals[q] = next; group = K.classify(q, next); renderReport(q); read.nudge(Q[q].area, 0.8);
       demoStep++; runDemo();
     }, 2400);
+  }
+  // the report picture (js/report-views.js): the glass wheel in place of the shape, which stays as the fallback
+  if (window.KYMReportViews) {
+    const ctx = {
+      K, C, reduced: rm,
+      pickQ(i) { stopAuto(); qSel = i; group = K.classify(i, vals[i]); renderReport(); },
+      answer(v) { stopAuto(); setAnswer(v); },
+      pickGroup(c) { stopAuto(); group = c; const first = Q.findIndex((q, i) => K.classify(i, vals[i]) === c); if (first >= 0) qSel = first; renderReport(); },
+    };
+    view = window.KYMReportViews.create('wheel', document.getElementById('repAlt'), ctx); read = NOREAD;
+    document.getElementById('repNow').hidden = true; document.getElementById('repAlt').hidden = false;
   }
   renderReport();
   if ('IntersectionObserver' in window) new IntersectionObserver(es => { repVisible = es[0].isIntersecting; runDemo(); }, { threshold: .35 }).observe(document.querySelector('.rep-grid'));

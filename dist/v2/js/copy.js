@@ -403,6 +403,8 @@ window.KYM_COPY = {
    "grow": "Room to grow"
   },
   "fictional": "Fictional sample · answer counts, not a health score",
+  "picture": "Your complete picture",
+  "dotNote": "Every dot is one answer. Choose an area or a group to explore.",
   "autoDemo": "AUTO DEMO",
   "pause": "Ⅱ Pause demo",
   "reset": "Reset example ↺",
