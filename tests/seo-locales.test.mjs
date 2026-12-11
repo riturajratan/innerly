@@ -63,3 +63,23 @@ test('public language variants have reciprocal alternates, canonical URLs and si
   assert.ok(html.includes(`hreflang="x-default" href="${base}${path}"`),file);
  }
 });
+
+
+test('full translated guides retain every source section and work before JavaScript loads',async()=>{
+ const {guides}=await import('../scripts/reflection-guides.mjs');
+ const {guideTranslations}=await import('../dist/guide-translations.mjs');
+ for(const {code} of languages){
+  if(code==='en')continue;
+  for(const guide of guides){
+   const translation=guideTranslations[code]?.[guide.path];
+   assert.ok(translation?.heading&&translation.description&&translation.intro,`${code} ${guide.path}`);
+   for(const tag of ['section','h2','p','a']){
+    const count=html=>(html.match(new RegExp(`<${tag}\\b`,'g'))||[]).length;
+    assert.equal(count(translation.body),count(guide.body),`${code} ${guide.path} ${tag}`);
+   }
+   const html=await readFile(new URL(`../dist/seo/${guide.path.slice(1)}-${code}.html`,import.meta.url),'utf8');
+   assert.ok(html.includes(translation.body.match(/<h2>(.*?)<\/h2>/s)[1]),`${code} ${guide.path}`);
+   assert.ok(!html.includes('Read the full guide in English'));
+  }
+ }
+});

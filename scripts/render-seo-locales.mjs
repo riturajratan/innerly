@@ -6,6 +6,7 @@ import {siteCopy} from '../dist/site-copy.mjs';
 import {secondaryCopy} from '../dist/site-secondary-copy.mjs';
 import {localizedPublicMarkup} from '../dist/localized-views.mjs';
 import {loadExtendedCopy} from '../dist/extended-copy.mjs';
+import {guideTranslations} from '../dist/guide-translations.mjs';
 
 const base='https://knowyourmind.ai/';
 const overrides={hi:{title:'Know Your Mind | अपने मन को समझने के लिए आत्मचिंतन',description:'अपने विचारों, भावनाओं और रिश्तों को समझने के लिए 36 सवालों का निःशुल्क आत्मचिंतन करें और अपनी रिपोर्ट देखें।'},zh:{title:'Know Your Mind | 自我反思与心理健康关怀',description:'通过免费的 36 个问题，回顾你的想法、情绪与人际关系，并查看个人反思报告。'}};
@@ -55,8 +56,9 @@ for(const [path,config] of Object.entries(publicPages)){
  for(const {code:language,dir} of languages){
   if(language==='en')continue;
   const t=siteCopy(language),n=narrative(language),copy=await loadExtendedCopy(language);
-  const title=`${config.secondary?secondaryCopy(language)[config.secondary]:t[config.label]} | Know Your Mind`;
-  const description=n[config.description];
+  const guide=guideTranslations[language]?.['/'+path];
+  const title=`${guide?.heading||(config.secondary?secondaryCopy(language)[config.secondary]:t[config.label])} | Know Your Mind`;
+  const description=guide?.description||n[config.description];
   let content=localizedPublicMarkup('/'+path,language);
   if(path==='privacy'||path==='terms'){
    const blocks=copy?.legal?.[path];
@@ -66,7 +68,6 @@ for(const [path,config] of Object.entries(publicPages)){
    content=render(heading)+`<p><a href="/${path}?lang=en" lang="en">${esc(copy.ui['Read the English version'])}</a></p>`+rest.map(render).join('');
   }
   if(!content)throw new Error(`Missing ${language} ${path} content`);
-  if(config.secondary)content+=`<a href="/${path}?lang=en" lang="en">Read the full guide in English</a>`;
   const localized=original.replace('<html lang="en"',`<html lang="${language}" dir="${dir}"`)
    .replace(/<title>[^<]*<\/title>/,`<title>${esc(title)}</title>`)
    .replace(/<meta name="description" content="[^"]*">/,`<meta name="description" content="${esc(description)}">`)

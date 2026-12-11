@@ -1,7 +1,9 @@
-import {mindTopicExplorerMarkup} from './mind-topic-explorer.mjs?v=zh-home-1';
-import {thoughtWavesMarkup} from './thought-waves-view.mjs?v=zh-home-1';
+import {mindTopicExplorerMarkup} from './mind-topic-explorer.mjs?v=all-languages-1';
+import {thoughtWavesMarkup} from './thought-waves-view.mjs?v=all-languages-1';
 import {secondaryCopy} from './site-secondary-copy.mjs';
 import {siteCopy,languageHref} from './site-copy.mjs';
+import {guideTranslations} from './guide-translations.mjs?v=full-1';
+import {homeTopicTranslations} from './home-topic-translations.mjs?v=1';
 import {narrative} from './site-narrative.mjs';
 import {questionnaireLocale} from './innerly-v1-model.mjs';
 import {conceptSampleReport,reportSnapshot,escapeHTML as esc,sampleProfiles} from './report-concept-view.mjs';
@@ -15,6 +17,8 @@ const categories=t=>({support:t.strengths,focus:t.growth,varies:t.sometimes});
 export function localizedHomeMarkup(language){
  const t=siteCopy(language),n=narrative(language),f=numbers(language),locale=questionnaireLocale(language);
  const start=`<button type="button" class="mh-primary" data-action="begin">${esc(t.start)}</button>`;
+ const hc=homeTopicTranslations[language];
+ if(hc)return `<div class="in-home in-new-home locale-home">${mindTopicExplorerMarkup(language,{intro:`<div class="in-hero-copy"><p class="in-eyebrow"><span></span>${esc(t.how)}</p><h1 id="in-hero-title">${esc(n.headline)}</h1><p class="in-lead">${esc(n.intro)}</p><div class="in-hero-quick-start"><div class="in-hero-cta-row">${start}<a class="in-hero-sample" href="${languageHref('/report-preview',language)}">${esc(t.sample)} ↗</a></div><p>${esc(hc[34])}</p><p class="in-privacy-note">${esc(n.saved)} <a href="${languageHref('/privacy',language)}">${esc(t.privacy)} ↗</a></p></div></div>`,visual:`<div class="in-hero-thoughts" id="thought-waves">${thoughtWavesMarkup(language,'in-hero-title')}</div>`,actions:`<div class="in-hero-actions">${start}</div><p class="in-hero-meta"><span>${esc(hc[34])}</span></p>`})}${communityStatsMarkup(language)}<section class="in-report-section" id="mh-report-preview"><div class="in-section-heading"><h2>${esc(t.sample)}</h2><p>${esc(n.intro)}</p></div><div class="in-report-workspace"><div class="in-paper-head"><strong>${esc(t.sample)}</strong><a class="in-sample-badge" href="${languageHref('/report-preview',language)}">${esc(t.view)} ↗</a></div><div class="zh-report-overview"><div class="locale-tiles">${summaryTiles(reportSnapshot(sampleProfiles.everyday.answers).counts,t,f)}</div><small>${esc(hc[35])}</small></div><div class="in-preview-footer"><a class="in-sample-report-link" href="${languageHref('/report-preview',language)}">${esc(t.view)} ↗</a>${start}</div></div></section><div data-home-testimonials></div><p class="in-charity-label">${esc(secondaryCopy(language).charity)}</p><section class="locale-section"><h2>${esc(t.areas)}</h2><ol class="locale-dimensions">${locale.dimensions.map(name=>`<li>${esc(name)}</li>`).join('')}</ol></section><section class="locale-section"><h2>${esc(t.how)}</h2><p>${esc(n.saved)}</p><p>${esc(n.compatible)}</p><p>${esc(n.limits)}</p>${start}</section></div>`;
  if(language==='zh')return `<div class="in-home in-new-home locale-home zh-current-home">${mindTopicExplorerMarkup('zh',{intro:`<div class="in-hero-copy"><p class="in-eyebrow"><span></span>花一点时间，了解自己的内心</p><h1 id="in-hero-title">你的内心<br><span>感觉怎么样？</span></h1><p class="in-lead">${esc(n.intro)}</p><div class="in-hero-quick-start"><div class="in-hero-cta-row">${start}<a class="in-hero-sample" href="${languageHref('/report-preview',language)}">${esc(t.sample)} ↗</a></div><p>36 个问题 · 约 8–12 分钟 · 免费报告</p><p class="in-privacy-note">${esc(n.saved)} <a href="${languageHref('/privacy',language)}">${esc(t.privacy)} ↗</a></p></div></div>`,visual:`<div class="in-hero-thoughts" id="thought-waves">${thoughtWavesMarkup('zh','in-hero-title')}</div>`,actions:`<div class="in-hero-actions">${start}</div><p class="in-hero-meta"><span>约 8–12 分钟</span><span>无需登录即可开始</span><span>免费报告</span></p>`})}${communityStatsMarkup(language)}<section class="in-report-section" id="mh-report-preview"><div class="in-section-heading"><h2>你的内心世界。<br><span>看得更清楚一些。</span></h2><p>了解你的优势，发现可以继续探索的方向。</p></div><div class="in-report-workspace"><div class="in-paper-head"><strong>${esc(t.sample)}</strong><a class="in-sample-badge" href="${languageHref('/report-preview',language)}">查看报告 ↗</a></div><div class="zh-report-overview"><p>一张完整的图景，来自每一个回答。</p><div class="locale-tiles">${summaryTiles(reportSnapshot(sampleProfiles.everyday.answers).counts,t,f)}</div><small>虚构示例 · 回答数量，不是健康评分</small></div><div class="in-preview-footer"><a class="in-sample-report-link" href="${languageHref('/report-preview',language)}">查看完整示例报告 ↗</a>${start}</div></div></section><div data-home-testimonials></div><p class="in-charity-label">${esc(secondaryCopy(language).charity)}</p><section class="locale-section"><h2>${esc(t.areas)}</h2><ol class="locale-dimensions">${locale.dimensions.map(name=>`<li>${esc(name)}</li>`).join('')}</ol></section><section class="locale-section"><h2>${esc(t.how)}</h2><p>${esc(n.saved)}</p><p>${esc(n.compatible)}</p><p>${esc(n.limits)}</p>${start}</section></div>`;
  return `<div class="in-home in-new-home locale-home"><section class="in-hero">
  <div class="in-hero-copy"><h1>${esc(n.headline)}</h1><p class="in-lead">${esc(n.intro)}</p>
@@ -74,12 +78,10 @@ export function localizedPublicMarkup(path,language){
   return `<header><h1>${esc(t.faq)}</h1></header><section class="public-faq">${questions.map(([question,answer])=>`<details><summary>${esc(question)}</summary><p>${esc(answer)}</p></details>`).join('')}</section>${sections([[t.compare,n.compatible]])}<div class="locale-actions">${start}${sample}</div>`;
  }
  if(path==='/faq')return `<header><h1>${esc(t.faq)}</h1></header>${sections([[t.start,n.guest],[t.reports,n.saved],[t.compare,n.compatible],[t.how,n.limits]])}<div class="locale-actions">${start}${sample}</div>`;
- const guide=path==='/self-reflection-check-in'?{title:c.reflect,items:[0,4,5,35]}:path==='/journaling-prompts-for-overthinking'?{title:c.journal,items:[6,7,10,31,32]}:null;
+ const guide=guideTranslations[language]?.[path];
  if(guide){
-  const questions=questionnaireLocale(language).questions;
-  return `<header><h1>${esc(guide.title)}</h1><p>${esc(n.step)}</p></header>
-  <section><ol class="locale-guide">${guide.items.map(index=>`<li>${esc(questions[index])}</li>`).join('')}</ol>
-  <p>${esc(n.limits)}</p></section><div class="locale-actions">${start}${sample}</div>`;
+  const body=guide.body.replace(/href="(\.\/[^"]+)"/g,(_,href)=>`href="${esc(languageHref(href,language))}"`);
+  return `<header><h1>${esc(guide.heading)}</h1><p>${esc(guide.intro)}</p></header>${body}<div class="locale-actions">${start}${sample}</div>`;
  }
  if(path==='/how-it-works')return `<header><h1>${esc(t.how)}</h1><p>${esc(n.intro)}</p></header>${sections([[t.start,n.guest],[t.reports,n.saved],[t.compare,n.compatible],[t.nextStep,n.step],[t.sample,n.limits]])}<div class="locale-actions">${start}${sample}</div>`;
  return '';

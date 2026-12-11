@@ -81,3 +81,15 @@ test('Chinese homepage uses the current interactive mind scene with localized to
  assert.match(mindTopicPanelMarkup('stress','zh'),/眼前的事情让我有些喘不过气/);
  assert.match(html,/92,000/);
 });
+
+
+test('all localized homepages retain the current animated topic explorer',()=>{
+ for(const {code} of languages){
+  if(['en','hi'].includes(code))continue;
+  const html=localizedHomeMarkup(code);
+  assert.match(html,/data-mind-explorer/,code);
+  assert.match(html,/data-thought-waves/,code);
+  assert.equal((html.match(/data-mind-topic="/g)||[]).length,10,code);
+  assert.doesNotMatch(html,/undefined|NaN/,code);
+ }
+});
