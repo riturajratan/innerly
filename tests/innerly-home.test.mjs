@@ -57,7 +57,8 @@ test('sample answer changes reconcile the graph and groups for every question in
 test('mental wellbeing homepage has a clear start path, honest scope and independent controls',()=>{
  for(const language of ['en','hi']){
   const html=innerlyHome({language,mission:'Innerly mission'});
-  assert.equal((html.match(/data-action="begin"/g)||[]).length,3);
+  assert.equal((html.match(/data-action="begin"/g)||[]).length,4);
+  assert.match(html,/class="in-hero-quick-start"[\s\S]*?data-action="begin"/);
   assert.match(html,/id="thought-waves"[\s\S]+data-thought-waves/);
   assert.doesNotMatch(html,/data-home-topic=|data-preview-answer=|Let’s start with|id="in-explore"/);
   assert.equal((html.match(/data-summary-group=/g)||[]).length,3);

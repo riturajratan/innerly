@@ -20,7 +20,8 @@ export function reflectionMapMarkup(snapshot,{names,labels,language='en',answers
    <path class="reflection-map-sector" d="${sector(start+3,start+57)}"/>
    <g class="reflection-map-dots" aria-hidden="true">${area.items.map((item,i)=>{
     const [cx,cy]=point(i<3?108:138,start+15+(i%3)*15);
-    return `<circle class="reflection-map-dot ${item.category}" data-map-question="${item.index}" data-map-category="${item.category}" cx="${cx.toFixed(2)}" cy="${cy.toFixed(2)}" r="8.5"><title>${escape(`${item.id} · ${item.response||'–'} · ${labels[item.category]||'–'}`)}</title></circle>`;
+    const shape=item.category==='focus'?'M0 -9 C-2 -6 -8 0 -8 4 A8 8 0 0 0 8 4 C8 0 2 -6 0 -9 Z':item.category==='varies'?'M-9 -3 Q0 -5 9 -3 Q8 6 0 7 Q-8 6 -9 -3 Z':'M0 -8.5 A8.5 8.5 0 1 1 0 8.5 A8.5 8.5 0 1 1 0 -8.5 Z';
+    return `<path class="reflection-map-dot ${item.category}" data-map-question="${item.index}" data-map-category="${item.category}" transform="translate(${cx.toFixed(2)} ${cy.toFixed(2)})" d="${shape}"><title>${escape(`${item.id} · ${item.response||'–'} · ${labels[item.category]||'–'}`)}</title></path>`;
    }).join('')}</g>
    <text class="reflection-map-area-label" x="${x.toFixed(2)}" y="${labelY.toFixed(2)}" text-anchor="middle">${text.map((line,i)=>`<tspan x="${x.toFixed(2)}" dy="${i?15:0}" ${line.length>18?'textLength="107" lengthAdjust="spacingAndGlyphs"':''}>${escape(line)}</tspan>`).join('')}</text>
   </a>`;

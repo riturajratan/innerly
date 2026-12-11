@@ -4,7 +4,7 @@ import {ANALYTICS_CHOICE} from './analytics.mjs?v=languages-1';
 
 const MINUTE=60_000;
 const CHECKIN_GOAL=1_000_000;
-const EXAMPLE_POSITIVE_FEEDBACK=920_000;
+const EXAMPLE_POSITIVE_FEEDBACK=92_000;
 let token=null, lastPulse=0;
 
 export function pulseCheckinActivity(){

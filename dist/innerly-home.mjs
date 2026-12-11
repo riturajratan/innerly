@@ -1,9 +1,9 @@
 import {homeGivingMarkup} from './home-giving.mjs?v=3';
 import {createHomeReportDemo} from './home-report-demo.mjs?v=1';
-import {mindTopicExplorerMarkup,bindMindTopicExplorer} from './mind-topic-explorer.mjs?v=near-content-8';
-import {communityStatsMarkup} from './community-stats.mjs?v=compact-1';
+import {mindTopicExplorerMarkup,bindMindTopicExplorer} from './mind-topic-explorer.mjs?v=everyday-feelings-1';
+import {communityStatsMarkup} from './community-stats.mjs?v=compact-2';
 import {responseGaugeMarkup} from './response-gauge.mjs?v=5';
-import {thoughtWavesMarkup} from './thought-waves-view.mjs?v=focus-1';
+import {thoughtWavesMarkup} from './thought-waves-view.mjs?v=everyday-feelings-1';
 import {sampleReportData} from './sample-report.mjs';
 import {questionGuidance} from './innerly-v1-guidance.mjs';
 import {questionnaireLocale,workbookQuestions} from './innerly-v1-model.mjs?v=languages-1';
@@ -49,7 +49,7 @@ function previewInspector(state,l){
  return `<div class="in-live-question-nav"><label for="in-live-question">${say(l,'RELATED QUESTIONS','इससे जुड़े सवाल')}</label><select id="in-live-question" data-summary-question>${previewQuestionOptions(state)}</select></div>
  <blockquote class="in-live-question">“${esc(locale.questions[item.index])}”</blockquote>
  <div class="in-live-answer-label"><span>${say(l,'Change this sample answer','उदाहरण का जवाब बदलें')}</span><strong class="in-live-category" data-result="${item.category}">${previewCategories[item.category][l==='hi'?1:0]}</strong></div>
- <div class="in-live-answers" role="group" aria-label="${say(l,'Change the sample answer','उदाहरण का जवाब बदलें')}">${locale.choices.slice(0,5).map((label,value)=>`<button type="button" data-summary-answer="${value}" aria-pressed="${value===item.value}" aria-controls="in-home-gauge in-live-step"><span aria-hidden="true">${homeIcon('check')}</span>${esc(label)}</button>`).join('')}</div>
+ <div class="in-live-answers" role="group" aria-label="${say(l,'Change the sample answer','उदाहरण का जवाब बदलें')}">${locale.choices.slice(0,5).map((label,value)=>`<button type="button" data-summary-answer="${value}" aria-pressed="${value===item.value}" aria-controls="in-home-gauge in-live-step"><span class="in-demo-bars" aria-hidden="true">${Array.from({length:4},(_,i)=>`<i class="${i<value?'on':''}"></i>`).join('')}</span><span class="in-demo-key" aria-hidden="true">${value+1}</span><span class="in-demo-choice">${esc(label)}</span></button>`).join('')}</div>
  <div class="in-live-step"><span>${homeIcon('compass')}</span><div><p class="in-summary-label">${say(l,'YOUR NEXT REFLECTION','आपके लिए अगला विचार')}</p><p id="in-live-step">${esc(item.step)}</p></div></div>`;
 }
 export function homeReportPreview(l='en',{answers=previewAnswers}={}){
@@ -70,7 +70,7 @@ export function homeReportPreview(l='en',{answers=previewAnswers}={}){
 export function innerlyHome({language='en'}={}){
  const l=language==='hi'?'hi':'en';
  return `<div class="in-home in-new-home">
- ${mindTopicExplorerMarkup(l,{intro:`<div class="in-hero-copy"><p class="in-eyebrow"><span></span>${say(l,'A LITTLE CHECK-IN. A LITTLE MORE CLARITY.','खुद से कुछ सवाल। थोड़ी और समझ।')}</p><h1 id="in-hero-title">${say(l,'How is your mind,<br><span>really doing?</span>','आपका मन<br><span>कैसा है, सच में?</span>')}</h1><p class="in-lead">${say(l,'A private mental wellbeing check-in. <br>Understand your thoughts, emotions and relationships.','अपने मानसिक स्वास्थ्य को समझने का एक निजी पल। <br>अपने विचारों, भावनाओं और रिश्तों को करीब से जानें।')}</p></div>`,visual:`<div class="in-hero-thoughts" id="thought-waves">${thoughtWavesMarkup(l,'in-hero-title')}</div>`,actions:`<div class="in-hero-actions">${start(l)}</div><p class="in-hero-meta"><span>${homeIcon('clock')}${say(l,'8–12 minutes','8–12 मिनट')}</span><span>${homeIcon('shield')}${say(l,'No sign-up needed','बिना account शुरुआत')}</span><span>${homeIcon('check')}${say(l,'Free full report','पूरी रिपोर्ट मुफ़्त')}</span></p>`})}
+ ${mindTopicExplorerMarkup(l,{intro:`<div class="in-hero-copy"><p class="in-eyebrow"><span></span>${say(l,'A LITTLE CHECK-IN. A LITTLE MORE CLARITY.','खुद से कुछ सवाल। थोड़ी और समझ।')}</p><h1 id="in-hero-title">${say(l,'How is your mind,<br><span>really doing?</span>','आपका मन<br><span>कैसा है, सच में?</span>')}</h1><p class="in-lead">${say(l,'A private mental wellbeing check-in. <br>Understand your thoughts, emotions and relationships.','अपने मानसिक स्वास्थ्य को समझने का एक निजी पल। <br>अपने विचारों, भावनाओं और रिश्तों को करीब से जानें।')}</p><div class="in-hero-quick-start"><div class="in-hero-cta-row">${start(l)}<a href="report-preview.html" class="in-hero-sample">${say(l,'Sample report','उदाहरण रिपोर्ट')} <span aria-hidden="true">↗</span></a></div><p>${say(l,'36 questions · 8–12 minutes · Free report','36 सवाल · 8–12 मिनट · मुफ़्त रिपोर्ट')}</p><p class="in-privacy-note">${say(l,'Answers save on this device. Sign in before starting to sync across devices.','जवाब इस device पर सेव होते हैं। दूसरे devices पर sync के लिए शुरू करने से पहले sign in करें।')} <a href="privacy.html">${say(l,'Privacy','प्राइवेसी')} ↗</a></p></div></div>`,visual:`<div class="in-hero-thoughts" id="thought-waves">${thoughtWavesMarkup(l,'in-hero-title')}</div>`,actions:`<div class="in-hero-actions">${start(l)}</div><p class="in-hero-meta"><span>${homeIcon('clock')}${say(l,'8–12 minutes','8–12 मिनट')}</span><span>${homeIcon('shield')}${say(l,'No sign-up needed','बिना account शुरुआत')}</span><span>${homeIcon('check')}${say(l,'Free full report','पूरी रिपोर्ट मुफ़्त')}</span></p>`})}
  ${communityStatsMarkup(l)}
  <section class="in-report-section" id="mh-report-preview" aria-labelledby="in-report-heading">
   <div class="in-section-heading">

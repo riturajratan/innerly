@@ -6,6 +6,9 @@ const owner={
  photoUrl:'/assets/alex-avatar.svg',
 };
 
+// The static local preview has no testimonials API; use the existing v2 review there.
+const localPreviewReview={name:'Sanjay',message:'What I like most about Know Your Mind is that it not only tells you what kind of person you are. It helps you understand why you think and react the way you do, recognise your strengths, and discover practical ways to improve. A meaningful approach to self awareness and personal growth.'};
+
 function portrait(item){
  if(item.photoUrl)return item.photoUrl;
  // This portrait was separately supplied for Sanjay's approved testimonial.
@@ -25,6 +28,7 @@ export async function mountTestimonials(root,language='en'){
   const data=response.ok?await response.json():{};
   if(Array.isArray(data.testimonials))approved=data.testimonials.filter(item=>typeof item?.name==='string'&&typeof item?.message==='string');
  }catch{}
+ if(!approved.length && ['localhost','127.0.0.1'].includes(location.hostname))approved=[localPreviewReview];
  if(!slot.isConnected)return;
  const testimonials=[owner,...approved].slice(0,3);
  const section=document.createElement('section');

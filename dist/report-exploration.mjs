@@ -1,4 +1,4 @@
-import {consolidatedReportMarkup,fillAreaGuidance} from './six-area-report.mjs?v=reflection-map-3';
+import {consolidatedReportMarkup,fillAreaGuidance} from './six-area-report.mjs?v=reflection-map-5';
 import {reportSnapshot} from './report-concept-view.mjs';
 import {siteCopy} from './site-copy.mjs';
 

@@ -71,3 +71,13 @@ test('previously saved workbook reports keep skipped answers without allowing a 
  const restored=readWorkbookReports(JSON.stringify([historic]));assert.deepEqual(restored,[historic]);assert.throws(()=>makeFlowReport(historic.answers,meta));
  assert.equal(frequencyCounts(restored[0].answers).skipped,1);assert.match(reportMarkup(restored[0],[],'en','days',{unlocked:true}),/Not Applicable/);
 });
+
+test('guided check-in renders one five-choice scale per question and segmented progress',()=>{
+ const html=quizMarkup(full(null));
+ assert.equal((html.match(/data-tick="/g)||[]).length,36);
+ assert.equal((html.match(/class="mh-option-bars"/g)||[]).length,180);
+ assert.equal((html.match(/data-action="chapter-continue"/g)||[]).length,1);
+ assert.match(html,/data-action="previous-question"/);
+ assert.match(html,/data-action="next-question"/);
+ assert.doesNotMatch(html,/data-skip=|Prefer to Skip|Not Applicable/);
+});

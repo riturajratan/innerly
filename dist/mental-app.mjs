@@ -1,15 +1,15 @@
-import {bindReportExploration} from './report-exploration.mjs?v=reflection-map-3';
+import {bindReportExploration} from './report-exploration.mjs?v=reflection-map-4';
 import {secondaryCopy} from './site-secondary-copy.mjs';
 import {narrative} from './site-narrative.mjs';
 import {siteCopy,languageHref} from './site-copy.mjs';
 import {localizeSiteChrome} from './site-language-ui.mjs';
-import {usesLocalizedView,localizedReportMarkup,fillLocalizedGuidance} from './localized-views.mjs?v=reflection-map-3';
+import {usesLocalizedView,localizedReportMarkup,fillLocalizedGuidance} from './localized-views.mjs?v=reflection-map-4';
 import {extendedText,loadExtendedCopy} from './extended-copy.mjs';
-import {mountTestimonials} from './testimonials.mjs?v=avatar-2';
+import {mountTestimonials} from './testimonials.mjs?v=local-preview-1';
 import './header-layout.mjs?v=1';
 import {createCheckinSync} from './checkin-sync.mjs';
 import {countCheckin} from './analytics.mjs?v=languages-1';
-import {mountCommunityStats,pulseCheckinActivity} from './community-stats.mjs?v=compact-1';
+import {mountCommunityStats,pulseCheckinActivity} from './community-stats.mjs?v=compact-2';
 import {mountActivityNotice} from './activity-notice.mjs?v=12';
 import {createCloudApi} from './cloud-api.mjs?v=2';
 import {createAccountReportStore} from './account-report-store.mjs?v=1';
@@ -19,10 +19,10 @@ import {openReportShare,shareReportMarkup} from './report-share.mjs?v=six-areas-
 import {icon} from './report-concept-view.mjs?v=highlights-1';
 import {mountThoughtWaves} from './planning.mjs?v=focus-2';
 import {previewResponseDetail} from './response-graphs.mjs?v=report-3';
-import {sampleReportMarkup} from './sample-report-view.mjs?v=reflection-map-3';
+import {sampleReportMarkup} from './sample-report-view.mjs?v=reflection-map-4';
 import {sampleReportData} from './sample-report.mjs?v=report-3';
-import {personalReportMarkup,usesPersonalReport} from './personal-report-view.mjs?v=reflection-map-3';
-import {CURRENT_WORKBOOK_VERSION,isWorkbookVersion,INNERLY_V1_STORAGE,readWorkbookReports,workbookQuestionsFor,workbookChoices} from './innerly-v1-model.mjs?v=languages-1';
+import {personalReportMarkup,usesPersonalReport} from './personal-report-view.mjs?v=reflection-map-4';
+import {CURRENT_WORKBOOK_VERSION,isWorkbookVersion,INNERLY_V1_STORAGE,readWorkbookReports,workbookQuestionsFor,workbookChoices,questionnaireLocale} from './innerly-v1-model.mjs?v=languages-1';
 import {saveLocalReport,removeLocalReport} from './report-storage.mjs?v=1';
 import {workbookDimensionReading} from './innerly-v1-views.mjs?v=languages-1';
 import {workbookQuestionReading,workbookTimelineDetail,workbookFocusStatus} from './innerly-v1-charts.mjs?v=languages-1';
@@ -32,10 +32,10 @@ import {topicReading} from './reflection60-views.mjs?v=brand-1';
 import {LANGUAGE_STORAGE,resolveQuestionLanguage,languageDirection,languageName,displayLanguage,questionUI,wellbeingLocales,responseState,growthCaption} from './mental-language.mjs?v=languages-1';
 import {DRAFT_STORAGE,readDraft,makeDraft,resumeQuestion,nextContinuousQuestion} from './checkin-draft.mjs?v=languages-1';
 import {feelingReading} from './feeling-explorer.mjs?v=mh-14';
-import {bindHomeInteractions} from './innerly-home.mjs?v=site-theme-32';
+import {bindHomeInteractions} from './innerly-home.mjs?v=demo-options-2';
 import {MENTAL_STORAGE,readSavedCheckins} from './mental-model.mjs?v=mh-14';
 import {QUESTION_TOTAL,completedCount,completeFlow as isComplete,validQuestionResponse as validResponse,makeFlowReport as makeCheckin,nextFlowQuestion as nextUnanswered,growthState} from './checkin-flow.mjs?v=languages-1';
-import {esc,say,mentalHomeMarkup,themeMarkup,sampleReport,quizMarkup,reportMarkup,screeningDetail,screenBars,responseBars,historyChart} from './mental-views.mjs?v=site-theme-32';
+import {esc,say,mentalHomeMarkup,themeMarkup,sampleReport,quizMarkup,reportMarkup,screeningDetail,screenBars,responseBars,historyChart} from './mental-views.mjs?v=demo-options-2';
 import {clerkPublishableKey} from './auth-config.mjs?v=auth-1';
 import {createClerkAuth} from './clerk-auth.mjs?v=site-theme-1';
 import {rememberAuthReturn,takeAuthReturn,AUTH_RETURN_STORAGE} from './auth-continuation.mjs?v=auth-1';
@@ -68,13 +68,17 @@ const checkinSync=createCheckinSync({api:cloudApi,storage:localStorage,
 });
 if(!reportDemo)queueMicrotask(()=>{if(auth.state.status!=='signed-in'){const legacy=readDraft(localStorage.getItem(DRAFT_STORAGE));checkinSync.setUser(null);if(!checkinSync.draft&&legacy){checkinSync.update(legacy.answers,legacy.language,legacy.version);checkinSync.setUser(null);}}});
 window.addEventListener('online',()=>checkinSync.retry());
+document.addEventListener('visibilitychange',()=>{if(questionOrbit){if(document.hidden)questionOrbit.stop();else if(view==='quiz'&&!paused&&!reduce.matches&&!app.querySelector('.mh-question-stage')?.hidden)questionOrbit.start();}});
 function reportHistory(){return report?.cloudId?accountReports.state.reports:saved;}
 function autoSaveEnabled(){return auth.state.status==='signed-in';}
 
 const reduce=window.matchMedia('(prefers-reduced-motion: reduce)');
 let thoughtWaves=null;
+let activeQuizQuestion=0, activeChapter=0;
+let questionOrbit=null, questionOrbitCanvas=null, questionOrbitCount=-1, questionOrbitGeneration=0;
 let stopCommunityStats=null;
 let paused=false;const motion=()=>paused||reduce.matches?'instant':'smooth';
+reduce.addEventListener('change',()=>{if(view==='quiz'&&!app.querySelector('.mh-question-stage')?.hidden)updateQuestionOrbit();});
 function cancelGuide(){clearTimeout(guideTimer);guideTimer=null;}
 function focusHeading(){const heading=app.querySelector('h1');if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});}window.scrollTo({top:0,behavior:'instant'});}
 function localizeStartButtons(){
@@ -97,6 +101,7 @@ function newTest(){
 }
 
 function render(focus=true){
+ disposeQuestionOrbit();
  localizeSiteChrome(document,language);
  window.dispatchEvent(new CustomEvent('knowyourmind:view',{detail:view}));
  document.querySelector('meta[name=robots]')?.setAttribute('content',view==='home'?'index,follow':'noindex,nofollow');
@@ -114,7 +119,7 @@ function render(focus=true){
   mountTestimonials(app,language);
   stopCommunityStats=mountCommunityStats(app,language);
  }
- if(view==='quiz'){app.innerHTML=quizMarkup(answers,language,draftSynced,questionnaireVersion);draftStatus();setActiveQuestion(resumeQuestion(answers)??0);}
+ if(view==='quiz'){app.innerHTML=quizMarkup(answers,language,draftSynced,questionnaireVersion);draftStatus();const first=resumeQuestion(answers)??0;if(completedCount(answers)===0)showChapter(0,false);else setActiveQuestion(first);}
  if(view==='report'){
   app.innerHTML=showLocalizedReport?localizedReportMarkup(report,language,{saved:!!report.cloudId||saved.some(row=>row.id===report.id)}):showPersonalReport?personalReportMarkup(report,reportHistory(),displayLanguage(language)):reportDemo?sampleReportMarkup({report,history:saved,language,preset:samplePreset,view:reportView,selection:reportSelection}):reportMarkup(report,reportHistory(),language,reportView,{...reportSelection,unlocked:previewUnlockedReports.has(report.id),preview:previewSelection});
   if(showLocalizedReport||reportDemo)fillLocalizedGuidance(app.querySelector('.six-report'),report,language);
@@ -186,14 +191,73 @@ function finish(){
  if(autoSaveEnabled()){cloudStatus='Saving your report…';renderCloudBanner();}
  else if(!removed)app.querySelector('#mh-report-status').textContent=say(language,'Your report is saved. The earlier draft also remains in this browser.','आपकी report सेव है। पिछला draft भी इस browser में मौजूद है।');
 }
+function drawChapterBrain(selector='.mh-chapter-art canvas'){
+ const canvas=app.querySelector(selector),brain=window.KYMBrainMark;if(!canvas||!brain)return;
+ const width=canvas.parentElement.clientWidth;if(!width)return;const ratio=Math.min(2,devicePixelRatio||1),w=Math.round(width*ratio),h=Math.round(w*.75);
+ canvas.width=w;canvas.height=h;brain.draw(canvas.getContext('2d'),w/2,h/2,w*.43,ratio*2);
+}
+// Every completed answer fills one neutral orbit segment, independently of its value.
+function disposeQuestionOrbit(){
+ questionOrbitGeneration++;if(questionOrbit){questionOrbit.dispose();questionOrbit=null;}
+ questionOrbitCanvas=null;questionOrbitCount=-1;
+}
+function orbitValues(){const count=completedCount(answers);return Array.from({length:QUESTION_TOTAL},(_,i)=>i<count?2:null);}
+function drawOrbitFallback(){
+ const canvas=app.querySelector('.mh-orbit-fallback'),brain=window.KYMBrainMark;if(!canvas||!brain)return;
+ const width=canvas.clientWidth||canvas.parentElement.clientWidth;if(!width)return;
+ const ratio=Math.min(2,devicePixelRatio||1),w=Math.round(width*ratio),ctx=canvas.getContext('2d');canvas.width=canvas.height=w;
+ const center=w/2;brain.draw(ctx,center,center,w*.085,ratio,{small:true});
+ const count=completedCount(answers);ctx.lineWidth=Math.max(1,ratio*1.2);ctx.lineCap='round';
+ for(let ring=0;ring<6;ring++)for(let segment=0;segment<6;segment++){
+  const n=ring*6+segment,start=-Math.PI/2+segment*Math.PI/3+.06,end=start+Math.PI/3-.12;
+  ctx.beginPath();ctx.ellipse(center,center,w*(.145+ring*.055),w*(.10+ring*.039),-.14,start,end);
+  ctx.strokeStyle=n<count?'rgba(70,67,64,.75)':'rgba(90,92,96,.14)';ctx.stroke();
+ }
+}
+function updateQuestionOrbit(){
+ const art=app.querySelector('.mh-question-art'),canvas=art?.querySelector('.mh-orbit-webgl'),fallback=art?.querySelector('.mh-orbit-fallback');if(!canvas||!fallback)return;
+ const count=completedCount(answers);drawOrbitFallback();
+ if(paused||reduce.matches){disposeQuestionOrbit();const fresh=canvas.cloneNode(false);fresh.hidden=true;canvas.replaceWith(fresh);fallback.hidden=false;return;}
+ if(questionOrbit&&questionOrbitCanvas===canvas){if(questionOrbitCount!==count){questionOrbit.set(orbitValues());questionOrbitCount=count;}questionOrbit.start();return;}
+ if(questionOrbitCanvas===canvas)return;
+ disposeQuestionOrbit();questionOrbitCanvas=canvas;const generation=questionOrbitGeneration;
+ import('./v2/js/3d/sig-stipple.js').then(module=>{
+  if(generation!==questionOrbitGeneration||view!=='quiz'||!canvas.isConnected||paused||reduce.matches)return;
+  canvas.hidden=false;
+  try{
+   questionOrbit=module.arcs(canvas,{values:orbitValues(),mode:'checkin',spin:.03,centre:'brain'});
+   questionOrbitCount=completedCount(answers);fallback.hidden=true;
+  }catch{canvas.hidden=true;fallback.hidden=false;questionOrbitCanvas=null;}
+ }).catch(()=>{if(generation===questionOrbitGeneration){canvas.hidden=true;fallback.hidden=false;questionOrbitCanvas=null;}});
+}
+function showChapter(area,focus=true){
+ const chapter=app.querySelector('.mh-chapter'),stage=app.querySelector('.mh-question-stage');if(!chapter||!stage)return;
+ activeChapter=area;chapter.hidden=false;stage.hidden=true;if(questionOrbit)questionOrbit.stop();app.querySelectorAll('[data-tick]').forEach((tick,i)=>tick.classList.toggle('current',i===area*6));
+ const names=questionnaireLocale(language,questionnaireVersion).dimensions;
+ const descriptions=language==='hi'?['अपने भीतर क्या हो रहा है, उसे समझना।','उन विचारों को पहचानना जो बार-बार आते हैं।','भावना और प्रतिक्रिया के बीच थोड़ा ठहरना।','अपने निर्णयों को समझना।','दूसरों से जुड़ते हुए अपनी ज़रूरतें पहचानना।','बदलाव और मुश्किलों के बीच अपना रास्ता खोजना।']:language==='en'?['Understanding what is happening within.','The stories your mind returns to.','Making room between feeling and reacting.','Moving forward with intention.','Connecting while staying true to yourself.','Finding your footing when life shifts.']:[];
+ chapter.querySelector('.mh-chapter-count').textContent=`${area+1} / 6`;
+ chapter.querySelector('#mh-chapter-title').textContent=names[area];chapter.querySelector('.mh-chapter-description').textContent=descriptions[area]||'';
+ chapter.style.setProperty('--chapter-tint',['#fff5df','#ffebe2','#ffedf1','#f0efff','#e5f6fb','#eef8e5'][area]);
+ drawChapterBrain();if(focus){chapter.querySelector('#mh-chapter-title').focus({preventScroll:true});window.scrollTo({top:0,behavior:'instant'});}
+}
 function setActiveQuestion(i){
  const list=app.querySelector('.mh-question-list'),target=list?.querySelector(`#mh-q-${i}`);if(!target)return;
+ activeQuizQuestion=i;app.querySelector('.mh-chapter').hidden=true;app.querySelector('.mh-question-stage').hidden=false;app.querySelectorAll('[data-tick]').forEach((tick,n)=>{tick.classList.toggle('done',validResponse(answers[n],n));tick.classList.toggle('current',n===i);});updateQuestionOrbit();
  list.classList.add('has-question-focus');
- for(const question of list.querySelectorAll('.is-current'))if(question!==target)question.classList.remove('is-current');
- target.classList.add('is-current');
+ for(const question of list.querySelectorAll('.mh-question')){const current=question===target;question.hidden=!current;question.classList.toggle('is-current',current);}
+ const area=Math.floor(i/6),names=questionnaireLocale(language,questionnaireVersion).dimensions;
+ app.querySelector('.mh-question-area').textContent=`${names[area]} · ${i%6+1} / 6`;
+ const previous=app.querySelector('[data-action="previous-question"]'),next=app.querySelector('[data-action="next-question"]');
+ previous.disabled=i===0;next.disabled=!validResponse(answers[i],i);
+ next.textContent=i===QUESTION_TOTAL-1?(isComplete(answers)?qt('See results','See my report','मेरी report देखें')+' →':qt('Answer remaining questions →','Review unanswered','बाकी सवाल देखें')+' →'):`${qt('Next','Next','अगला')} →`;
 }
-function activateQuestionFrom(target){const question=target.closest?.('.mh-question');if(question)setActiveQuestion(Number(question.id.slice(5)));}
-function goToQuestion(i,scrollBehavior=motion()){const target=app.querySelector(`#mh-q-${i}`);if(target){setActiveQuestion(i);const legend=target.querySelector('legend');legend.tabIndex=-1;legend.focus({preventScroll:true});const offset=(document.querySelector('.mh-header')?.getBoundingClientRect().height||0)+(app.querySelector('.mh-progress')?.getBoundingClientRect().height||0)+16;window.scrollTo({top:Math.max(0,window.scrollY+target.getBoundingClientRect().top-offset),behavior:scrollBehavior});}}
+function activateQuestionFrom(target){const question=target.closest?.('.mh-question');if(question&&!question.hidden)setActiveQuestion(Number(question.id.slice(5)));}
+function goToQuestion(i,scrollBehavior=motion()){const target=app.querySelector(`#mh-q-${i}`);if(target){setActiveQuestion(i);const legend=target.querySelector('legend');legend.tabIndex=-1;legend.focus({preventScroll:true});window.scrollTo({top:0,behavior:scrollBehavior});}}
+function nextQuizQuestion(i){
+ if(!validResponse(answers[i],i))return;
+ if(i===QUESTION_TOTAL-1){if(isComplete(answers))finish();else goToQuestion(nextUnanswered(answers),'instant');return;}
+ const next=i+1;if(next%6===0&&answers.slice(next,next+6).every(value=>value===null))showChapter(next/6);else goToQuestion(next,'instant');
+}
 function persistDraft(){
  checkinSync.update(answers,answerLanguage,questionnaireVersion);draftEnabled=true;draftSynced=checkinSync.locallySaved;return draftSynced;
 }
@@ -212,9 +276,9 @@ function recordAnswer(i,value){
  const wasAnswered=validResponse(answers[i],i);answers[i]=value;
  pulseCheckinActivity();
  app.querySelector(`#mh-q-${i}`)?.classList.add('answered');
- const count=answers.filter((v,j)=>validResponse(v,j)).length;app.querySelector('#mh-progress').value=count;app.querySelector('#mh-progress-label').textContent=`${count} / ${QUESTION_TOTAL}`;app.querySelector('#mh-form-message').textContent='';app.querySelector('[data-action="break"]').disabled=false;updateGrowth();cancelGuide();persistDraft();draftStatus();
+ const count=answers.filter((v,j)=>validResponse(v,j)).length;setActiveQuestion(i);app.querySelector('#mh-progress').value=count;app.querySelector('#mh-progress-label').textContent=`${count} / ${QUESTION_TOTAL}`;app.querySelector('#mh-form-message').textContent='';app.querySelector('[data-action="break"]').disabled=false;updateGrowth();cancelGuide();persistDraft();draftStatus();
  if(wasAnswered||!pointerInput)return;
- guideTimer=setTimeout(()=>{if(view!=='quiz')return;const next=nextContinuousQuestion(answers,i);if(next!==null)goToQuestion(next);else finish();},paused||reduce.matches?120:420);
+ guideTimer=setTimeout(()=>{if(view==='quiz'&&activeQuizQuestion===i&&i<QUESTION_TOTAL-1)nextQuizQuestion(i);},paused||reduce.matches?120:440);
 }
 function unlockReportPreview(){
  if(!isWorkbookVersion(report?.version))return;
@@ -386,7 +450,7 @@ app.addEventListener('click',e=>{
  if(button.dataset.historyPoint){const r=button.dataset.historyPoint===report.id?report:saved.find(r=>r.id===button.dataset.historyPoint);if(r){showDialog(`<h2>${say(language,'A check-in snapshot','Check-in की झलक')}</h2><p>${new Date(r.createdAt).toLocaleDateString(language)} · PHQ-4 ${r.scores.total}/12</p>${screenBars(r.scores,displayLanguage(language))}<p>${say(language,'This describes that two-week period, not a prediction.','यह उस दो-सप्ताह की अवधि के बारे में है, आगे का अनुमान नहीं।')}</p>`);}return;}
  if(button.dataset.open){cloudStatus='';report=saved.find(r=>r.id===button.dataset.open);if(report){view='report';reportView='snapshot';reportSelection={dimension:'dimension-1',question:0};render();}return;}
  if(button.dataset.delete){const id=button.dataset.delete;showDialog(`<h2>${say(language,'Delete this saved check-in?','यह सेव check-in हटाएँ?')}</h2><p>${say(language,'This removes its answers and report from this browser. Downloaded copies are not affected.','इसके जवाब और report इस browser से हटेंगे। Download की गई copies नहीं हटेंगी।')}</p><button class="mh-primary" id="mh-delete-confirm">${say(language,'Delete this check-in','यह check-in हटाएँ')}</button>`);dialog.querySelector('#mh-delete-confirm').onclick=()=>{try{const key=reportStorage(saved.find(r=>r.id===id));updateSavedReports(key,removeLocalReport(localStorage,key,id));if(report?.id===id){report=null;answers=Array(QUESTION_TOTAL).fill(null);draftEnabled=false;draftSynced=false;}view='history';closeDialog();render();}catch{dialog.querySelector('p').textContent=say(language,'Deletion failed. Please try again.','हटाया नहीं जा सका। फिर कोशिश करें।');}};return;}
- switch(button.dataset.action){case'dimension-overview':{const target=app.querySelector(`[data-infographic][data-workbook-dimension="${reportSelection.dimension}"]`);target?.focus({preventScroll:true});target?.scrollIntoView({behavior:motion(),block:'center'});break;}case'report-offer':showReportOffer();break;case'unlock-preview':unlockReportPreview();break;case'begin':begin();break;case'new-test':newTest();break;case'history':goHistory();break;case'home':view='home';render();break;case'resume':resume();break;case'break':takeBreak();break;case'discard':discardDraft();break;case'review':reviewAnswers();break;case'unanswered':cancelGuide();goToQuestion(resumeQuestion(answers),'instant');break;case'finish':finish();break;case'preview':{const p=app.querySelector('#mh-report-preview');p.tabIndex=-1;p.focus({preventScroll:true});p.scrollIntoView({behavior:motion(),block:'start'});break;}case'save':saveReport();break;case'share-report':{
+ switch(button.dataset.action){case'dimension-overview':{const target=app.querySelector(`[data-infographic][data-workbook-dimension="${reportSelection.dimension}"]`);target?.focus({preventScroll:true});target?.scrollIntoView({behavior:motion(),block:'center'});break;}case'report-offer':showReportOffer();break;case'unlock-preview':unlockReportPreview();break;case'begin':begin();break;case'new-test':newTest();break;case'history':goHistory();break;case'home':view='home';render();break;case'resume':resume();break;case'break':takeBreak();break;case'chapter-continue':goToQuestion(activeChapter*6,'instant');break;case'previous-question':cancelGuide();goToQuestion(Math.max(0,activeQuizQuestion-1),'instant');break;case'next-question':cancelGuide();nextQuizQuestion(activeQuizQuestion);break;case'discard':discardDraft();break;case'review':reviewAnswers();break;case'unanswered':cancelGuide();goToQuestion(resumeQuestion(answers),'instant');break;case'finish':finish();break;case'preview':{const p=app.querySelector('#mh-report-preview');p.tabIndex=-1;p.focus({preventScroll:true});p.scrollIntoView({behavior:motion(),block:'start'});break;}case'save':saveReport();break;case'share-report':{
   const l=language;
   showDialog(shareReportMarkup(l));
   openReportShare(dialog,app,{language:l,onPDF:()=>{closeDialog();if(!reportExporter.open(button))window.print();}});
@@ -399,7 +463,7 @@ document.querySelector('#mh-home').onclick=goHome;document.querySelector('.mh-br
 document.querySelector('#mh-auth').onclick=requestAccount;
 document.querySelector('#mh-language').onchange=e=>{if(view==='quiz'&&answers.some(v=>v!==null)){e.target.value=language;showDialog(`<h2>${qt('keepLanguage','Keep one language for this check-in','इस check-in में एक ही भाषा रखें')}</h2>${['en','hi'].includes(language)?`<p>${say(language,'Finish this check-in in the language you started with. You can change languages for a new one.','यह check-in उसी भाषा में पूरा करें जिसमें शुरू किया था। नए check-in के लिए भाषा बदल सकते हैं।')}</p>`:''}`);return;}language=e.target.value;if(reportDemo)loadSampleReport();if(view==='quiz')answerLanguage=language;if(!reportDemo)try{localStorage.setItem(LANGUAGE_STORAGE,language);}catch{}const url=new URL(location.href);url.searchParams.set('lang',language);history.replaceState(null,'',url);render();};
 document.querySelector('#mh-large').onclick=e=>{const large=document.body.classList.toggle('mh-large');e.currentTarget.setAttribute('aria-pressed',String(large));};
-document.querySelector('#mh-motion').onclick=e=>{paused=!paused;thoughtWaves?.setPagePaused(paused);document.body.classList.toggle('mh-paused',paused);e.currentTarget.setAttribute('aria-pressed',String(paused));e.currentTarget.textContent=secondaryCopy(language)[paused?'resume':'pause'];};
+document.querySelector('#mh-motion').onclick=e=>{paused=!paused;thoughtWaves?.setPagePaused(paused);if(view==='quiz')updateQuestionOrbit();document.body.classList.toggle('mh-paused',paused);e.currentTarget.setAttribute('aria-pressed',String(paused));e.currentTarget.textContent=secondaryCopy(language)[paused?'resume':'pause'];};
 let printDetails=[];
 window.addEventListener('beforeprint',()=>{if(view!=='report'||!report)return;printDetails=[...app.querySelectorAll('details')].map(d=>[d,d.open]);printDetails.forEach(([d])=>d.open=true);if((isWorkbookVersion(report.version)||report.version===REFLECTION60_VERSION))return;app.querySelector('.mh-report').insertAdjacentHTML('beforeend',`<section class="mh-print-graphs"><h2>${say(language,'Your screening snapshot','आपकी screening झलक')}</h2>${screenBars(report.scores,displayLanguage(language))}<h2>${say(language,'Your answers','आपके जवाब')}</h2>${responseBars(report.answers,displayLanguage(language))}<h2>${say(language,'Your saved timeline','आपकी सेव यात्रा')}</h2>${historyChart([...saved.filter(r=>r.id!==report.id),report],displayLanguage(language),false,report.language)}</section>`);});
 window.addEventListener('afterprint',()=>{app.querySelector('.mh-print-graphs')?.remove();printDetails.forEach(([d,open])=>d.open=open);printDetails=[];});

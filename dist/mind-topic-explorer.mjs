@@ -1,4 +1,4 @@
-import {thoughtTopics} from './thought-waves-view.mjs?v=clickable-1';
+import {thoughtTopics} from './thought-waves-view.mjs?v=everyday-feelings-1';
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pair=(en,hi)=>[en,hi];
 // Everyday examples: these selections do not change questionnaire answers.
@@ -55,10 +55,11 @@ export function mindTopicPanelMarkup(topic='relationships',language='en'){
 }
 export function mindTopicExplorerMarkup(language='en',{intro='',visual='',actions=''}={}){
  const n=language==='hi'?1:0;
- return `<section id="mind-explorer" class="mind-explorer" data-mind-explorer data-active-topic="relationships" aria-label="${n?'मन में चल रहे विषय देखें':'Explore what is on your mind'}"><div class="in-hero in-hero-waves mind-wave-stage">${intro}${visual}</div><div id="mind-topic-chips" class="mind-wave-chip-tray"><div class="mind-chip-heading"><span>${n?'अभी आपके मन में क्या है?':'WHAT’S ON YOUR MIND TODAY?'}</span><span>${n?'एक विषय चुनें':'Pick a thought to explore'} ↘</span></div><div class="mind-topic-chips" role="group" aria-label="${n?'विचारों के विषय':'Thought topics'}">${thoughtTopics.map(topic=>`<button type="button" data-mind-topic="${topic.key}" aria-pressed="${topic.key==='relationships'}" aria-controls="mind-topic-panel">${esc(topic.label[n])}<span class="mind-chip-dot" aria-hidden="true"></span></button>`).join('')}</div></div><div id="mind-topic-panel" class="in-relationships mind-topic-panel">${mindTopicPanelMarkup('relationships',language)}</div><div class="mind-wave-actions mind-content-actions">${actions}</div></section>`;
+ return `<section id="mind-explorer" class="mind-explorer" data-mind-explorer data-active-topic="relationships" aria-label="${n?'मन में चल रहे विषय देखें':'Explore what is on your mind'}"><div class="in-hero in-hero-waves mind-wave-stage">${intro}${visual}</div><div id="mind-topic-chips" class="mind-wave-chip-tray"><div class="mind-chip-heading"><span>${n?'आज क्या अपनी बात लगती है?':'What feels familiar today?'}</span><span>${n?'एक विषय चुनें':'Pick a thought to explore'} ↘</span></div><p class="mind-chip-swipe">${n?'सभी विषय देखने के लिए स्वाइप करें':'Swipe to see all topics'} <span aria-hidden="true">↔</span></p><div class="mind-topic-chips" role="group" aria-label="${n?'विचारों के विषय':'Thought topics'}">${thoughtTopics.map(topic=>`<button type="button" data-mind-topic="${topic.key}" aria-pressed="${topic.key==='relationships'}" aria-controls="mind-topic-panel">${esc(topic.label[n])}<span class="mind-chip-dot" aria-hidden="true"></span></button>`).join('')}</div></div><div id="mind-topic-panel" class="in-relationships mind-topic-panel">${mindTopicPanelMarkup('relationships',language)}</div><div class="mind-wave-actions mind-content-actions">${actions}</div></section>`;
 }
 export function bindMindTopicExplorer(root,language){
  const explorer=root.querySelector('[data-mind-explorer]');if(!explorer)return;
+ requestAnimationFrame(()=>{if(!explorer.isConnected||!matchMedia('(max-width:700px)').matches)return;const row=explorer.querySelector('.mind-topic-chips'),selected=row?.querySelector('[aria-pressed="true"]');if(row&&selected)row.scrollLeft=Math.max(0,selected.offsetLeft-row.offsetLeft-(row.clientWidth-selected.offsetWidth)/2);});
  explorer.addEventListener('click',event=>{
   const chip=event.target.closest('[data-mind-topic],[data-wave-select]');
   if(chip){const key=chip.dataset.mindTopic||chip.dataset.waveSelect;if(!Object.hasOwn(mindTopicCopy,key))return;

@@ -23,7 +23,7 @@ test('every generated HTML entry has the shared theme exactly once',async()=>{
  for(const file of files){
   const html=await readFile(new URL(file,directory),'utf8');
   assert.equal((html.match(/src="site-theme\.js\?v=2"/g)||[]).length,1,file);
-  assert.equal((html.match(/href="site-theme\.css\?v=12"/g)||[]).length,1,file);
+  assert.equal((html.match(/href="site-theme\.css\?v=28"/g)||[]).length,1,file);
   assert.match(html,/data-site-theme="sage"/,file);
   if(file==='report-preview.html')assert.ok(html.indexOf('class="public-footer kym-footer"')>html.indexOf('</main>'),'the site footer stays outside the report inspector');
   assert.doesNotMatch(html,/home-palette\.(?:js|css)/,file);

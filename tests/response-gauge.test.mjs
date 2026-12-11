@@ -28,3 +28,17 @@ test('gauge supports zero and all strengths, and rejects incomplete counts',()=>
  }
  for(const counts of [{support:1,focus:0,varies:0},{support:-1,focus:37,varies:0},{support:NaN,focus:0,varies:0}])assert.throws(()=>responseGaugeMarkup(counts));
 });
+
+test('consolidated report gauge follows current classified answers and is omitted for incomplete reports', async()=>{
+ const {consolidatedReportMarkup}=await import('../dist/six-area-report.mjs');
+ for(const language of ['en','hi']){
+  for(const answers of [Array(36).fill(0),Array(36).fill(2),Array(36).fill(4)]){
+   const report={answers,version:'v1'};
+   const html=consolidatedReportMarkup(report,language);
+   assert.ok(html.includes(responseGaugeMarkup(reportSnapshot(answers,language).counts,language)));
+   assert.match(html,/report-strength-gauge/);
+  }
+  const incomplete=[...sampleProfiles.everyday.answers]; incomplete[0]='skip';
+  assert.doesNotMatch(consolidatedReportMarkup({answers:incomplete,version:'v1'},language),/report-strength-gauge/);
+ }
+});
