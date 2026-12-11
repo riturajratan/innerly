@@ -83,3 +83,25 @@ test('full translated guides retain every source section and work before JavaScr
   }
  }
 });
+
+test('every translated public page retains the original sections and links',async()=>{
+ const pages=['faq','how-it-works','pricing','privacy','terms'];
+ for(const page of pages){
+  const source=await readFile(new URL(`../dist/${page}.html`,import.meta.url),'utf8');
+  const sourceMain=source.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)[1];
+  const count=(html,tag)=>(html.match(new RegExp(`<${tag}\\b`,'g'))||[]).length;
+  for(const {code} of languages){
+   if(code==='en')continue;
+   const html=await readFile(new URL(`../dist/seo/${page}-${code}.html`,import.meta.url),'utf8');
+   const main=html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)[1];
+   assert.ok(html.includes(`<html lang="${code}"`),`${page} ${code}`);
+   for(const tag of ['section','details','summary','h1','h2','h3','li','strong'])
+    assert.equal(count(main,tag),count(sourceMain,tag),`${page} ${code} ${tag}`);
+   assert.equal(count(main,'a'),count(sourceMain,'a')+(['privacy','terms'].includes(page)?1:0),`${page} ${code} links`);
+   if(page==='pricing'){
+    for(const amount of ['$1','$2','$10','$19'])assert.ok(main.includes(amount),`${code} ${amount}`);
+    assert.match(html,/name="robots" content="noindex,follow"/);
+   }
+  }
+ }
+});

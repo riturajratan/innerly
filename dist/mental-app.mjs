@@ -2,7 +2,7 @@ import {bindReportExploration} from './report-exploration.mjs?v=reflection-map-4
 import {secondaryCopy} from './site-secondary-copy.mjs';
 import {narrative} from './site-narrative.mjs';
 import {siteCopy,languageHref} from './site-copy.mjs';
-import {localizeSiteChrome} from './site-language-ui.mjs?v=pricing-1';
+import {localizeSiteChrome} from './site-language-ui.mjs?v=public-pages-2';
 import {usesLocalizedView,localizedReportMarkup,fillLocalizedGuidance} from './localized-views.mjs?v=full-guides-2';
 import {extendedText,loadExtendedCopy} from './extended-copy.mjs';
 import {mountTestimonials} from './testimonials.mjs?v=local-preview-1';

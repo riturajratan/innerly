@@ -7,6 +7,7 @@ import {secondaryCopy} from '../dist/site-secondary-copy.mjs';
 import {localizedPublicMarkup} from '../dist/localized-views.mjs';
 import {loadExtendedCopy} from '../dist/extended-copy.mjs';
 import {guideTranslations} from '../dist/guide-translations.mjs';
+import {loadPublicPageMarkup} from '../dist/public-page-view.mjs';
 
 const base='https://knowyourmind.ai/';
 const overrides={hi:{title:'Know Your Mind | अपने मन को समझने के लिए आत्मचिंतन',description:'अपने विचारों, भावनाओं और रिश्तों को समझने के लिए 36 सवालों का निःशुल्क आत्मचिंतन करें और अपनी रिपोर्ट देखें।'},zh:{title:'Know Your Mind | 自我反思与心理健康关怀',description:'通过免费的 36 个问题，回顾你的想法、情绪与人际关系，并查看个人反思报告。'}};
@@ -59,13 +60,10 @@ for(const [path,config] of Object.entries(publicPages)){
   const guide=guideTranslations[language]?.['/'+path];
   const title=`${guide?.heading||(config.secondary?secondaryCopy(language)[config.secondary]:t[config.label])} | Know Your Mind`;
   const description=guide?.description||n[config.description];
-  let content=localizedPublicMarkup('/'+path,language);
+  let content=await loadPublicPageMarkup('/'+path,language)||localizedPublicMarkup('/'+path,language);
   if(path==='privacy'||path==='terms'){
-   const blocks=copy?.legal?.[path];
-   if(!blocks?.length)throw new Error(`Missing ${language} ${path} translation`);
-   const [heading,...rest]=blocks;
-   const render=([tag,value,links])=>`<${tag}>${esc(value)}${links.map(([href,label])=>` <a href="${esc(href==='privacy.html'?`/privacy?lang=${language}`:href)}">${esc(label)}</a>`).join('')}</${tag}>`;
-   content=render(heading)+`<p><a href="/${path}?lang=en" lang="en">${esc(copy.ui['Read the English version'])}</a></p>`+rest.map(render).join('');
+   const note=`<p><a href="/${path}?lang=en" lang="en">${esc(copy.ui['Read the English version'])}</a></p>`;
+   content=content.replace(/(<h1[^>]*>[\s\S]*?<\/h1>)/,`$1${note}`);
   }
   if(!content)throw new Error(`Missing ${language} ${path} content`);
   const localized=original.replace('<html lang="en"',`<html lang="${language}" dir="${dir}"`)
@@ -81,4 +79,16 @@ for(const [path,config] of Object.entries(publicPages)){
  }
 }
 await writeFile('dist/sitemap.xml',currentSitemap.replace('</urlset>',pageEntries.join('\n')+'\n</urlset>'));
+// Pricing is intentionally noindex, but still serves the selected language without JavaScript.
+const pricing=await readFile('dist/pricing.html','utf8');
+for(const {code:language,dir} of languages){
+ if(language==='en')continue;
+ const content=await loadPublicPageMarkup('/pricing',language);
+ if(!content)throw new Error(`Missing ${language} pricing translation`);
+ const heading=content.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)?.[1]||siteCopy(language).how;
+ const localized=pricing.replace('<html lang="en"',`<html lang="${language}" dir="${dir}"`)
+  .replace(/<title>[^<]*<\/title>/,`<title>${heading} | Know Your Mind</title>`)
+  .replace(/(<main\b[^>]*>)[\s\S]*?(<\/main>)/,(_,open,close)=>open+content+close);
+ await writeFile(`dist/seo/pricing-${language}.html`,localized);
+}
 console.log('Rendered crawlable localized public pages and sitemap entries.');

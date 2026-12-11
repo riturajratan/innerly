@@ -26,7 +26,7 @@ export function localizeSiteChrome(document,language){
   if(link.getAttribute('href')==='#'){setLabel(link,c.back,language==='en');continue;}
   if(url.origin!==document.location.origin||link.getAttribute('href')?.startsWith('#'))continue;
   const path=url.pathname.replace(/\.html$/,'').replace(/\/$/,'')||'/';
-  const key=labelsByPath[path]||(path==='/'?(url.searchParams.has('start')?'start':url.searchParams.has('view')?'reports':url.searchParams.has('account')?'account':null):null);
+  const key=labelsByPath[path]||(path==='/'?(url.searchParams.has('start')?'start':url.searchParams.has('view')?'reports':url.searchParams.has('account')?'account':link.closest('.innerly-header nav')?'home':null):null);
   if(key)setLabel(link,t[key],language==='en');
   if(path==='/pricing')setLabel(link,pricingLabels[language]||pricingLabels.en,language==='en');
   if(path==='/self-reflection-check-in')setLabel(link,c.reflect,language==='en');
@@ -35,6 +35,7 @@ export function localizeSiteChrome(document,language){
   else if(url.searchParams.has('lang')){url.searchParams.delete('lang');link.href=url.pathname+url.search+url.hash;}
  }
  if(footer){
+  setLabel(footer.querySelector('.kym-footer-tagline'),n.headline,language==='en');
   setLabel(footer.querySelector('.kym-footer-description'),n.intro,language==='en');
   setLabel(footer.querySelector('.kym-footer-bottom p'),n.limits,language==='en');
   setLabel(footer.querySelector('.kym-footer-signature'),n.guest,language==='en');

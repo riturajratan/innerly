@@ -1,9 +1,10 @@
 import {mountActivityNotice} from './activity-notice.mjs?v=12';
 import './header-layout.mjs?v=1';
-import {createLanguagePicker,localizeSiteChrome} from './site-language-ui.mjs?v=pricing-1';
+import {createLanguagePicker,localizeSiteChrome} from './site-language-ui.mjs?v=public-pages-2';
 import {preferredSiteLanguage} from './site-copy.mjs';
 import {fillLocalizedSampleGuidance,localizedPublicMarkup} from './localized-views.mjs?v=full-guides-1';
 import {loadExtendedCopy} from './extended-copy.mjs';
+import {loadPublicPageMarkup} from './public-page-view.mjs?v=1';
 
 document.querySelector('[data-site-large]')?.addEventListener('click',event=>{
  const large=document.body.classList.toggle('mh-large');
@@ -30,35 +31,8 @@ mountActivityNotice();
 if(language!=='en'){
  const pathname=url.pathname.replace(/\.html$/,'').replace(/\/$/,'');
  const main=document.querySelector('main');
- const localized=localizedPublicMarkup(pathname,language);
- if(main&&(pathname==='/privacy'||pathname==='/terms')){
-  main.lang='en';
-  main.dir='ltr';
-  const copy=await loadExtendedCopy(language);
-  const blocks=copy?.legal?.[pathname.slice(1)];
-  if(blocks){
-   const reference=url.pathname+'?lang=en';
-   const note=document.createElement('p');
-   const english=document.createElement('a');
-   english.href=reference;
-   english.textContent=copy.ui['Read the English version'];
-   note.append(english);
-   const content=blocks.map(([tag,value,links])=>{
-    const block=document.createElement(tag);
-    block.textContent=value;
-    for(const [href,label] of links){
-     const link=document.createElement('a');
-     link.href=href==='privacy.html'?'privacy.html?lang='+language:href;
-     link.textContent=label;
-     block.append(' ',link);
-    }
-    return block;
-   });
-   main.removeAttribute('lang');
-   main.removeAttribute('dir');
-   main.replaceChildren(content[0],note,...content.slice(1));
-  }
- }else if(main&&localized){
+ const localized=await loadPublicPageMarkup(pathname,language)||localizedPublicMarkup(pathname,language);
+ if(main&&localized){
   if(pathname==='/report-preview'){
    const wrapper=document.createElement('div');
    wrapper.className='localized-public-report';
@@ -69,6 +43,12 @@ if(language!=='en'){
    wrapper.querySelector('[data-locale-print]')?.addEventListener('click',()=>window.print());
   }else{
    main.innerHTML=localized;
+   if(pathname==='/privacy'||pathname==='/terms'){
+    const copy=await loadExtendedCopy(language);
+    const note=document.createElement('p'),english=document.createElement('a');
+    english.href=pathname+'?lang=en'; english.lang='en'; english.textContent=copy?.ui['Read the English version']||'Automated translation. Read the English version.';
+    note.append(english);main.querySelector('h1')?.after(note);
+   }
   }
  }else if(main){
   // Keep the full published policy or article readable in its original language.

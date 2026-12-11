@@ -54,7 +54,7 @@ export function createApp({ authenticateUser = authenticate, fetcher = fetch, no
           const url = new URL(request.url), params = url.searchParams;
           const language = params.get('lang');
           const publicPage = path.replace(/^\//, '').replace(/\.html$/, '');
-          const seoPages = new Set(['how-it-works','faq','report-preview','privacy','terms','self-reflection-check-in','journaling-prompts-for-overthinking']);
+          const seoPages = new Set(['how-it-works','faq','report-preview','pricing','privacy','terms','self-reflection-check-in','journaling-prompts-for-overthinking']);
           const page = (path === '/' || path === '/index.html') ? 'home' : (seoPages.has(publicPage) ? publicPage : null);
           const localizedPage = page && language !== 'en' && languages.has(language);
           if (localizedPage) url.pathname = `/seo/${page}-${language}`;
