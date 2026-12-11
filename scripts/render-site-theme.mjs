@@ -13,7 +13,7 @@ export function applySiteTheme(html){
  if(!html.includes('fonts.googleapis.com/css'))html=html.replace('</head>',font+'</head>');
  if(!html.includes('family=Red+Hat+Display'))html=html.replace('</head>','<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@400;500;600;700&family=Red+Hat+Text:wght@400;500;600;700&display=swap"></head>');
  if(!html.includes('footer-brain.mjs'))html=html.replace('</head>','<script type="module" src="footer-brain.mjs?v=1"></script></head>');
- return html.replace('</head>','<link rel="stylesheet" href="site-theme.css?v=30"><link rel="stylesheet" href="language-picker.css?v=2"></head>');
+ return html.replace('</head>','<link rel="stylesheet" href="site-theme.css?v=31"><link rel="stylesheet" href="language-picker.css?v=2"></head>');
 }
 export async function renderSiteTheme(){
  let count=0;

@@ -798,3 +798,36 @@ html[data-site-theme="sage"] .zh-current-home .zh-report-overview{padding:clamp(
 html[data-site-theme="sage"] .zh-report-overview>p{margin:0 0 22px;color:#242326;font:600 clamp(20px,2.4vw,28px)/1.35 'Red Hat Display',system-ui,sans-serif}
 html[data-site-theme="sage"] .zh-report-overview .locale-tiles{max-width:650px;margin:0 auto 18px}
 html[data-site-theme="sage"] .zh-report-overview small{color:#5b5d67;font-size:13px}
+/* My Reports: the v2 paper, ink and Red Hat type system. */
+html[data-site-theme="sage"] .mh-history{box-sizing:border-box;max-width:1040px;padding:clamp(32px,5vw,64px) 0 80px;color:#252326;font-family:'Red Hat Text',system-ui,sans-serif}
+html[data-site-theme="sage"] .mh-history :is(h1,h2,h3,h4){font-family:'Red Hat Display',system-ui,sans-serif;color:#242326;letter-spacing:-.035em}
+html[data-site-theme="sage"] .mh-history>h1{font-size:clamp(34px,4vw,48px);line-height:1.15;margin:12px 0 24px}
+html[data-site-theme="sage"] .mh-history .mh-kicker{font-size:11px;letter-spacing:.12em;color:#6c6965}
+html[data-site-theme="sage"] .mh-history .history-toolbar{margin:0 0 16px;padding:17px 20px;border:1px solid #dce3dd;border-radius:16px;background:#f1f5ef;color:#45574c}
+html[data-site-theme="sage"] .mh-history .history-toolbar p{font-size:15px;line-height:1.55;color:#45574c}
+html[data-site-theme="sage"] .mh-history :is(.mh-secondary,.mh-saved-actions button){min-height:44px;padding:10px 16px;border:1px solid #d1ceca;border-radius:10px;background:#fffdf8;color:#343136;font:600 14px/1.35 'Red Hat Text',system-ui,sans-serif;box-shadow:none;text-decoration:none}
+html[data-site-theme="sage"] .mh-history :is(.mh-secondary,.mh-saved-actions button):hover{background:#f4efe7;border-color:#aaa59d}
+html[data-site-theme="sage"] .mh-history .mh-compare-shortcut{display:inline-flex;align-items:center;margin:0 0 12px}
+html[data-site-theme="sage"] .mh-history .mh-saved-list{gap:10px;margin:18px 0 28px}
+html[data-site-theme="sage"] .mh-history .mh-saved-list article{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:20px 22px;border:1px solid #dedbd4;border-radius:16px;background:#fffdf8;box-shadow:0 5px 18px #29231d08}
+html[data-site-theme="sage"] .mh-history .mh-saved-copy{display:flex;flex-direction:column;gap:4px;min-width:0}
+html[data-site-theme="sage"] .mh-history .mh-saved-copy>span,html[data-site-theme="sage"] .mh-history .mh-saved-copy>small{color:#706c69;font-size:13px;line-height:1.4}
+html[data-site-theme="sage"] .mh-history .mh-saved-copy>strong{color:#252326;font:600 18px/1.35 'Red Hat Display',system-ui,sans-serif}
+html[data-site-theme="sage"] .mh-history .mh-saved-actions{display:flex;gap:8px;align-items:center}
+html[data-site-theme="sage"] .mh-history .mh-saved-actions .report-delete-button{color:#96534d;border-color:#e6d8d3;background:#fffdfb}
+html[data-site-theme="sage"] .mh-history .report-comparison{padding:clamp(22px,4vw,38px);border:1px solid #dedbd4;border-radius:20px;background:#fffdf8}
+html[data-site-theme="sage"] .mh-history .report-comparison>h2{font-size:clamp(26px,3vw,34px);line-height:1.2}
+html[data-site-theme="sage"] .mh-history .report-comparison>p{color:#625e5c;line-height:1.6}
+html[data-site-theme="sage"] .mh-history .comparison-summary{border:1px solid #dbe5dc;background:#f1f5ef;color:#40584a}
+html[data-site-theme="sage"] .mh-history .comparison-summary strong{color:#335b49}
+html[data-site-theme="sage"] .mh-history .comparison-selectors select{min-height:48px;border-color:#d3d2cc;border-radius:10px;background:#fffdf8;color:#302e31;font-family:'Red Hat Text',system-ui,sans-serif}
+html[data-site-theme="sage"] .mh-history .consolidated-comparison{border-color:#e0e2da;background:#f5f6f0}
+html[data-site-theme="sage"] .mh-history.history-welcome{max-width:1160px}
+html[data-site-theme="sage"] .history-welcome-hero{border-color:#dce1df;background:radial-gradient(circle at 75% 35%,#e4eeea,transparent 46%),#f4f5f1}
+html[data-site-theme="sage"] .mh-history.history-welcome h1{font-family:'Red Hat Display',system-ui,sans-serif;color:#242326}
+html[data-site-theme="sage"] .history-welcome h1 span{color:#6a7b88}
+html[data-site-theme="sage"] .history-welcome-intro{color:#55565c}
+html[data-site-theme="sage"] .history-welcome button.history-signin{border-radius:999px;background:#efb45f;border-color:#dda44f;color:#28231d;font-family:'Red Hat Text',system-ui,sans-serif;box-shadow:none}
+html[data-site-theme="sage"] .history-welcome-benefits article>span{border-radius:50%;background:#e9eee7;color:#596e60}
+html[data-site-theme="sage"] .history-welcome-benefits :is(h2,p){font-family:'Red Hat Text',system-ui,sans-serif}
+@media(max-width:700px){html[data-site-theme="sage"] .mh-history{padding:28px 0 55px}html[data-site-theme="sage"] .mh-history .mh-saved-list article{align-items:stretch;flex-direction:column;padding:18px;gap:14px}html[data-site-theme="sage"] .mh-history .mh-saved-actions{width:100%}html[data-site-theme="sage"] .mh-history .mh-saved-actions .mh-saved-open{flex:1;display:flex;align-items:center;justify-content:center;text-align:center}html[data-site-theme="sage"] .mh-history .history-toolbar{align-items:stretch}html[data-site-theme="sage"] .mh-history .history-toolbar .mh-secondary{width:100%}}
