@@ -15,7 +15,22 @@
       "/api/*",
       "/auth-config.mjs",
       "/",
-      "/index.html"
+      "/index.html",
+      "/seo/*",
+      "/how-it-works",
+      "/how-it-works.html",
+      "/faq",
+      "/faq.html",
+      "/report-preview",
+      "/report-preview.html",
+      "/privacy",
+      "/privacy.html",
+      "/terms",
+      "/terms.html",
+      "/self-reflection-check-in",
+      "/self-reflection-check-in.html",
+      "/journaling-prompts-for-overthinking",
+      "/journaling-prompts-for-overthinking.html"
     ]
   },
   "vars": {

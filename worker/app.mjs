@@ -53,9 +53,17 @@ export function createApp({ authenticateUser = authenticate, fetcher = fetch, no
         if (!path.startsWith('/api/')) {
           const url = new URL(request.url), params = url.searchParams;
           const language = params.get('lang');
-          const localizedHome = (path === '/' || path === '/index.html') && language !== 'en' && languages.has(language);
-          if (localizedHome) url.pathname = `/seo/home-${language}`;
-          const response = await env.ASSETS.fetch(localizedHome ? new Request(url, request) : request);
+          const publicPage = path.replace(/^\//, '').replace(/\.html$/, '');
+          const seoPages = new Set(['how-it-works','faq','report-preview','privacy','terms','self-reflection-check-in','journaling-prompts-for-overthinking']);
+          const page = (path === '/' || path === '/index.html') ? 'home' : (seoPages.has(publicPage) ? publicPage : null);
+          const localizedPage = page && language !== 'en' && languages.has(language);
+          if (localizedPage) url.pathname = `/seo/${page}-${language}`;
+          const response = await env.ASSETS.fetch(localizedPage ? new Request(url, request) : request);
+          if (path.startsWith('/seo/')) {
+            const internal = new Response(response.body,response);
+            internal.headers.set('X-Robots-Tag','noindex, follow');
+            return internal;
+          }
           if (['view','account','start','new'].some(key => params.has(key))) {
             const privateView = new Response(response.body,response);
             privateView.headers.set('X-Robots-Tag','noindex, nofollow');

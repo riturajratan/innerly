@@ -36,10 +36,30 @@ test('worker serves all supported translated homepage URLs while preserving priv
   ['https://knowyourmind.ai/index.html?lang=hi','/seo/home-hi',false],
   ['https://knowyourmind.ai/?lang=ar&account=1','/seo/home-ar',true],
   ['https://knowyourmind.ai/?lang=../../bad','/',false],
-  ['https://knowyourmind.ai/faq?lang=zh','/faq',false],
+  ['https://knowyourmind.ai/faq?lang=zh','/seo/faq-zh',false],
  ]){
   const response=await app.fetch(new Request(url),env,{});
   assert.equal(seen.at(-1),path);
   assert.equal(response.headers.get('X-Robots-Tag'),privateView?'noindex, nofollow':null);
+ }
+});
+
+
+test('public language variants have reciprocal alternates, canonical URLs and sitemap entries',async()=>{
+ const paths=['faq','how-it-works','report-preview','privacy','terms','self-reflection-check-in','journaling-prompts-for-overthinking'];
+ const sitemap=await readFile(new URL('../dist/sitemap.xml',import.meta.url),'utf8');
+ for(const path of paths)for(const {code,dir} of languages){
+  const url=`${base}${path}${code==='en'?'':`?lang=${code}`}`;
+  const file=code==='en'?`${path}.html`:`seo/${path}-${code}.html`;
+  const html=await readFile(new URL('../dist/'+file,import.meta.url),'utf8');
+  assert.ok(html.includes(`<html lang="${code}"`),file);
+  if(code!=='en')assert.ok(html.includes(`dir="${dir}"`),file);
+  assert.ok(html.includes(`<link rel="canonical" href="${url}">`),file);
+  assert.ok(sitemap.includes(`<loc>${url}</loc>`),file);
+  for(const other of languages){
+   const alternate=`${base}${path}${other.code==='en'?'':`?lang=${other.code}`}`;
+   assert.ok(html.includes(`hreflang="${other.code}" href="${alternate}"`),`${file}: ${other.code}`);
+  }
+  assert.ok(html.includes(`hreflang="x-default" href="${base}${path}"`),file);
  }
 });

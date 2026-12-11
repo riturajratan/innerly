@@ -2,6 +2,10 @@ import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import {mentalHomeMarkup} from '../dist/mental-views.mjs';
 import {languages} from '../dist/languages.mjs';
 import {narrative} from '../dist/site-narrative.mjs';
+import {siteCopy} from '../dist/site-copy.mjs';
+import {secondaryCopy} from '../dist/site-secondary-copy.mjs';
+import {localizedPublicMarkup} from '../dist/localized-views.mjs';
+import {loadExtendedCopy} from '../dist/extended-copy.mjs';
 
 const base='https://knowyourmind.ai/';
 const overrides={hi:{title:'Know Your Mind | अपने मन को समझने के लिए आत्मचिंतन',description:'अपने विचारों, भावनाओं और रिश्तों को समझने के लिए 36 सवालों का निःशुल्क आत्मचिंतन करें और अपनी रिपोर्ट देखें।'},zh:{title:'Know Your Mind | 自我反思与心理健康关怀',description:'通过免费的 36 个问题，回顾你的想法、情绪与人际关系，并查看个人反思报告。'}};
@@ -29,4 +33,51 @@ for(const {code:language,dir} of languages){
 const sitemap=await readFile('dist/sitemap.xml','utf8');
 const entries=languages.filter(({code})=>code!=='en').map(({code})=>`  <url><loc>${urlFor(code)}</loc></url>`).join('\n');
 await writeFile('dist/sitemap.xml',sitemap.replace('</urlset>',`${entries}\n</urlset>`));
-console.log('Rendered crawlable homepage variants for all supported languages.');
+// Render public content before JavaScript runs, so each advertised language URL
+// contains the same localized material that visitors see in their browser.
+const publicPages={
+ 'how-it-works':{label:'how',description:'intro'},
+ faq:{label:'faq',description:'limits'},
+ 'report-preview':{label:'sample',description:'intro'},
+ privacy:{label:'privacy',description:'saved'},
+ terms:{label:'terms',description:'limits'},
+ 'self-reflection-check-in':{secondary:'reflect',description:'step'},
+ 'journaling-prompts-for-overthinking':{secondary:'journal',description:'step'},
+};
+let currentSitemap=await readFile('dist/sitemap.xml','utf8');
+const pageEntries=[];
+for(const [path,config] of Object.entries(publicPages)){
+ const pageUrl=code=>`${base}${path}${code==='en'?'':`?lang=${code}`}`;
+ const links=languages.map(({code})=>`<link rel="alternate" hreflang="${code}" href="${pageUrl(code)}">`).join('')+`<link rel="alternate" hreflang="x-default" href="${pageUrl('en')}">`;
+ let original=await readFile(`dist/${path}.html`,'utf8');
+ original=original.replace('</head>',links+'</head>');
+ await writeFile(`dist/${path}.html`,original);
+ for(const {code:language,dir} of languages){
+  if(language==='en')continue;
+  const t=siteCopy(language),n=narrative(language),copy=await loadExtendedCopy(language);
+  const title=`${config.secondary?secondaryCopy(language)[config.secondary]:t[config.label]} | Know Your Mind`;
+  const description=n[config.description];
+  let content=localizedPublicMarkup('/'+path,language);
+  if(path==='privacy'||path==='terms'){
+   const blocks=copy?.legal?.[path];
+   if(!blocks?.length)throw new Error(`Missing ${language} ${path} translation`);
+   const [heading,...rest]=blocks;
+   const render=([tag,value,links])=>`<${tag}>${esc(value)}${links.map(([href,label])=>` <a href="${esc(href==='privacy.html'?`/privacy?lang=${language}`:href)}">${esc(label)}</a>`).join('')}</${tag}>`;
+   content=render(heading)+`<p><a href="/${path}?lang=en" lang="en">${esc(copy.ui['Read the English version'])}</a></p>`+rest.map(render).join('');
+  }
+  if(!content)throw new Error(`Missing ${language} ${path} content`);
+  if(config.secondary)content+=`<a href="/${path}?lang=en" lang="en">Read the full guide in English</a>`;
+  const localized=original.replace('<html lang="en"',`<html lang="${language}" dir="${dir}"`)
+   .replace(/<title>[^<]*<\/title>/,`<title>${esc(title)}</title>`)
+   .replace(/<meta name="description" content="[^"]*">/,`<meta name="description" content="${esc(description)}">`)
+   .replace(/<link rel="canonical" href="[^"]*">/,`<link rel="canonical" href="${pageUrl(language)}">`)
+   .replace(/<meta property="og:title" content="[^"]*">/,`<meta property="og:title" content="${esc(title)}">`)
+   .replace(/<meta property="og:description" content="[^"]*">/,`<meta property="og:description" content="${esc(description)}">`)
+   .replace(/<meta property="og:url" content="[^"]*">/,`<meta property="og:url" content="${pageUrl(language)}">`)
+   .replace(/(<main\b[^>]*>)[\s\S]*?(<\/main>)/,(_,open,close)=>open+content+close);
+  await writeFile(`dist/seo/${path}-${language}.html`,localized);
+  pageEntries.push(`  <url><loc>${pageUrl(language)}</loc></url>`);
+ }
+}
+await writeFile('dist/sitemap.xml',currentSitemap.replace('</urlset>',pageEntries.join('\n')+'\n</urlset>'));
+console.log('Rendered crawlable localized public pages and sitemap entries.');
