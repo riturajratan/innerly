@@ -10,6 +10,8 @@ function setLabel(node,text,restore){
  if(restore)node.innerHTML=originalLabels.get(node);
  else node.textContent=text;
 }
+const pricingLabels={en:'Pricing',hi:'मूल्य निर्धारण',zh:'价格',es:'Precios',fr:'Tarifs',ar:'الأسعار',bn:'মূল্য তালিকা',pt:'Preços',ru:'Цены',ur:'قیمتیں',id:'Harga',de:'Preise',ja:'料金',mr:'किंमत',te:'ధరలు',tr:'Fiyatlandırma',ta:'விலைகள்',vi:'Giá',ko:'요금',it:'Prezzi'};
+
 const labelsByPath={
  '/how-it-works':'how','/report-preview':'sample','/faq':'faq','/privacy':'privacy','/terms':'terms',
 };
@@ -26,6 +28,7 @@ export function localizeSiteChrome(document,language){
   const path=url.pathname.replace(/\.html$/,'').replace(/\/$/,'')||'/';
   const key=labelsByPath[path]||(path==='/'?(url.searchParams.has('start')?'start':url.searchParams.has('view')?'reports':url.searchParams.has('account')?'account':null):null);
   if(key)setLabel(link,t[key],language==='en');
+  if(path==='/pricing')setLabel(link,pricingLabels[language]||pricingLabels.en,language==='en');
   if(path==='/self-reflection-check-in')setLabel(link,c.reflect,language==='en');
   if(path==='/journaling-prompts-for-overthinking')setLabel(link,c.journal,language==='en');
   if(language!=='en')link.href=languageHref(path+url.search+url.hash,language);

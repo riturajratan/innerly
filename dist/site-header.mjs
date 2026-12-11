@@ -1,6 +1,6 @@
 import {mountActivityNotice} from './activity-notice.mjs?v=12';
 import './header-layout.mjs?v=1';
-import {createLanguagePicker,localizeSiteChrome} from './site-language-ui.mjs';
+import {createLanguagePicker,localizeSiteChrome} from './site-language-ui.mjs?v=pricing-1';
 import {preferredSiteLanguage} from './site-copy.mjs';
 import {fillLocalizedSampleGuidance,localizedPublicMarkup} from './localized-views.mjs?v=full-guides-1';
 import {loadExtendedCopy} from './extended-copy.mjs';
