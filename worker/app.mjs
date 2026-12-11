@@ -51,8 +51,11 @@ export function createApp({ authenticateUser = authenticate, fetcher = fetch, no
           });
         }
         if (!path.startsWith('/api/')) {
-          const response = await env.ASSETS.fetch(request);
-          const params = new URL(request.url).searchParams;
+          const url = new URL(request.url), params = url.searchParams;
+          const language = params.get('lang');
+          const localizedHome = (path === '/' || path === '/index.html') && ['hi','zh'].includes(language);
+          if (localizedHome) url.pathname = `/seo/home-${language}`;
+          const response = await env.ASSETS.fetch(localizedHome ? new Request(url, request) : request);
           if (['view','account','start','new'].some(key => params.has(key))) {
             const privateView = new Response(response.body,response);
             privateView.headers.set('X-Robots-Tag','noindex, nofollow');

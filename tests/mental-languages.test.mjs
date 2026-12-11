@@ -70,3 +70,14 @@ test('all supported languages show revised copy in the localized homepage, sampl
   assert.doesNotMatch(body,/undefined|NaN/);
  }
 });
+
+test('Chinese homepage uses the current interactive mind scene with localized topic content',async()=>{
+ const html=localizedHomeMarkup('zh');
+ const {mindTopicPanelMarkup}=await import('../dist/mind-topic-explorer.mjs');
+ assert.match(html,/data-mind-explorer/);
+ assert.match(html,/data-thought-waves/);
+ assert.match(html,/data-wave-select="stress"[^>]*>压力过大/);
+ assert.match(html,/data-mind-topic="stress"/);
+ assert.match(mindTopicPanelMarkup('stress','zh'),/眼前的事情让我有些喘不过气/);
+ assert.match(html,/92,000/);
+});

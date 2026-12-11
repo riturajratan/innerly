@@ -772,3 +772,29 @@ html[data-site-theme="sage"] .in-new-home .in-live-answers button[aria-pressed=t
 html[data-site-theme="sage"] .in-new-home .in-live-answers button .in-demo-choice{display:block;width:auto;height:auto;margin:10px 0 0;border:0;border-radius:0;background:transparent;color:inherit;overflow-wrap:anywhere}
 @media(max-width:700px){html[data-site-theme="sage"] .in-new-home .in-live-answers{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}html[data-site-theme="sage"] .in-new-home .in-live-answers button{min-height:82px;padding:10px 12px;font-size:14px}}
 html[data-site-theme="sage"] .in-new-home .in-live-answers button[aria-pressed=true] :is(.in-demo-key,.in-demo-choice){background:transparent;border:0}
+/* Account and consent surfaces use the same typography and quiet ink palette as v2. */
+html[data-site-theme="sage"] .mh-dialog:has(.mh-account-email){box-sizing:border-box;width:min(520px,calc(100% - 32px));max-width:520px;padding:32px;border:1px solid #dedbd4;border-radius:22px;background:#fffdf8;color:#242326;box-shadow:0 22px 70px #1e1a172e;font-family:'Red Hat Text',system-ui,sans-serif}
+html[data-site-theme="sage"] .mh-dialog:has(.mh-account-email)::backdrop{background:#24232666;backdrop-filter:blur(4px)}
+html[data-site-theme="sage"] .mh-dialog:has(.mh-account-email) h2{margin:0 52px 20px 0;color:#242326;font:600 clamp(25px,3vw,30px)/1.2 'Red Hat Display',system-ui,sans-serif;letter-spacing:-.035em}
+html[data-site-theme="sage"] .mh-dialog:has(.mh-account-email) .mh-dialog-close{display:grid;place-items:center;top:20px;right:20px;width:40px;height:40px;min-height:40px;padding:0;border:1px solid #dedbd4;border-radius:50%;background:#fffdf8;color:#373438;font:400 26px/1 'Red Hat Text',system-ui,sans-serif}
+html[data-site-theme="sage"] .mh-dialog:has(.mh-account-email) .mh-dialog-close:hover{background:#f4efe7}
+html[data-site-theme="sage"] .mh-dialog .mh-account-email{display:inline-block;max-width:100%;margin:0;padding:8px 12px;border:1px solid #e1e4dc;border-radius:10px;background:#f1f4ed;color:#355c47;font-size:14px;line-height:1.4;font-weight:600;overflow-wrap:anywhere}
+html[data-site-theme="sage"] .mh-dialog:has(.mh-account-email) .mh-footnote{margin:18px 0 0;color:#57545a;font-size:14px;line-height:1.65}
+html[data-site-theme="sage"] .mh-dialog:has(.mh-account-email) .mh-account-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:24px}
+html[data-site-theme="sage"] .mh-dialog:has(.mh-account-email) .mh-account-actions :is(button,a){box-sizing:border-box;min-width:0;width:100%;min-height:48px;padding:11px 13px;border:1px solid #d1ceca;border-radius:10px;background:#fffdf8;color:#302e31;font:600 14px/1.35 'Red Hat Text',system-ui,sans-serif;text-align:center;text-decoration:none;box-shadow:none}
+html[data-site-theme="sage"] .mh-dialog:has(.mh-account-email) .mh-account-actions :is(button,a):hover{background:#f4efe7;border-color:#9d9991}
+html[data-site-theme="sage"] .mh-dialog:has(.mh-account-email) .mh-account-actions .mh-primary{background:#242326;border-color:#242326;color:#fffdf8}
+html[data-site-theme="sage"] .mh-dialog:has(.mh-account-email) .mh-account-actions .mh-primary:hover{background:#424044}
+html[data-site-theme="sage"] .analytics-choice{left:auto;right:16px;bottom:80px;transform:none;width:min(380px,calc(100% - 32px));display:block;padding:22px 24px;border:1px solid #dedbd4;border-radius:18px;background:#fffdf8;color:#242326;box-shadow:0 14px 42px #1e1a1724;font:400 14px/1.55 'Red Hat Text',system-ui,sans-serif}
+html[data-site-theme="sage"] .analytics-choice strong{display:block;color:#242326;font:600 17px/1.35 'Red Hat Display',system-ui,sans-serif}
+html[data-site-theme="sage"] .analytics-choice p{margin:7px 0 0;color:#57545a;font-size:14px;line-height:1.55}
+html[data-site-theme="sage"] .analytics-choice-actions{display:flex;gap:8px;margin-top:18px}
+html[data-site-theme="sage"] .analytics-choice-actions button{flex:1;min-width:0;min-height:44px;padding:9px 12px;border:1px solid #cbc7c0;border-radius:10px;background:#fffdf8;color:#302e31;font:600 14px/1.3 'Red Hat Text',system-ui,sans-serif;white-space:normal}
+html[data-site-theme="sage"] .analytics-choice-actions button:hover{background:#f4efe7}
+html[data-site-theme="sage"] .analytics-choice-actions button[data-analytics="yes"]{border-color:#242326;background:#242326;color:#fffdf8}
+html[data-site-theme="sage"] .analytics-choice-actions button[data-analytics="yes"]:hover{background:#424044}
+@media(max-width:500px){html[data-site-theme="sage"] .mh-dialog:has(.mh-account-email){padding:28px 22px}html[data-site-theme="sage"] .mh-dialog:has(.mh-account-email) h2{font-size:25px;margin-right:45px}html[data-site-theme="sage"] .mh-dialog:has(.mh-account-email) .mh-account-actions{grid-template-columns:1fr}html[data-site-theme="sage"] .analytics-choice{right:12px;bottom:max(76px,env(safe-area-inset-bottom));width:calc(100% - 24px);padding:18px}}
+html[data-site-theme="sage"] .zh-current-home .zh-report-overview{padding:clamp(24px,4vw,48px);background:#f8f6f0;text-align:center}
+html[data-site-theme="sage"] .zh-report-overview>p{margin:0 0 22px;color:#242326;font:600 clamp(20px,2.4vw,28px)/1.35 'Red Hat Display',system-ui,sans-serif}
+html[data-site-theme="sage"] .zh-report-overview .locale-tiles{max-width:650px;margin:0 auto 18px}
+html[data-site-theme="sage"] .zh-report-overview small{color:#5b5d67;font-size:13px}

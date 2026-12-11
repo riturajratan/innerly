@@ -1,6 +1,6 @@
 import {homeGivingMarkup} from './home-giving.mjs?v=3';
 import {createHomeReportDemo} from './home-report-demo.mjs?v=1';
-import {mindTopicExplorerMarkup,bindMindTopicExplorer} from './mind-topic-explorer.mjs?v=everyday-feelings-1';
+import {mindTopicExplorerMarkup,bindMindTopicExplorer} from './mind-topic-explorer.mjs?v=zh-home-1';
 import {communityStatsMarkup} from './community-stats.mjs?v=compact-2';
 import {responseGaugeMarkup} from './response-gauge.mjs?v=5';
 import {thoughtWavesMarkup} from './thought-waves-view.mjs?v=everyday-feelings-1';
@@ -90,7 +90,7 @@ export function innerlyHome({language='en'}={}){
 </div>`;
 }
 export function bindHomeInteractions(root,language){
- const l=language==='hi'?'hi':'en';
+ const l=language==='zh'?'zh':language==='hi'?'hi':'en';
  bindMindTopicExplorer(root,l);
  const panel=root.querySelector('#in-report-sample');
  if(!panel)return;

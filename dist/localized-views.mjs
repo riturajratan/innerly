@@ -1,9 +1,11 @@
+import {mindTopicExplorerMarkup} from './mind-topic-explorer.mjs?v=zh-home-1';
+import {thoughtWavesMarkup} from './thought-waves-view.mjs?v=zh-home-1';
 import {secondaryCopy} from './site-secondary-copy.mjs';
 import {siteCopy,languageHref} from './site-copy.mjs';
 import {narrative} from './site-narrative.mjs';
 import {questionnaireLocale} from './innerly-v1-model.mjs';
 import {conceptSampleReport,reportSnapshot,escapeHTML as esc,sampleProfiles} from './report-concept-view.mjs';
-import {communityStatsMarkup} from './community-stats.mjs?v=compact-1';
+import {communityStatsMarkup} from './community-stats.mjs?v=compact-2';
 import {consolidatedReportMarkup,areaNotesMarkup,answerRecordMarkup,fillAreaGuidance,reflectionProfileMarkup,sixAreaChartMarkup} from './six-area-report.mjs?v=reflection-map-5';
 
 export const usesLocalizedView=language=>language!=='en'&&language!=='hi';
@@ -13,6 +15,7 @@ const categories=t=>({support:t.strengths,focus:t.growth,varies:t.sometimes});
 export function localizedHomeMarkup(language){
  const t=siteCopy(language),n=narrative(language),f=numbers(language),locale=questionnaireLocale(language);
  const start=`<button type="button" class="mh-primary" data-action="begin">${esc(t.start)}</button>`;
+ if(language==='zh')return `<div class="in-home in-new-home locale-home zh-current-home">${mindTopicExplorerMarkup('zh',{intro:`<div class="in-hero-copy"><p class="in-eyebrow"><span></span>花一点时间，了解自己的内心</p><h1 id="in-hero-title">你的内心<br><span>感觉怎么样？</span></h1><p class="in-lead">${esc(n.intro)}</p><div class="in-hero-quick-start"><div class="in-hero-cta-row">${start}<a class="in-hero-sample" href="${languageHref('/report-preview',language)}">${esc(t.sample)} ↗</a></div><p>36 个问题 · 约 8–12 分钟 · 免费报告</p><p class="in-privacy-note">${esc(n.saved)} <a href="${languageHref('/privacy',language)}">${esc(t.privacy)} ↗</a></p></div></div>`,visual:`<div class="in-hero-thoughts" id="thought-waves">${thoughtWavesMarkup('zh','in-hero-title')}</div>`,actions:`<div class="in-hero-actions">${start}</div><p class="in-hero-meta"><span>约 8–12 分钟</span><span>无需登录即可开始</span><span>免费报告</span></p>`})}${communityStatsMarkup(language)}<section class="in-report-section" id="mh-report-preview"><div class="in-section-heading"><h2>你的内心世界。<br><span>看得更清楚一些。</span></h2><p>了解你的优势，发现可以继续探索的方向。</p></div><div class="in-report-workspace"><div class="in-paper-head"><strong>${esc(t.sample)}</strong><a class="in-sample-badge" href="${languageHref('/report-preview',language)}">查看报告 ↗</a></div><div class="zh-report-overview"><p>一张完整的图景，来自每一个回答。</p><div class="locale-tiles">${summaryTiles(reportSnapshot(sampleProfiles.everyday.answers).counts,t,f)}</div><small>虚构示例 · 回答数量，不是健康评分</small></div><div class="in-preview-footer"><a class="in-sample-report-link" href="${languageHref('/report-preview',language)}">查看完整示例报告 ↗</a>${start}</div></div></section><div data-home-testimonials></div><p class="in-charity-label">${esc(secondaryCopy(language).charity)}</p><section class="locale-section"><h2>${esc(t.areas)}</h2><ol class="locale-dimensions">${locale.dimensions.map(name=>`<li>${esc(name)}</li>`).join('')}</ol></section><section class="locale-section"><h2>${esc(t.how)}</h2><p>${esc(n.saved)}</p><p>${esc(n.compatible)}</p><p>${esc(n.limits)}</p>${start}</section></div>`;
  return `<div class="in-home in-new-home locale-home"><section class="in-hero">
  <div class="in-hero-copy"><h1>${esc(n.headline)}</h1><p class="in-lead">${esc(n.intro)}</p>
  <div class="in-hero-actions">${start}<a class="in-secondary" href="${languageHref('/report-preview',language)}">${esc(t.sample)}</a></div>
