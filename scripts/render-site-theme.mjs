@@ -18,7 +18,8 @@ export function applySiteTheme(html){
 export async function renderSiteTheme(){
  let count=0;
  for(const file of await readdir(new URL('../dist/',import.meta.url))){
-  if(!file.endsWith('.html'))continue;
+  // Checkout already includes the shared palette. Keep external fonts and widgets off it.
+  if(!file.endsWith('.html')||file==='checkout.html')continue;
   const path=new URL('../dist/'+file,import.meta.url),html=await readFile(path,'utf8');
   await writeFile(path,applySiteTheme(html));count++;
  }

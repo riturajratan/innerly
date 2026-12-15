@@ -6,7 +6,7 @@ const pending=new Map();
 export function loadExtendedCopy(language){
  if(!Object.hasOwn(questionLocales,language))return Promise.resolve(null);
  if(!pending.has(language)){
-  pending.set(language,import(`./extended-copy/${language}.mjs?v=1`).then(({default:copy})=>{
+  pending.set(language,import(`./extended-copy/${language}.mjs?v=2`).then(({default:copy})=>{
    copyByLanguage.set(language,copy);
    return copy;
   }).catch(()=>{
