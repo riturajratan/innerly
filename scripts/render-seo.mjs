@@ -9,6 +9,7 @@ const pages={
  'faq.html':{path:'/faq',title:'Check-In, Reports & Privacy FAQs | Know Your Mind',description:'Answers about the free Know Your Mind check-in, Google and email sign-in, saved reports, languages, privacy and comparing your responses.'},
  'report-preview.html':{path:'/report-preview',title:'Sample Self-Reflection Report | Know Your Mind',description:'Explore a fictional Know Your Mind report across six areas: self-awareness, thinking, emotions, decisions, relationships and resilience.'},
  'privacy.html':{path:'/privacy',title:'Privacy Policy | Know Your Mind',description:'How Know Your Mind handles on-device check-ins, optional encrypted account reports, sign-in, signup notifications and optional analytics.'},
+ 'refund.html':{path:'/refund',title:'Refund and Cancellation Policy | Know Your Mind',description:'How to request a refund or cancel a Know Your Mind subscription purchased through Paddle.'},
  'terms.html':{path:'/terms',title:'Terms of Use | Know Your Mind',description:'Read the terms for Know Your Mind’s self-reflection tools, reports and accounts, including the limits of this non-diagnostic wellbeing tool.'},
 };
 for(const guide of guides)pages[guide.path.slice(1)+'.html']=guide;
