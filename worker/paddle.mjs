@@ -1,25 +1,61 @@
 import {bodyText, fail, id, objectFields, validWebhook} from './security.mjs';
 
-const catalog = {
+const liveCatalog = {
   report: {priceId:'pri_01m9x0c201yxd7gmsq38eshz35', cents:'100', interval:null},
   monthly: {priceId:'pri_01m9x0amqw4znw3b730ys9rsnm', cents:'200', interval:'month'},
   yearly: {priceId:'pri_01m9x0b4xg2yvm9w90aq9ae60w', cents:'1900', interval:'year'},
 };
 
-export async function paddleAccess(db, userId, reportId, now) {
+const production = 'https://knowyourmind.ai';
+
+function settings(env) {
+  const mode = env.PADDLE_ENVIRONMENT ?? 'live';
+  if (mode === 'live' && env.APP_ORIGIN === production && env.PADDLE_WEBHOOK_SECRET) {
+    return {mode, catalog:liveCatalog, secret:env.PADDLE_WEBHOOK_SECRET};
+  }
+  // Test credentials belong to a separate Worker with a test Clerk instance and D1.
+  if (mode !== 'sandbox' || !/^https:\/\/[a-z0-9.-]+$/.test(env.APP_ORIGIN) ||
+      [production,'https://www.knowyourmind.ai'].includes(env.APP_ORIGIN) ||
+      !env.CLERK_PUBLISHABLE_KEY?.startsWith('pk_test_') || env.PADDLE_WEBHOOK_SECRET ||
+      !env.PADDLE_SANDBOX_WEBHOOK_SECRET || !/^test_[a-zA-Z0-9_-]+$/.test(env.PADDLE_SANDBOX_CLIENT_TOKEN)) return null;
+  const used = new Set(Object.values(liveCatalog).map(p=>p.priceId));
+  const catalog = {};
+  for (const [key,plan] of Object.entries(liveCatalog)) {
+    const priceId = env['PADDLE_SANDBOX_PRICE_'+key.toUpperCase()];
+    if (!/^pri_[a-z0-9]{26}$/.test(priceId) || used.has(priceId)) return null;
+    used.add(priceId);
+    catalog[key] = {...plan,priceId};
+  }
+  return {mode,catalog,secret:env.PADDLE_SANDBOX_WEBHOOK_SECRET};
+}
+
+export function paddleConfig(env) {
+  const config = settings(env);
+  if (!config || env.PADDLE_CHECKOUT_ENABLED !== 'true') return {enabled:false};
+  return {enabled:true,environment:config.mode,origin:env.APP_ORIGIN,
+    ...(config.mode==='sandbox' ? {clientToken:env.PADDLE_SANDBOX_CLIENT_TOKEN} : {})};
+}
+
+export async function paddleAccess(env, userId, reportId, now) {
+  const config = settings(env);
+  if (!config) return {active:false};
+  const {DB:db} = env;
+  const prices = Object.values(config.catalog).map(p=>p.priceId);
   const row = await db.prepare(`SELECT c.plan, r.period_end AS validUntil
     FROM paddle_checkouts c JOIN paddle_receipts r ON r.checkout_id=c.id
     LEFT JOIN paddle_subscription_state s ON s.subscription_id=r.subscription_id
     LEFT JOIN paddle_reversals a ON a.transaction_id=r.transaction_id
-    WHERE c.user_id=? AND a.transaction_id IS NULL AND
+    WHERE c.user_id=? AND r.price_id IN (?,?,?) AND a.transaction_id IS NULL AND
       ((c.plan='report' AND c.report_id=?) OR
        (c.plan IN ('monthly','yearly') AND s.status='active' AND r.period_start<=? AND r.period_end>?))
-    ORDER BY r.period_end DESC LIMIT 1`).bind(userId,reportId||null,now,now).first();
+    ORDER BY r.period_end DESC LIMIT 1`).bind(userId,...prices,reportId||null,now,now).first();
   return row ? {active:true,plan:row.plan,validUntil:row.validUntil} : {active:false};
 }
 
 export async function paddleCheckout(env, userId, input, now) {
-  if (env.PADDLE_CHECKOUT_ENABLED !== 'true' || !env.PADDLE_WEBHOOK_SECRET) fail(503,'checkout_not_enabled');
+  const config = settings(env);
+  if (env.PADDLE_CHECKOUT_ENABLED !== 'true' || !config) fail(503,'checkout_not_enabled');
+  const {catalog} = config;
   objectFields(input,['plan','reportId']);
   const {plan, reportId} = input;
   if (typeof plan !== 'string' || !Object.hasOwn(catalog,plan)) fail(400,'invalid_plan');
@@ -27,7 +63,7 @@ export async function paddleCheckout(env, userId, input, now) {
     if (!id(reportId) || !await env.DB.prepare('SELECT id FROM assessments WHERE user_id=? AND id=?')
       .bind(userId,reportId).first()) fail(404,'report_not_found');
   } else if (reportId !== undefined) fail(400,'unexpected_report');
-  if ((await paddleAccess(env.DB,userId,reportId,now)).active) fail(409,'already_purchased');
+  if ((await paddleAccess(env,userId,reportId,now)).active) fail(409,'already_purchased');
   const checkoutId = crypto.randomUUID();
   await env.DB.prepare('INSERT INTO paddle_checkouts(id,user_id,report_id,plan,created_at) VALUES (?,?,?,?,?)')
     .bind(checkoutId,userId,reportId||null,plan,now).run();
@@ -55,7 +91,7 @@ const transactionId = value => /^txn_[a-z0-9]{26}$/.test(value);
 const subscriptionId = value => /^sub_[a-z0-9]{26}$/.test(value);
 const seconds = value => Math.floor(Date.parse(value)/1000);
 
-async function recordReceipt(db, data, eventId, occurred) {
+async function recordReceipt(db, data, eventId, occurred, catalog) {
   const checkoutId = data.custom_data?.checkout_id;
   if (!id(checkoutId)) return;
   const order = await db.prepare('SELECT plan FROM paddle_checkouts WHERE id=?').bind(checkoutId).first();
@@ -83,13 +119,14 @@ async function recordReceipt(db, data, eventId, occurred) {
 }
 
 export async function paddleWebhook(request, env, now) {
-  const event = await signedEvent(request,env.PADDLE_WEBHOOK_SECRET,now);
+  const config = settings(env);
+  const event = await signedEvent(request,config?.secret,now);
   const {event_id:eventId,event_type:type,occurred_at,data} = event || {};
   const occurred=Date.parse(occurred_at);
   if (!/^evt_[a-z0-9]{26}$/.test(eventId) || !data || !Number.isFinite(occurred)) fail(400,'invalid_event');
   const db=env.DB;
   if (type==='transaction.completed') {
-    await recordReceipt(db,data,eventId,occurred);
+    await recordReceipt(db,data,eventId,occurred,config.catalog);
   } else if (['subscription.created','subscription.updated','subscription.canceled','subscription.paused',
     'subscription.resumed','subscription.past_due','subscription.activated'].includes(type) && subscriptionId(data.id)) {
     // A scheduled cancellation remains active until Paddle reports cancellation.

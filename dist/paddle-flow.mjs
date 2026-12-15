@@ -1,0 +1,185 @@
+const production = 'https://knowyourmind.ai';
+const plans = {
+  report: 'One report · $1 USD once',
+  monthly: 'Monthly · $2 USD per month',
+  yearly: 'Yearly · $19 USD per year'
+};
+
+export function checkoutRoute(url, config) {
+  if (config?.enabled !== true || config.origin !== url.origin || url.hash) return null;
+  if (config.environment === 'sandbox') {
+    if (url.origin === production || !/^test_[a-zA-Z0-9_-]+$/.test(config.clientToken)) return null;
+  } else if (config.environment !== 'live' || url.origin !== production) return null;
+  if (!url.search) return 'choose';
+  if (url.searchParams.size !== 1) return null;
+  const plan = url.searchParams.get('plan');
+  if (Object.hasOwn(plans,plan)) return plan;
+  return /^txn_[a-z0-9]{26}$/.test(url.searchParams.get('_ptxn')) ? 'transaction' : null;
+}
+
+// A browser event is only a prompt to check the signed receipts on the server.
+export function checkoutSession({paddle,api,notify,wait=ms=>new Promise(resolve=>setTimeout(resolve,ms))}) {
+  let state='idle', reportId;
+  async function verify() {
+    state='checking';
+    notify(state);
+    for (const delay of [0,1000,2000,4000,8000]) {
+      if (delay) await wait(delay);
+      try {
+        const result=await api('/billing/paddle/access'+(reportId?'?report='+encodeURIComponent(reportId):''));
+        if (result.active === true) { state='confirmed'; notify(state); return; }
+      } catch { break; }
+    }
+    state='pending';
+    notify(state);
+  }
+  return {
+    async open(input) {
+      if (state==='pending') return verify();
+      if (state!=='idle') return;
+      state='opening';
+      notify(state);
+      reportId=input.reportId;
+      try {
+        const {items,customData}=await api('/billing/paddle/checkout','POST',input);
+        state='open';
+        paddle.Checkout.open({items,customData});
+      } catch(error) {
+        state='idle';
+        notify('error',error.message);
+      }
+    },
+    event({name}) {
+      if (state!=='open') return;
+      if (name==='checkout.completed') return verify();
+      if (name==='checkout.payment.failed') notify('declined');
+      if (name==='checkout.closed' || name==='checkout.error') {
+        state='idle';
+        notify('closed');
+      }
+    }
+  };
+}
+
+export async function showCheckout(win,doc,config,liveToken,loadPaddle) {
+  const href=win.location.href;
+  const route=checkoutRoute(new URL(href),config);
+  if (!route) return;
+  const title=doc.querySelector('h1'), status=doc.querySelector('main p'), back=doc.querySelector('main a');
+  const controls=doc.createElement('div');
+  back.before(controls);
+  back.className='';
+  const test=config.environment==='sandbox';
+  const prefix=test?'Test mode · ':'';
+  title.textContent=prefix+(plans[route] || (route==='transaction'?'Manage payment':'Choose a plan'));
+  status.textContent=test?'Only use Paddle test cards. No money will be charged.':'Loading secure checkout…';
+  if (route==='choose') {
+    if (!test) status.textContent='Prices are in US dollars. Taxes may apply.';
+    for (const [key,label] of Object.entries(plans)) {
+      const link=doc.createElement('a');
+      link.href='/checkout?plan='+key;
+      link.className='primary-button';
+      link.textContent=label;
+      controls.append(link);
+    }
+    return;
+  }
+  function initialize(paddle,eventCallback) {
+    if (win.location.href!==href) throw new Error('Checkout link changed.');
+    if (test) paddle.Environment.set('sandbox');
+    paddle.Initialize({token:test?config.clientToken:liveToken,eventCallback});
+  }
+  if (route==='transaction') {
+    initialize(await loadPaddle(),({name})=>{
+      if (name==='checkout.completed') status.textContent='Paddle has received your details. Check your email for confirmation.';
+      if (name==='checkout.error') status.textContent='Unable to open this payment link. Please request a new one.';
+    });
+    return;
+  }
+  const [{createClerkAuth},{clerkPublishableKey},{createCloudApi}]=await Promise.all([
+    import('./clerk-auth.mjs'),import('./auth-config.mjs'),import('./cloud-api.mjs')
+  ]);
+  const auth=createClerkAuth({publishableKey:clerkPublishableKey,window:win,document:doc});
+  await auth.ready();
+  const button=doc.createElement('button');
+  button.type='button';
+  button.className='primary-button';
+  controls.append(button);
+  const owner=auth.state.user?.id;
+  if (!owner) {
+    status.textContent='Sign in to connect the purchase to your account.';
+    button.textContent='Sign in';
+    button.onclick=()=>auth.signIn('en');
+    return;
+  }
+  const cloud=createCloudApi({getToken:()=>auth.getToken(),getUserId:()=>auth.state.user?.id});
+  const api=(...args)=>{
+    if (auth.state.user?.id!==owner) throw new Error('Your account changed. Please reload.');
+    return cloud(...args);
+  };
+  button.disabled=true;
+  button.textContent='Loading checkout…';
+  let select;
+  if (route==='report') {
+    const {reports,nextCursor}=await api('/reports');
+    if (!reports.length) {
+      status.textContent='Save a check-in to your account before choosing a report.';
+      button.remove();
+      return;
+    }
+    select=doc.createElement('select');
+    select.setAttribute('aria-label','Choose a saved report');
+    function appendPage(rows) {
+      for (const report of rows.sort((a,b)=>b.assessedAt.localeCompare(a.assessedAt))) {
+        const option=doc.createElement('option');
+        option.value=report.id;
+        option.textContent=new Date(report.assessedAt).toLocaleString()+' · '+report.language.toUpperCase();
+        select.append(option);
+      }
+    }
+    appendPage(reports);
+    button.before(select);
+    if (nextCursor) {
+      let cursor=nextCursor;
+      const more=doc.createElement('button');
+      more.type='button';
+      more.textContent='Show more reports';
+      more.onclick=async()=>{
+        more.disabled=true;
+        try {
+          const page=await api('/reports?cursor='+encodeURIComponent(cursor));
+          appendPage(page.reports);
+          cursor=page.nextCursor;
+          if (!cursor) more.remove();
+        } catch { more.textContent='Try loading more reports again'; }
+        finally { more.disabled=false; }
+      };
+      button.before(more);
+    }
+  }
+  const paddle=await loadPaddle();
+  const action=test?'Open test checkout':'Continue to Paddle';
+  const messages={
+    opening:'Preparing checkout…',declined:'Payment declined. Try another card in Paddle.',
+    closed:'Checkout closed. No access was added here.',checking:'Checking payment with our server…',
+    pending:'Payment confirmation is pending. Check again before starting another purchase.',
+    confirmed:'Payment verified. Your report access is ready.'
+  };
+  const session=checkoutSession({paddle,api,notify(state,reason){
+    status.textContent=messages[state] || reason || 'Checkout could not be opened.';
+    button.disabled=!['pending','closed','error'].includes(state);
+    button.textContent=state==='pending'?'Check payment status':action;
+    if (select) select.disabled=button.disabled || state==='pending';
+    if (state==='confirmed') {
+      controls.replaceChildren();
+      back.textContent='View my reports';
+      back.href='/?view=history';
+      back.className='primary-button';
+    }
+  }});
+  initialize(paddle,session.event);
+  status.textContent=(test?'Test cards only. ':'')+(select?'Choose a saved report for this one-time payment.':'Renews automatically until cancelled.')+' Applicable taxes appear in checkout.';
+  button.textContent=action;
+  button.disabled=false;
+  button.onclick=()=>session.open(select?{plan:route,reportId:select.value}:{plan:route});
+}

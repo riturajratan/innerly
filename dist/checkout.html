@@ -17,6 +17,10 @@
     p{margin:1rem 0 1.6rem}a{color:inherit;text-underline-offset:.2em}
     .primary-button{display:inline-block;padding:.75rem 1.4rem;background:#365949;color:white;border-radius:2rem;font-weight:600;text-decoration:none}
     .primary-button:hover{background:#233e35}
+    main>div:not([role]){display:grid;gap:.75rem;margin-bottom:1.25rem}
+    button,select{font:inherit;cursor:pointer;border:0}
+    select{width:100%;padding:.7rem;border:1px solid #a8b6af;border-radius:.65rem;background:white;color:inherit}
+    button:disabled{cursor:wait;opacity:.6}
     footer{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem 1.25rem;font-size:.9rem}
   </style>
 </head>
@@ -35,6 +39,6 @@
       <a href="/privacy">Privacy</a><a href="mailto:riturajratan@maddyzone.com">Get help</a>
     </footer>
   </div>
-  <script type="module" src="/checkout.mjs?v=1"></script>
+  <script type="module" src="/checkout.mjs?v=2"></script>
 </body>
 </html>

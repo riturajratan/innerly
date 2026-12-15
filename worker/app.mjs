@@ -8,7 +8,7 @@ import { clerkConfig } from '../dist/clerk-config.mjs';
 import { authenticate, HttpError, fail, jsonBody, objectFields, id, seconds, encryptReport, decryptReport, digest, rateLimit } from './security.mjs';
 import { publicPlans, billingReady, billingStatus, requireSubscription, razorpay, createSubscription, refreshSubscription, cancelSubscription, webhook } from './billing.mjs';
 import { signupWebhook } from './signup-notifications.mjs';
-import { paddleCheckout, paddleWebhook, paddleAccess } from './paddle.mjs';
+import { paddleCheckout, paddleWebhook, paddleAccess, paddleConfig } from './paddle.mjs';
 import { incrementCheckinTotal, readCheckinTotals, recordCheckinPresence, readPublicCheckinStats, clearInactiveCheckins } from './checkin-metrics.mjs';
 
 const languages = new Set(['en','hi','zh','es','fr','ar','bn','pt','ru','ur','id','de','ja','mr','te','tr','ta','vi','ko','it']);
@@ -76,6 +76,7 @@ export function createApp({ authenticateUser = authenticate, fetcher = fetch, no
         if (request.method === 'GET' && path === '/api/config') return json({
           loginEnabled: !!(env.CLERK_PUBLISHABLE_KEY && env.CLERK_ISSUER && env.CLERK_JWT_KEY),
           cloudEnabled: !!(env.DB && env.REPORT_ENCRYPTION_KEY), billingEnabled: billingReady(env),
+          paddle: paddleConfig(env),
           cloudAccess: env.CLOUD_REPORTS_ACCESS === 'free' ? 'free' : 'subscription',
           consentVersion: CONSENT_VERSION, plans: publicPlans(env),
         });
@@ -120,7 +121,9 @@ export function createApp({ authenticateUser = authenticate, fetcher = fetch, no
         const adminPhoto=path.match(/^\/api\/admin\/feedback-photo\/([A-Za-z0-9_-]{8,100})$/);
         if(adminPhoto&&request.method==='GET')return await adminFeedbackPhoto(env,userId,adminPhoto[1]);
         if(path==='/api/admin/feedback')return json(await feedbackAdmin(request,env,userId,timestamp));
-        if (path.startsWith('/api/billing/')) await rateLimit(env.DB, `billing:${userId}`, timestamp, 6);
+        if (path === '/api/billing/paddle/access' && request.method === 'GET') {
+          await rateLimit(env.DB, `paddle-read:${userId}`, timestamp, 30);
+        } else if (path.startsWith('/api/billing/')) await rateLimit(env.DB, `billing:${userId}`, timestamp, 6);
         await env.DB.prepare('INSERT OR IGNORE INTO users(id,created_at) VALUES (?,?)').bind(userId, timestamp).run();
         if(path==='/api/draft'&&['GET','PUT','DELETE'].includes(request.method))return json(await draftRequest(request,env,userId,timestamp));
         if (path === '/api/me' && request.method === 'GET') return json({ userId, feedbackAdmin:isFeedbackAdmin(env,userId), billing: await billingStatus(env.DB, userId, timestamp) });
@@ -130,7 +133,7 @@ export function createApp({ authenticateUser = authenticate, fetcher = fetch, no
         if (path === '/api/billing/paddle/access' && request.method === 'GET') {
           const reportId = new URL(request.url).searchParams.get('report');
           if (reportId) await ownedReport(env.DB, userId, reportId);
-          return json(await paddleAccess(env.DB, userId, reportId, timestamp));
+          return json(await paddleAccess(env, userId, reportId, timestamp));
         }
         if (path === '/api/billing/subscriptions' && request.method === 'POST') return json(await createSubscription(env.DB, userId, await jsonBody(request), env, timestamp, provider), 201);
         const subscription = path.match(/^\/api\/billing\/subscriptions\/([A-Za-z0-9_-]{8,100})\/(refresh|cancel)$/);

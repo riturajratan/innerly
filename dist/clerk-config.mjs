@@ -24,6 +24,12 @@ export function authReturnUrl(href, language = 'en') {
   const source=new URL(href);
   const url = new URL(/^\/admin(?:\.html)?$/.test(source.pathname)?'/admin':'./', href);
   if (!['http:', 'https:'].includes(url.protocol)) throw new Error('Invalid app origin.');
+  const plan=source.searchParams.get('plan');
+  if (source.pathname==='/checkout' && ['monthly','yearly','report'].includes(plan)) {
+    url.pathname='/checkout';
+    url.searchParams.set('plan',plan);
+    return url.href;
+  }
   url.searchParams.set('lang', /^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(language) ? language : 'en');
   return url.href;
 }

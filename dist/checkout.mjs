@@ -15,4 +15,22 @@ export function prepareCheckout(win, doc) {
   doc.head.append(script);
 }
 
-if (typeof window !== 'undefined') prepareCheckout(window, document);
+async function start() {
+  const result=await fetch('/api/config',{cache:'no-store'});
+  const config=result.ok && (await result.json()).paddle;
+  if (!config?.enabled) return prepareCheckout(window,document);
+  const {showCheckout}=await import('./paddle-flow.mjs');
+  await showCheckout(window,document,config,clientToken,()=>new Promise((resolve,reject)=>{
+    const script=document.createElement('script');
+    script.src='https://cdn.paddle.com/paddle/v2/paddle.js';
+    script.onload=()=>resolve(window.Paddle);
+    script.onerror=reject;
+    document.head.append(script);
+  }));
+}
+
+if (typeof window !== 'undefined') start().catch(()=>{
+  document.querySelector('main h1').textContent='Checkout is unavailable';
+  document.querySelector('main p').textContent='Please try again later or contact us for help.';
+  document.querySelector('main>div:not([role])')?.remove();
+});

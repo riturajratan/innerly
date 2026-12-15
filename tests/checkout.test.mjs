@@ -46,3 +46,53 @@ test('all published privacy pages name Paddle as the planned payment provider',(
   assert.equal(files.length,20);
   for(const file of files) assert.match(readFileSync(new URL(file,dist),'utf8'),/Paddle/,file);
 });
+
+import {checkoutRoute,checkoutSession} from '../dist/paddle-flow.mjs';
+import {authReturnUrl} from '../dist/clerk-config.mjs';
+
+test('checkout activation requires the correct environment, origin and one supported route',()=>{
+  const origin='https://sandbox.example.org';
+  const sandbox={enabled:true,origin,environment:'sandbox',clientToken:'test_example'};
+  const route=(query,options={})=>checkoutRoute(new URL(origin+'/checkout'+query),{...sandbox,...options});
+  assert.equal(route('?plan=monthly'),'monthly');
+  assert.equal(route(''),'choose');
+  assert.equal(route('?_ptxn=txn_'+'a'.repeat(26)),'transaction');
+  for (const query of ['?plan=lifetime','?plan=yearly&price=1','?_ptxn=wrong','?plan=report#other']) assert.equal(route(query),null);
+  for (const invalid of [{enabled:false},{origin:'https://other.example'},{environment:'live'},{clientToken:'live_example'}]) {
+    assert.equal(route('?plan=report',invalid),null);
+  }
+  assert.equal(authReturnUrl(origin+'/checkout?plan=yearly&redirect=https://example.org&report=private'),origin+'/checkout?plan=yearly');
+});
+
+test('a double click opens once and a client success event cannot grant access',async()=>{
+  const states=[], opened=[];
+  const order={items:[{priceId:'server-price',quantity:1}],customData:{checkout_id:'opaque'}};
+  let paid=false, reads=0;
+  const session=checkoutSession({paddle:{Checkout:{open:opts=>opened.push(opts)}},notify:name=>states.push(name),
+    wait:async()=>{},api:async(path,method,input)=>{
+      if (method==='POST') {assert.deepEqual(input,{plan:'report',reportId:'private'});return order;}
+      assert.equal(path,'/billing/paddle/access?report=private');
+      reads++;
+      return {active:paid};
+    }});
+  const buy=()=>session.open({plan:'report',reportId:'private'});
+  await Promise.all([buy(),buy()]);
+  assert.deepEqual(opened,[order]);
+  const verifying=session.event({name:'checkout.completed',data:{active:true}});
+  session.event({name:'checkout.closed'});
+  await verifying;
+  assert.equal(reads,5);
+  assert.deepEqual(states,['opening','checking','pending']);
+  paid=true;
+  await buy();
+  assert.equal(states.at(-1),'confirmed');
+  assert.equal(opened.length,1);
+});
+
+test('declining and closing checkout never checks in a payment',async()=>{
+  const states=[];
+  const session=checkoutSession({api:async()=>({}),paddle:{Checkout:{open(){}}},notify:name=>states.push(name)});
+  await session.open({plan:'monthly'});
+  for (const name of ['checkout.payment.failed','checkout.closed','checkout.completed']) await session.event({name});
+  assert.deepEqual(states,['opening','declined','closed']);
+});

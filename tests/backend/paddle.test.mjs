@@ -101,3 +101,51 @@ for(const [plan,interval] of [['monthly','month'],['yearly','year']]){
     assert.equal((await access(env)).active,false);
   });
 }
+
+function sandbox() {
+  return {...environment(),APP_ORIGIN:'https://sandbox.example.org',PADDLE_ENVIRONMENT:'sandbox',
+    PADDLE_CHECKOUT_ENABLED:'true',PADDLE_SANDBOX_WEBHOOK_SECRET:'sandbox-only',
+    PADDLE_SANDBOX_CLIENT_TOKEN:'test_public',PADDLE_SANDBOX_PRICE_MONTHLY:key('pri'),
+    PADDLE_SANDBOX_PRICE_YEARLY:key('pri'),PADDLE_SANDBOX_PRICE_REPORT:key('pri')};
+}
+test('sandbox uses separate credentials, prices and access even with an accidentally shared DB',async()=>{
+  const env=sandbox();
+  const config=async e=>(await (await app.fetch(request('/api/config'),e)).json()).paddle;
+  assert.deepEqual(await config(env),{enabled:true,environment:'sandbox',origin:env.APP_ORIGIN,clientToken:'test_public'});
+  const live=envForTest();
+  const liveOrder=await (await post(live,{plan:'monthly'})).json();
+  for(const change of [{PADDLE_ENVIRONMENT:'typo'},{APP_ORIGIN:live.APP_ORIGIN},{PADDLE_SANDBOX_CLIENT_TOKEN:'live_example'},
+    {PADDLE_WEBHOOK_SECRET:'live-secret'},{PADDLE_SANDBOX_WEBHOOK_SECRET:''},{CLERK_PUBLISHABLE_KEY:'pk_live_example'},
+    {PADDLE_SANDBOX_PRICE_REPORT:env.PADDLE_SANDBOX_PRICE_YEARLY},{PADDLE_SANDBOX_PRICE_MONTHLY:liveOrder.items[0].priceId}]){
+    const bad={...env,...change};
+    assert.deepEqual(await config(bad),{enabled:false});
+  }
+  const order=await (await post(env,{plan:'monthly'})).json();
+  assert.equal(order.items[0].priceId,env.PADDLE_SANDBOX_PRICE_MONTHLY);
+  const msg=paid(order,'month');
+  assert.equal((await send(env,msg)).status,401);
+  const options={secret:'sandbox-only'};
+  await send(env,event('subscription.created',{id:msg.data.subscription_id,status:'active'}),options);
+  await send(env,msg,options);
+  assert.equal((await access(env)).active,true);
+  assert.equal((await access({...live,DB:env.DB})).active,false);
+});
+
+test('declines never grant access and only a captured renewal extends the paid period',async()=>{
+  const env=envForTest(), order=await (await post(env,{plan:'yearly'})).json();
+  const first=paid(order,'year'),id=first.data.subscription_id;
+  await send(env,event('subscription.created',{id,status:'active'}));
+  await send(env,event('transaction.payment_failed',{...first.data,status:'past_due'}));
+  assert.equal((await access(env)).active,false);
+  await send(env,first);
+  const renewal=paid(order,'year');
+  renewal.data.subscription_id=id;
+  renewal.data.billing_period={starts_at:iso(300),ends_at:iso(600)};
+  const later=createApp({now:()=>timestamp+301,authenticateUser:async()=>'user_Alice'});
+  const renewed=async()=> (await (await later.fetch(request('/api/billing/paddle/access'),env)).json()).active;
+  assert.equal(await renewed(),false);
+  await send(env,renewal);
+  assert.equal(await renewed(),true);
+  await send(env,event('subscription.updated',{id,status:'past_due'},1));
+  assert.equal(await renewed(),false);
+});
