@@ -11,10 +11,11 @@ import {createCheckinSync} from './checkin-sync.mjs';
 import {countCheckin} from './analytics.mjs?v=languages-1';
 import {mountCommunityStats,pulseCheckinActivity} from './community-stats.mjs?v=compact-2';
 import {mountActivityNotice} from './activity-notice.mjs?v=12';
-import {createCloudApi} from './cloud-api.mjs?v=2';
+import {createCloudApi} from './cloud-api.mjs?v=3';
 import {createAccountReportStore} from './account-report-store.mjs?v=1';
 import {accountHistoryMarkup} from './report-history-view.mjs?v=six-areas-1';
-import {createReportExporter} from './report-export.mjs?v=six-areas-1';
+import {createReportExporter} from './report-export.mjs?v=paid-1';
+import {downloadAccess,purchaseOptions} from './report-purchase.mjs';
 import {openReportShare,shareReportMarkup} from './report-share.mjs?v=six-areas-1';
 import {icon} from './report-concept-view.mjs?v=highlights-1';
 import {mountThoughtWaves} from './planning.mjs?v=focus-2';
@@ -280,11 +281,47 @@ function recordAnswer(i,value){
  if(wasAnswered||!pointerInput)return;
  guideTimer=setTimeout(()=>{if(view==='quiz'&&activeQuizQuestion===i&&i<QUESTION_TOTAL-1)nextQuizQuestion(i);},paused||reduce.matches?120:440);
 }
+async function openReportPDF(button){
+ const target=report,owner=auth.state.user?.id;
+ const current=()=>view==='report'&&target===report&&owner===auth.state.user?.id;
+ const free=()=>{if(current()&&!reportExporter.open(button))window.print();};
+ if(reportDemo||!isWorkbookVersion(target?.version))return free();
+ const config=await cloudConfiguration;
+ if(!current())return;
+ await downloadAccess({api:cloudApi,config,report:target,free,
+  unavailable:message=>{if(current())showDialog('<h2>PDF unavailable</h2><p>'+esc(message)+'</p>');},
+  paid:load=>{if(current())reportExporter.open(button,async mode=>{
+    if(!current())throw new Error('Please reopen the report.');
+    const result=await load(mode);
+    if(!current())throw new Error('Please reopen the report.');
+    return result;
+  });},
+  save:()=>{
+   if(!current())return;
+   if(!owner)return requestAccount();
+   showDialog('<h2>Save this report first</h2><p>Save an encrypted copy of your answers in your account to connect your PDF purchase to this report. You can delete it from My reports.</p><button class="mh-primary" id="save-for-pdf">Save and continue</button>');
+   dialog.querySelector('#save-for-pdf').onclick=async()=>{
+    closeDialog();
+    if(!current())return;
+    await saveAccountReport(target);
+    if(report?.cloudId&&report.clientId===target.id&&owner===auth.state.user?.id)openReportPDF(button);
+   };
+  },
+  offer:()=>{
+   if(!current())return;
+   showDialog(purchaseOptions(target.cloudId,language));
+   dialog.querySelector('a[href="/checkout?plan=report"]').onclick=()=>{
+    try{sessionStorage.setItem('kym-print-selection',target.cloudId);}catch{}
+   };
+  }
+ });
+}
 function unlockReportPreview(){
  if(!isWorkbookVersion(report?.version))return;
  previewUnlockedReports.add(report.id);view='report';render();
 }
 function showReportOffer(){
+ if(cloudConfig?.paddle?.enabled){openReportPDF(document.activeElement);return;}
  showDialog(`<h2>${say(language,'Your full report · $1','आपकी पूरी report · $1')}</h2><p>${say(language,'One-time payment for this report. No recurring subscription.','इस report के लिए एक बार भुगतान। कोई recurring subscription नहीं।')}</p><p>${say(language,'Payments are coming soon. You can explore and download your full report for free during this preview.','भुगतान जल्द शुरू होंगे। इस preview में आप पूरी report मुफ़्त देख और डाउनलोड कर सकते हैं।')}</p><div class="mh-account-actions"><button class="mh-primary" id="wb-free-preview">${say(language,'Open my free preview','मेरा मुफ़्त preview खोलें')}</button></div>`);
  dialog.querySelector('#wb-free-preview').onclick=()=>{closeDialog();unlockReportPreview();};
 }
@@ -335,6 +372,7 @@ function updateAuthHeader(state){
    if(report?.cloudId){report=null;answers=Array(QUESTION_TOTAL).fill(null);view='history';closeDialog();}
    comparisonSelection={};cloudStatus='';cloudSaving=false;accountReports.setUser(next);checkinSync.setUser(next);
    if(next)accountReports.load();
+   for(const popup of document.querySelectorAll('.report-export-host,.report-export-dialog'))popup.close();
   }
  }
  const button=document.querySelector('#mh-auth');if(!button)return;
@@ -360,6 +398,7 @@ async function openAccount(){
   dialog.querySelector('#mh-account-manage').onclick=async()=>{closeDialog();try{await auth.profile();}catch{authError();}};
   dialog.querySelector('#mh-account-out').onclick=async()=>{closeDialog();try{await auth.signOut(language);}catch{authError();}};
   const accountActions=dialog.querySelector('.mh-account-actions');
+  if(cloudConfig?.paddle?.enabled)accountActions.insertAdjacentHTML('beforeend','<a href="https://paddle.net/" class="mh-secondary" target="_blank" rel="noopener noreferrer">Manage Paddle purchases</a>');
   cloudApi('/me').then(me=>{
    if(me.feedbackAdmin!==true||me.userId!==user.id||auth.state.user?.id!==user.id||!accountActions.isConnected||!dialog.open)return;
    const link=document.createElement('a');link.id='mh-account-admin';link.className='mh-secondary';link.href='/admin';link.textContent=extendedText(language,'Feedback admin','Feedback एडमिन');
@@ -453,11 +492,20 @@ app.addEventListener('click',e=>{
  switch(button.dataset.action){case'dimension-overview':{const target=app.querySelector(`[data-infographic][data-workbook-dimension="${reportSelection.dimension}"]`);target?.focus({preventScroll:true});target?.scrollIntoView({behavior:motion(),block:'center'});break;}case'report-offer':showReportOffer();break;case'unlock-preview':unlockReportPreview();break;case'begin':begin();break;case'new-test':newTest();break;case'history':goHistory();break;case'home':view='home';render();break;case'resume':resume();break;case'break':takeBreak();break;case'chapter-continue':goToQuestion(activeChapter*6,'instant');break;case'previous-question':cancelGuide();goToQuestion(Math.max(0,activeQuizQuestion-1),'instant');break;case'next-question':cancelGuide();nextQuizQuestion(activeQuizQuestion);break;case'discard':discardDraft();break;case'review':reviewAnswers();break;case'unanswered':cancelGuide();goToQuestion(resumeQuestion(answers),'instant');break;case'finish':finish();break;case'preview':{const p=app.querySelector('#mh-report-preview');p.tabIndex=-1;p.focus({preventScroll:true});p.scrollIntoView({behavior:motion(),block:'start'});break;}case'save':saveReport();break;case'share-report':{
   const l=language;
   showDialog(shareReportMarkup(l));
-  openReportShare(dialog,app,{language:l,onPDF:()=>{closeDialog();if(!reportExporter.open(button))window.print();}});
+  openReportShare(dialog,app,{language:l,onPDF:()=>{closeDialog();openReportPDF(button);}});
   break;
- }case'print':if(!reportExporter.open(button))window.print();break;}
+ }case'print':openReportPDF(button);break;}
 });
 dialog.addEventListener('click',e=>{const jump=e.target.closest('[data-jump]');if(jump){closeDialog();goToQuestion(Number(jump.dataset.jump),'instant');return;}if(e.target.closest('[data-close]'))closeDialog();});dialog.addEventListener('cancel',()=>lastFocus?.focus?.());
+async function openPurchasedReport(id){
+ await auth.ready();
+ const owner=auth.state.user?.id;
+ if(!owner||view!=='history')return;
+ const row=await cloudApi('/reports/'+encodeURIComponent(id));
+ if(owner!==auth.state.user?.id||view!=='history'||row.id!==id)return;
+ report={...row,cloudId:id};view='report';render();
+ await openReportPDF(app.querySelector('[data-action="print"]'));
+}
 function goHome(){if(reportDemo){const next=new URL('./',location.href);next.searchParams.set('lang',language);location.assign(next.href);return;}view='home';render();}
 document.querySelector('#mh-home').onclick=goHome;document.querySelector('.mh-brand').onclick=e=>{e.preventDefault();goHome();};document.querySelector('#mh-history').onclick=goHistory;
 document.querySelector('#mh-auth').onclick=requestAccount;
@@ -488,7 +536,12 @@ mountActivityNotice();
 // Standalone pages use these public routes into the same report/account controls.
 if(!reportDemo&&!authReturn){
  const route=new URL(location.href);
- if(route.searchParams.get('view')==='history'){route.searchParams.delete('view');history.replaceState(null,'',route);goHistory();}
+ if(route.searchParams.get('view')==='history'){
+  route.searchParams.delete('view');history.replaceState(null,'',route);goHistory();
+  let purchased;
+  try{purchased=sessionStorage.getItem('kym-receipt-report');sessionStorage.removeItem('kym-receipt-report');}catch{}
+  if(purchased)openPurchasedReport(purchased).catch(()=>{});
+ }
  if(route.searchParams.get('new')==='1'){route.searchParams.delete('new');history.replaceState(null,'',route);newTest();}
  if(route.searchParams.get('account')==='1'){route.searchParams.delete('account');history.replaceState(null,'',route);requestAccount();}
 }

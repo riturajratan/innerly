@@ -96,3 +96,28 @@ test('declining and closing checkout never checks in a payment',async()=>{
   for (const name of ['checkout.payment.failed','checkout.closed','checkout.completed']) await session.event({name});
   assert.deepEqual(states,['opening','declined','closed']);
 });
+
+import {downloadAccess,purchaseOptions} from '../dist/report-purchase.mjs';
+
+test('private report checkout forwards only the server-selected discount and locks removal',async()=>{
+  const order={items:[{priceId:'report',quantity:1}],customData:{checkout_id:'test'},discountId:'dsc_private'};
+  const opened=[];
+  const session=checkoutSession({api:async()=>order,paddle:{Checkout:{open:value=>opened.push(value)}},notify(){}});
+  await session.open({plan:'report',reportId:'private'});
+  assert.deepEqual(opened,[{...order,settings:{allowDiscountRemoval:false,showAddDiscounts:false}}]);
+});
+
+test('download controls protect paid exports, including retries, without exposing the report in checkout links',async()=>{
+ const calls=[];
+ const config={paddle:{enabled:true}};
+ const options={config,report:{cloudId:'owned'},api:async path=>{calls.push(path);return {active:false};},
+  free:()=>'free',paid:load=>load('full'),offer:()=>'offer',unavailable:()=>'unavailable',save:()=>'save'};
+ assert.equal(await downloadAccess(options),'offer');
+ assert.equal(await downloadAccess({...options,report:{}}),'save');
+ assert.equal(await downloadAccess({...options,config:null}),'unavailable');
+ assert.equal(await downloadAccess({...options,config:{paddle:{enabled:false,launchTest:true}}}),'free');
+ assert.equal(await downloadAccess({...options,api:async path=>path.includes('/access')?{active:true}:path}),'/reports/owned/print?mode=full');
+ assert.equal(await downloadAccess({...options,api:async()=>{throw Error('offline')}}),'unavailable');
+ assert.doesNotMatch(purchaseOptions('privateReportId'),/privateReportId|lifetime/);
+ assert.equal(purchaseOptions('privateReportId').match(/checkout\?plan=/g).length,3);
+});

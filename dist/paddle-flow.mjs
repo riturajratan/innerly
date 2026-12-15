@@ -41,9 +41,11 @@ export function checkoutSession({paddle,api,notify,wait=ms=>new Promise(resolve=
       notify(state);
       reportId=input.reportId;
       try {
-        const {items,customData}=await api('/billing/paddle/checkout','POST',input);
+        const {items,customData,discountId}=await api('/billing/paddle/checkout','POST',input);
         state='open';
-        paddle.Checkout.open({items,customData});
+        paddle.Checkout.open({items,customData,...(discountId ? {
+          discountId,settings:{allowDiscountRemoval:false,showAddDiscounts:false}
+        } : {})});
       } catch(error) {
         state='idle';
         notify('error',error.message);
@@ -70,7 +72,7 @@ export async function showCheckout(win,doc,config,liveToken,loadPaddle) {
   back.before(controls);
   back.className='';
   const test=config.environment==='sandbox';
-  const prefix=test?'Test mode · ':'';
+  const prefix=config.launchTest?'Private launch check · ':test?'Test mode · ':'';
   title.textContent=prefix+(plans[route] || (route==='transaction'?'Manage payment':'Choose a plan'));
   status.textContent=test?'Only use Paddle test cards. No money will be charged.':'Loading secure checkout…';
   if (route==='choose') {
@@ -119,9 +121,15 @@ export async function showCheckout(win,doc,config,liveToken,loadPaddle) {
   };
   button.disabled=true;
   button.textContent='Loading checkout…';
+  if (config.launchTest && !(await api('/me')).paddleLaunchTester) {
+    title.textContent='Checkout is coming soon';
+    status.textContent='This account is still on the free preview.';
+    button.remove();
+    return;
+  }
   let select;
   if (route==='report') {
-    const {reports,nextCursor}=await api('/reports');
+    let {reports,nextCursor}=await api('/reports');
     if (!reports.length) {
       status.textContent='Save a check-in to your account before choosing a report.';
       button.remove();
@@ -138,6 +146,21 @@ export async function showCheckout(win,doc,config,liveToken,loadPaddle) {
       }
     }
     appendPage(reports);
+    let requested='';
+    try { requested=win.sessionStorage.getItem('kym-print-selection')||'';win.sessionStorage.removeItem('kym-print-selection'); } catch {}
+    if (requested) {
+      if (!reports.some(r=>r.id===requested)) {
+        let cursor=nextCursor;
+        while(cursor && ![...select.options].some(o=>o.value===requested)) {
+          const page=await api('/reports?cursor='+encodeURIComponent(cursor));
+          appendPage(page.reports);
+          cursor=page.nextCursor;
+        }
+        if (![...select.options].some(o=>o.value===requested)) throw new Error('Report no longer available.');
+        nextCursor=cursor;
+      }
+      select.value=requested;
+    }
     button.before(select);
     if (nextCursor) {
       let cursor=nextCursor;
@@ -158,7 +181,7 @@ export async function showCheckout(win,doc,config,liveToken,loadPaddle) {
     }
   }
   const paddle=await loadPaddle();
-  const action=test?'Open test checkout':'Continue to Paddle';
+  const action=config.launchTest?'Open $0 checkout':test?'Open test checkout':'Continue to Paddle';
   const messages={
     opening:'Preparing checkout…',declined:'Payment declined. Try another card in Paddle.',
     closed:'Checkout closed. No access was added here.',checking:'Checking payment with our server…',
@@ -172,13 +195,16 @@ export async function showCheckout(win,doc,config,liveToken,loadPaddle) {
     if (select) select.disabled=button.disabled || state==='pending';
     if (state==='confirmed') {
       controls.replaceChildren();
-      back.textContent='View my reports';
+      if (select) {
+        try { win.sessionStorage.setItem('kym-receipt-report',select.value); } catch {}
+      }
+      back.textContent=select?'Open my PDF':'View my reports';
       back.href='/?view=history';
       back.className='primary-button';
     }
   }});
   initialize(paddle,session.event);
-  status.textContent=(test?'Test cards only. ':'')+(select?'Choose a saved report for this one-time payment.':'Renews automatically until cancelled.')+' Applicable taxes appear in checkout.';
+  status.textContent=config.launchTest?'One report, no subscription. The private discount is applied automatically. Continue only if Paddle shows $0.':(test?'Test cards only. ':'')+(select?'Choose a saved report for this one-time payment.':'Renews automatically until cancelled.')+' Applicable taxes appear in checkout.';
   button.textContent=action;
   button.disabled=false;
   button.onclick=()=>session.open(select?{plan:route,reportId:select.value}:{plan:route});

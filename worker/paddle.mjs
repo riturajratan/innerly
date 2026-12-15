@@ -32,6 +32,9 @@ function settings(env) {
 export function paddleConfig(env) {
   const config = settings(env);
   if (!config || env.PADDLE_CHECKOUT_ENABLED !== 'true') return {enabled:false};
+  if (config.mode==='live' && env.PADDLE_LAUNCH_TEST_ONLY==='true') {
+    return {enabled:false,launchTest:true,environment:'live',origin:production};
+  }
   return {enabled:true,environment:config.mode,origin:env.APP_ORIGIN,
     ...(config.mode==='sandbox' ? {clientToken:env.PADDLE_SANDBOX_CLIENT_TOKEN} : {})};
 }
@@ -59,6 +62,9 @@ export async function paddleCheckout(env, userId, input, now) {
   objectFields(input,['plan','reportId']);
   const {plan, reportId} = input;
   if (typeof plan !== 'string' || !Object.hasOwn(catalog,plan)) fail(400,'invalid_plan');
+  const privateTest = config.mode==='live' && env.PADDLE_LAUNCH_TEST_ONLY==='true';
+  if (privateTest && (userId!==env.PADDLE_LAUNCH_USER_ID || plan!=='report' ||
+      !/^dsc_[a-z0-9]{26}$/.test(env.PADDLE_LAUNCH_DISCOUNT_ID))) fail(403,'launch_test_only');
   if (plan === 'report') {
     if (!id(reportId) || !await env.DB.prepare('SELECT id FROM assessments WHERE user_id=? AND id=?')
       .bind(userId,reportId).first()) fail(404,'report_not_found');
@@ -67,7 +73,8 @@ export async function paddleCheckout(env, userId, input, now) {
   const checkoutId = crypto.randomUUID();
   await env.DB.prepare('INSERT INTO paddle_checkouts(id,user_id,report_id,plan,created_at) VALUES (?,?,?,?,?)')
     .bind(checkoutId,userId,reportId||null,plan,now).run();
-  return {items:[{priceId:catalog[plan].priceId,quantity:1}],customData:{checkout_id:checkoutId}};
+  return {items:[{priceId:catalog[plan].priceId,quantity:1}],customData:{checkout_id:checkoutId},
+    ...(privateTest ? {discountId:env.PADDLE_LAUNCH_DISCOUNT_ID} : {})};
 }
 
 async function signedEvent(request, secret, now) {
@@ -91,19 +98,25 @@ const transactionId = value => /^txn_[a-z0-9]{26}$/.test(value);
 const subscriptionId = value => /^sub_[a-z0-9]{26}$/.test(value);
 const seconds = value => Math.floor(Date.parse(value)/1000);
 
-async function recordReceipt(db, data, eventId, occurred, catalog) {
+async function recordReceipt(env, data, eventId, occurred, catalog) {
+  const db=env.DB;
   const checkoutId = data.custom_data?.checkout_id;
   if (!id(checkoutId)) return;
-  const order = await db.prepare('SELECT plan FROM paddle_checkouts WHERE id=?').bind(checkoutId).first();
+  const order = await db.prepare('SELECT plan,user_id FROM paddle_checkouts WHERE id=?').bind(checkoutId).first();
   if (!order) return;
   const plan = catalog[order.plan];
   const item = Array.isArray(data.items) && data.items.length===1 && data.items[0];
   const price = item?.price;
   const total = data.details?.totals?.grand_total;
+  const launchTest=catalog===liveCatalog && env.PADDLE_LAUNCH_TEST_ONLY==='true' &&
+    order.user_id===env.PADDLE_LAUNCH_USER_ID && order.plan==='report' &&
+    /^dsc_[a-z0-9]{26}$/.test(env.PADDLE_LAUNCH_DISCOUNT_ID) && data.discount_id===env.PADDLE_LAUNCH_DISCOUNT_ID &&
+    total==='0' && data.details.totals.discount===plan.cents;
+  const captured=/^\d+$/.test(total) && Number(total)>=Number(plan.cents) &&
+    Array.isArray(data.payments) && data.payments.some(p=>p.status==='captured' && p.amount===total);
   if (!transactionId(data.id) || data.status!=='completed' || data.currency_code!=='USD' ||
       price?.id!==plan.priceId || item.quantity!==1 || price.unit_price?.amount!==plan.cents ||
-      price.unit_price.currency_code!=='USD' || !/^\d+$/.test(total) || Number(total)<Number(plan.cents) ||
-      !Array.isArray(data.payments) || !data.payments.some(p=>p.status==='captured' && p.amount===total)) return;
+      price.unit_price.currency_code!=='USD' || !(captured || launchTest)) return;
   let start=null, end=null;
   if (plan.interval) {
     if (!subscriptionId(data.subscription_id) || price.billing_cycle?.interval!==plan.interval ||
@@ -126,7 +139,7 @@ export async function paddleWebhook(request, env, now) {
   if (!/^evt_[a-z0-9]{26}$/.test(eventId) || !data || !Number.isFinite(occurred)) fail(400,'invalid_event');
   const db=env.DB;
   if (type==='transaction.completed') {
-    await recordReceipt(db,data,eventId,occurred,config.catalog);
+    await recordReceipt(env,data,eventId,occurred,config.catalog);
   } else if (['subscription.created','subscription.updated','subscription.canceled','subscription.paused',
     'subscription.resumed','subscription.past_due','subscription.activated'].includes(type) && subscriptionId(data.id)) {
     // A scheduled cancellation remains active until Paddle reports cancellation.

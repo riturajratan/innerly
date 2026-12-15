@@ -149,3 +149,51 @@ test('declines never grant access and only a captured renewal extends the paid p
   await send(env,event('subscription.updated',{id,status:'past_due'},1));
   assert.equal(await renewed(),false);
 });
+
+const printReport=(env,reportId,mode='full',user)=>app.fetch(request('/api/reports/'+reportId+'/print?mode='+mode,'GET',undefined,user),env);
+test('paid print renders only the owned, purchased report and rechecks refunds on each request',async()=>{
+  const env=envForTest(),reportId=await save(env),other=await save(env);
+  assert.equal((await printReport(env,reportId)).status,402);
+  const order=await (await post(env,{plan:'report',reportId})).json();
+  const msg=paid(order);
+  await send(env,msg);
+  const response=await printReport(env,reportId);
+  assert.equal(response.status,200);
+  assert.match(response.headers.get('Cache-Control'),/private, no-store/);
+  const doc=await response.json();
+  assert.match(doc.summary,/data-report-chart/);
+  assert.equal(doc.detail.match(/data-report-area-note/g).length,6);
+  assert.match(doc.detail,/Your 36 answers/);
+  assert.equal((await (await printReport(env,reportId,'consolidated')).json()).detail,'');
+  assert.equal((await printReport(env,reportId,'unknown')).status,400);
+  assert.equal((await printReport(env,other)).status,402);
+  assert.equal((await printReport(env,reportId,'full','user_Bob')).status,404);
+  await send(env,event('adjustment.created',{transaction_id:msg.data.id,action:'refund',type:'full',status:'approved'}));
+  assert.equal((await printReport(env,reportId)).status,402);
+  assert.equal((await app.fetch(request('/api/reports/'+reportId+'/export'),env)).status,200);
+});
+
+test('private launch only accepts the named tester, exact discount ID, single report and verified zero total',async()=>{
+  const env={...envForTest(),PADDLE_LAUNCH_USER_ID:'user_Alice',PADDLE_LAUNCH_TEST_ONLY:'true',PADDLE_LAUNCH_DISCOUNT_ID:key('dsc')};
+  const config=await (await app.fetch(request('/api/config'),env)).json();
+  assert.equal(config.paddle.enabled,false);
+  assert.equal(config.paddle.launchTest,true);
+  assert.doesNotMatch(JSON.stringify(config),/dsc_|user_Alice|synthetic-only/);
+  const reportId=await save(env);
+  assert.equal((await post(env,{plan:'monthly'})).status,403);
+  assert.equal((await post(env,{plan:'report',reportId},'user_Bob')).status,403);
+  const order=await (await post(env,{plan:'report',reportId})).json();
+  assert.equal(order.discountId,env.PADDLE_LAUNCH_DISCOUNT_ID);
+  const msg=paid(order);
+  msg.data.details.totals={grand_total:'0',discount:'100'};
+  msg.data.payments=[];
+  msg.data.discount_id=key('dsc');
+  await send(env,msg);
+  assert.equal((await printReport(env,reportId)).status,402);
+  msg.data.discount_id=order.discountId;
+  await send(env,msg,{secret:'wrong'});
+  assert.equal((await printReport(env,reportId)).status,402);
+  await send(env,msg);
+  assert.equal((await printReport(env,reportId)).status,200);
+  assert.equal((await post(env,{plan:'report',reportId})).status,409);
+});

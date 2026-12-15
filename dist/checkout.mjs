@@ -18,8 +18,12 @@ export function prepareCheckout(win, doc) {
 async function start() {
   const result=await fetch('/api/config',{cache:'no-store'});
   const config=result.ok && (await result.json()).paddle;
+  if (config?.launchTest && location.search==='?plan=report' && !location.hash) {
+    // Only the authenticated launch account can create this order on the server.
+    config.enabled=true;
+  }
   if (!config?.enabled) return prepareCheckout(window,document);
-  const {showCheckout}=await import('./paddle-flow.mjs');
+  const {showCheckout}=await import('./paddle-flow.mjs?v=3');
   await showCheckout(window,document,config,clientToken,()=>new Promise((resolve,reject)=>{
     const script=document.createElement('script');
     script.src='https://cdn.paddle.com/paddle/v2/paddle.js';

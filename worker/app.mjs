@@ -8,6 +8,7 @@ import { clerkConfig } from '../dist/clerk-config.mjs';
 import { authenticate, HttpError, fail, jsonBody, objectFields, id, seconds, encryptReport, decryptReport, digest, rateLimit } from './security.mjs';
 import { publicPlans, billingReady, billingStatus, requireSubscription, razorpay, createSubscription, refreshSubscription, cancelSubscription, webhook } from './billing.mjs';
 import { signupWebhook } from './signup-notifications.mjs';
+import { paidReport } from './paid-report.mjs';
 import { paddleCheckout, paddleWebhook, paddleAccess, paddleConfig } from './paddle.mjs';
 import { incrementCheckinTotal, readCheckinTotals, recordCheckinPresence, readPublicCheckinStats, clearInactiveCheckins } from './checkin-metrics.mjs';
 
@@ -126,7 +127,7 @@ export function createApp({ authenticateUser = authenticate, fetcher = fetch, no
         } else if (path.startsWith('/api/billing/')) await rateLimit(env.DB, `billing:${userId}`, timestamp, 6);
         await env.DB.prepare('INSERT OR IGNORE INTO users(id,created_at) VALUES (?,?)').bind(userId, timestamp).run();
         if(path==='/api/draft'&&['GET','PUT','DELETE'].includes(request.method))return json(await draftRequest(request,env,userId,timestamp));
-        if (path === '/api/me' && request.method === 'GET') return json({ userId, feedbackAdmin:isFeedbackAdmin(env,userId), billing: await billingStatus(env.DB, userId, timestamp) });
+        if (path === '/api/me' && request.method === 'GET') return json({ userId, ...(env.PADDLE_LAUNCH_TEST_ONLY==='true' && env.PADDLE_LAUNCH_USER_ID===userId ? {paddleLaunchTester:true}:{}), feedbackAdmin:isFeedbackAdmin(env,userId), billing: await billingStatus(env.DB, userId, timestamp) });
         if (path === '/api/billing/paddle/checkout' && request.method === 'POST') {
           return json(await paddleCheckout(env, userId, await jsonBody(request), timestamp), 201);
         }
@@ -185,6 +186,11 @@ export function createApp({ authenticateUser = authenticate, fetcher = fetch, no
           const rows = await env.DB.prepare(`SELECT id, version, language, assessed_at AS assessedAt, created_at AS createdAt
             FROM assessments WHERE user_id = ? AND (? = '' OR id < ?) ORDER BY id DESC LIMIT 51`).bind(userId, cursor, cursor).all();
           return json({ reports: rows.results.slice(0,50), nextCursor: rows.results.length > 50 ? rows.results[49].id : null });
+        }
+        const pdf = path.match(/^\/api\/reports\/([A-Za-z0-9_-]{8,100})\/print$/);
+        if (pdf && request.method === 'GET') {
+          const row=await ownedReport(env.DB,userId,pdf[1]);
+          return json(await paidReport(env,userId,row,new URL(request.url).searchParams.get('mode'),timestamp));
         }
         const match = path.match(/^\/api\/reports\/([A-Za-z0-9_-]{8,100})(\/export)?$/);
         if (match && ['GET','DELETE'].includes(request.method)) {

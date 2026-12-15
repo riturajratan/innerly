@@ -38,15 +38,27 @@ export function collectReportExport(root,mode,language='en'){
 export function createReportExporter({getRoot,getLanguage=()=> 'en',host=window}){
  const document=host.document;
  let chooser,trigger;
- function open(button){
-  const root=getRoot();if(!root?.querySelector('[data-report-chart]'))return false;
+ function open(button,loadDocument=null){
+  const root=getRoot();if(!loadDocument&&!root?.querySelector('[data-report-chart]'))return false;
   const language=getLanguage();trigger=button||document.activeElement;
   chooser?.remove();chooser=document.createElement('dialog');chooser.className='report-export-dialog';chooser.setAttribute('aria-labelledby','report-export-title');chooser.innerHTML=reportExportChoices(language);document.body.append(chooser);
   chooser.addEventListener('close',event=>{event.currentTarget.remove();if(trigger?.isConnected)trigger.focus({preventScroll:true});},{once:true});
-  chooser.querySelector('[data-export-preview]').addEventListener('click',()=>{
+  const current=chooser;
+  chooser.querySelector('[data-export-preview]').addEventListener('click',async event=>{
    const mode=chooser.querySelector('input:checked').value;
+   const submit=event.currentTarget;
+   submit.disabled=true;
+   let sections;
+   try {
+    sections=loadDocument?await loadDocument(mode):collectReportExport(getRoot(),mode,language);
+    if (current!==chooser || !current.open) return;
+   } catch(error) {
+    current.querySelector('.report-export-error').textContent=error.message||'Unable to load this report. Try again.';
+    submit.disabled=false;
+    return;
+   }
    const styles=[...document.querySelectorAll('link[rel="stylesheet"]')].filter(link=>!link.disabled).map(link=>({href:link.href,media:link.media}));
-   const html=reportExportDocument({mode,language,...collectReportExport(getRoot(),mode,language),styles,scriptURL:new URL('./report-export-preview.mjs?v=1',import.meta.url).href});
+   const html=reportExportDocument({mode,language,...sections,styles,scriptURL:new URL('./report-export-preview.mjs?v=1',import.meta.url).href});
    const preview=document.createElement('dialog');preview.className='report-export-host';preview.setAttribute('aria-label',text(language,'PDF preview','PDF की झलक'));
    const frame=document.createElement('iframe');frame.title=text(language,'PDF preview','PDF की झलक');frame.srcdoc=html;preview.append(frame);
    const closePreview=event=>{if(event.source===frame.contentWindow&&event.origin===host.location.origin&&event.data?.type==='innerly-close-export')preview.close();};
