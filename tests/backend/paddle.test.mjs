@@ -185,12 +185,18 @@ test('private launch only accepts the named tester, exact discount ID, single re
   const order=await (await post(env,{plan:'report',reportId})).json();
   assert.equal(order.discountId,env.PADDLE_LAUNCH_DISCOUNT_ID);
   const msg=paid(order);
-  msg.data.details.totals={grand_total:'0',discount:'100'};
+  msg.data.details.totals={grand_total:'0',total:'0',subtotal:'85',discount:'85'};
   msg.data.payments=[];
   msg.data.discount_id=key('dsc');
   await send(env,msg);
   assert.equal((await printReport(env,reportId)).status,402);
   msg.data.discount_id=order.discountId;
+  for(const patch of [{discount:'84'},{subtotal:'0',discount:'0'},{total:'1'},{grand_total:'1'}]){
+    const changed=structuredClone(msg);
+    Object.assign(changed.data.details.totals,patch);
+    await send(env,changed);
+    assert.equal((await printReport(env,reportId)).status,402);
+  }
   await send(env,msg,{secret:'wrong'});
   assert.equal((await printReport(env,reportId)).status,402);
   await send(env,msg);

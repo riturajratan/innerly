@@ -107,11 +107,16 @@ async function recordReceipt(env, data, eventId, occurred, catalog) {
   const plan = catalog[order.plan];
   const item = Array.isArray(data.items) && data.items.length===1 && data.items[0];
   const price = item?.price;
-  const total = data.details?.totals?.grand_total;
+  const totals = data.details?.totals;
+  const total = totals?.grand_total;
+  // Paddle may remove included tax before applying the percentage discount.
+  // Require the exact owner-only discount and no amount due before or after credits.
+
   const launchTest=catalog===liveCatalog && env.PADDLE_LAUNCH_TEST_ONLY==='true' &&
     order.user_id===env.PADDLE_LAUNCH_USER_ID && order.plan==='report' &&
     /^dsc_[a-z0-9]{26}$/.test(env.PADDLE_LAUNCH_DISCOUNT_ID) && data.discount_id===env.PADDLE_LAUNCH_DISCOUNT_ID &&
-    total==='0' && data.details.totals.discount===plan.cents;
+    total==='0' && totals.total==='0' && /^[1-9][0-9]*$/.test(totals.discount) &&
+    Number(totals.discount)<=Number(plan.cents) && totals.discount===totals.subtotal;
   const captured=/^\d+$/.test(total) && Number(total)>=Number(plan.cents) &&
     Array.isArray(data.payments) && data.payments.some(p=>p.status==='captured' && p.amount===total);
   if (!transactionId(data.id) || data.status!=='completed' || data.currency_code!=='USD' ||
