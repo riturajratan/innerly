@@ -5,7 +5,7 @@ import {consolidatedReportMarkup,areaNotesMarkup,answerRecordMarkup,reflectionPr
 const say=(l,en,hi)=>l==='hi'?hi:en;
 export const usesPersonalReport=validWorkbookReport;
 
-export function personalReportMarkup(report,history=[],language='en'){
+export function personalReportMarkup(report,history=[],language='en',content=null){
  if(!usesPersonalReport(report))throw new Error('A completed current-questionnaire report is required.');
  const l=language==='hi'?'hi':'en';
  const snapshot=reportSnapshot(report.answers,l,{allowSkips:true});
@@ -22,7 +22,7 @@ export function personalReportMarkup(report,history=[],language='en'){
  <button class="mh-primary" data-action="print">${icon('print')}${say(l,'Print / PDF','Print / PDF')}</button>
  ${saved?`<button class="report-delete-button" ${cloud?'data-cloud-delete':'data-delete'}="${esc(report.id)}">${say(l,'Delete report','रिपोर्ट हटाएँ')}</button>`:''}
  </div><p id="mh-report-status" role="status"></p>
- ${consolidatedReportMarkup(report,l)}
+ ${content??consolidatedReportMarkup(report,l)}
  <button class="mh-secondary six-report-restart" data-action="new-test">${say(l,'Start a new check-in','नया चेक-इन शुरू करें')}</button>
  </div>`;
 }

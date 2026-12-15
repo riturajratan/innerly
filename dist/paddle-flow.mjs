@@ -1,3 +1,4 @@
+import {takeSelection} from './report-purchase.mjs?v=2';
 const production = 'https://knowyourmind.ai';
 const plans = {
   report: 'One report · $1 USD once',
@@ -8,8 +9,8 @@ const plans = {
 export function previewPlan(plan) {
   if (!Object.hasOwn(plans,plan)) return null;
   const one=plan==='report';
-  const details=one?'Sign in and choose one saved report. The one-time payment unlocks its PDF. No subscription.':
-    'Sign in to download PDFs for all saved reports. Your subscription renews '+plan+' until cancelled. Cancel through the link in your Paddle receipt. Access continues until the end of the paid period.';
+  const details=one?'Sign in and choose one saved report. The one-time payment unlocks the full report and its PDF. No subscription.':
+    'Sign in to read and download all saved reports. Your subscription renews '+plan+' until cancelled. Cancel through the link in your Paddle receipt. Access continues until the end of the paid period.';
   return {name:plans[plan],details:details+' Paddle shows applicable taxes and the total before you pay.'};
 }
 
@@ -89,7 +90,7 @@ export async function showCheckout(win,doc,config,liveToken,loadPaddle) {
   title.textContent=prefix+(plans[route] || (route==='transaction'?'Manage payment':'Choose a plan'));
   status.textContent=test?'Only use Paddle test cards. No money will be charged.':'Loading secure checkout…';
   if (route==='choose') {
-    if (!test) status.textContent='Choose a PDF download option. Subscriptions renew until cancelled. Taxes may apply.';
+    if (!test) status.textContent='Choose full report and PDF access. Subscriptions renew until cancelled. Taxes may apply.';
     for (const [key,label] of Object.entries(plans)) {
       const link=doc.createElement('a');
       link.href='/checkout?plan='+key;
@@ -140,6 +141,7 @@ export async function showCheckout(win,doc,config,liveToken,loadPaddle) {
     button.remove();
     return;
   }
+  const selection=takeSelection(win.sessionStorage,route);
   let select;
   if (route==='report') {
     let {reports,nextCursor}=await api('/reports');
@@ -159,8 +161,7 @@ export async function showCheckout(win,doc,config,liveToken,loadPaddle) {
       }
     }
     appendPage(reports);
-    let requested='';
-    try { requested=win.sessionStorage.getItem('kym-print-selection')||'';win.sessionStorage.removeItem('kym-print-selection'); } catch {}
+    const requested=selection?.reportId;
     if (requested) {
       if (!reports.some(r=>r.id===requested)) {
         let cursor=nextCursor;
@@ -208,16 +209,22 @@ export async function showCheckout(win,doc,config,liveToken,loadPaddle) {
     if (select) select.disabled=button.disabled || state==='pending';
     if (state==='confirmed') {
       controls.replaceChildren();
-      if (select) {
-        try { win.sessionStorage.setItem('kym-receipt-report',select.value); } catch {}
+      const reportId=select?.value||selection?.reportId;
+      const intent=selection?.intent||'view';
+      back.textContent='View my reports';
+      if (reportId) {
+        try {
+          win.sessionStorage.setItem('kym-receipt-intent',intent);
+          win.sessionStorage.setItem('kym-receipt-report',reportId);
+          back.textContent=intent==='pdf'?'Open my PDF':'View full report';
+        } catch {}
       }
-      back.textContent=select?'Open my PDF':'View my reports';
       back.href='/?view=history';
       back.className='primary-button';
     }
   }});
   initialize(paddle,session.event);
-  status.textContent=config.launchTest?'One report, no subscription. The private discount is applied automatically. Continue only if Paddle shows $0.':(test?'Test cards only. ':'')+(select?'Choose a saved report for this one-time payment.':'Includes saved report PDFs. Renews '+route+' until you cancel through the link in your Paddle receipt.')+' Applicable taxes appear in checkout.';
+  status.textContent=config.launchTest?'One report, no subscription. The private discount is applied automatically. Continue only if Paddle shows $0.':(test?'Test cards only. ':'')+(select?'Choose a saved report for this one-time payment.':'Includes all saved reports and PDFs. Renews '+route+' until you cancel through the link in your Paddle receipt.')+' Applicable taxes appear in checkout.';
   button.textContent=action;
   button.disabled=false;
   button.onclick=()=>session.open(select?{plan:route,reportId:select.value}:{plan:route});

@@ -4,7 +4,7 @@
   <meta charset="utf-8"><script src="site-theme.js?v=2"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Aklınız için küçük bir alan. | Know Your Mind</title>
-  <meta name="description" content="Explore the planned Know Your Mind monthly, yearly and single-report options.">
+  <meta name="description" content="Explore the Know Your Mind monthly, yearly and single-report options.">
   <link rel="canonical" href="https://knowyourmind.ai/pricing">
   <link rel="icon" href="/assets/knowyourmind-favicon-96.png">
   <link rel="stylesheet" href="/v2/css/base.css">
@@ -22,6 +22,11 @@
     .plan{display:flex;flex-direction:column;padding:26px 23px;border:1px solid rgba(53,58,63,.15);border-radius:22px;background:rgba(255,255,255,.75);box-shadow:0 12px 35px rgba(41,48,56,.05)}
     .plan h2{font-size:1.25rem}.price{font-size:2.7rem;line-height:1.15;font-weight:700;margin:20px 0 3px;letter-spacing:-.04em}.period{min-height:48px;font-size:.93rem;color:var(--ink-2)}
     .plan hr{width:100%;border:0;border-top:1px solid var(--line);margin:20px 0}.plan h3{font-size:1rem;font-weight:700}.plan ul{padding-left:20px;margin:12px 0 0;color:var(--ink-2);font-size:.97rem}.plan li+li{margin-top:10px}
+    .plan ul{flex:1}
+    /* Keep purchase links readable even when the shared theme styles ordinary links. */
+    #main .buy-plan{display:flex;align-items:center;justify-content:center;min-height:48px;box-sizing:border-box;text-align:center;margin-top:1.6rem;padding:.85rem 1rem;color:#fff;background:#31594d;font-weight:700;line-height:1.4;border-radius:2rem;text-decoration:none}
+    #main .buy-plan:is(:hover,:focus-visible,:active){background:#203f36}
+    #main .buy-plan:focus-visible{outline:3px solid #625b9d;outline-offset:4px}
     .details{max-width:900px;margin:44px auto 80px;color:var(--ink-2);font-size:.96rem}.details p+p{margin-top:14px}.details a{text-underline-offset:3px}
     .pricing-footer{border-top:1px solid var(--line);padding:24px 0 38px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;font-size:.88rem;color:var(--ink-2)}.pricing-footer nav{display:flex;gap:20px;flex-wrap:wrap}
     @media(max-width:820px){.plans{grid-template-columns:1fr;max-width:520px;margin:auto}.period{min-height:0}}
@@ -32,17 +37,17 @@
   <a class="skip" href="#main">Skip to content</a>
   <header class="pricing-wrap pricing-header"><a class="brand" href="/"><img src="/assets/innerly-mark.svg" alt="">Know Your Mind</a><a class="home-link" href="/">Back to home</a></header>
   <main id="main" class="pricing-wrap">
-    <div class="intro"><p class="eyebrow">Basit, şeffaf fiyatlandırma</p><h1>Aklınız için küçük bir alan.</h1><p>Size uygun erişimi seçin. Aşağıda Know Your Mind için planlanan seçenekleri keşfedin.</p></div>
-    <aside class="notice"><strong>Ücretli planlar yakında geliyor</strong>Giriş ve tam rapor şu anda ücretsizdir. Ödeme ve ücretli erişim hâlâ kurulmakta olduğundan bu planlar henüz satın alınamıyor.</aside>
+    <div class="intro"><p class="eyebrow">Basit, şeffaf fiyatlandırma</p><h1>Aklınız için küçük bir alan.</h1><p>Tam raporu görüntüle · PDF indir</p></div>
+    <aside class="notice"><strong>Özetiniz</strong>Özet ücretsizdir. Tam raporu okumak ve PDF indirmek için bir plan seçin.</aside>
     <section class="plans" aria-label="Planned pricing options">
-      <article class="plan"><h2>Aylık</h2><p class="price">$2</p><p class="period">Aylık USD · yinelenen</p><hr><h3>Planlanan erişim</h3><ul><li>Know Your Mind'a ve sağlık raporlarınıza erişim</li><li>Aboneliğiniz sırasında indirilenleri raporlayın</li><li>İptal edilene kadar aylık olarak yenilenir</li></ul></article>
-      <article class="plan"><h2>Yıllık</h2><p class="price">$19</p><p class="period">Yıllık ABD Doları · yinelenen</p><hr><h3>Planlanan erişim</h3><ul><li>Know Your Mind'a ve sağlık raporlarınıza erişim</li><li>Aboneliğiniz sırasında indirilenleri raporlayın</li><li>İptal edilene kadar her yıl yenilenir</li></ul></article>
-      <article class="plan"><h2>Bir rapor</h2><p class="price">$1</p><p class="period">USD · tek seferlik ödeme</p><hr><h3>Planlanan erişim</h3><ul><li>Bir kişisel sağlık raporu indirin</li><li>Yinelenen abonelik ücreti yok</li></ul></article>
+      <article class="plan"><h2>Aylık</h2><p class="price">$2</p><p class="period">Aylık USD · yinelenen</p><hr><h3>Tam raporu görüntüle · PDF</h3><ul><li>Know Your Mind'a ve sağlık raporlarınıza erişim</li><li>Aboneliğiniz sırasında indirilenleri raporlayın</li><li>İptal edilene kadar aylık olarak yenilenir</li></ul></article>
+      <article class="plan"><h2>Yıllık</h2><p class="price">$19</p><p class="period">Yıllık ABD Doları · yinelenen</p><hr><h3>Tam raporu görüntüle · PDF</h3><ul><li>Know Your Mind'a ve sağlık raporlarınıza erişim</li><li>Aboneliğiniz sırasında indirilenleri raporlayın</li><li>İptal edilene kadar her yıl yenilenir</li></ul></article>
+      <article class="plan"><h2>Bir rapor</h2><p class="price">$1</p><p class="period">USD · tek seferlik ödeme</p><hr><h3>Tam raporu görüntüle · PDF</h3><ul><li>Bir kişisel sağlık raporu indirin</li><li>Yinelenen abonelik ücreti yok</li></ul></article>
     </section>
     <div class="details"><p>Fiyatlar ABD doları cinsindendir. Ödeme mümkün olduğunda geçerli vergiler ödeme sırasında eklenebilir. Yinelenen planlar iptal edilene kadar yenilenir.</p><p>Know Your Mind kişisel değerlendirmeye yöneliktir ve klinik bir değerlendirme, teşhis veya tıbbi tavsiye değildir. Bizimkilere bakın <a href="/terms?lang=tr">şartlar</a> ve <a href="/privacy?lang=tr">gizlilik politikası</a>veya <a href="mailto:riturajratan@gmail.com">bizimle iletişime geçin</a> sorularla.</p></div>
   </main>
-  <footer class="pricing-wrap pricing-footer"><span>© 2026 Know Your Mind</span><nav aria-label="Footer"><a href="/">Home</a><a href="/report-preview">Sample report</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav></footer>
-  <script type="module" src="pricing-language.mjs?v=2"></script>
+  <footer class="pricing-wrap pricing-footer"><span>© 2026 Know Your Mind</span><nav aria-label="Footer"><a href="/">Home</a><a href="/report-preview">Sample report</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/refund">Refund policy</a></nav><span class="kym-credit">Built with ❤️ by <a href="https://maddyzone.com/">Maddyzone</a></span></footer>
+  <script type="module" src="pricing-language.mjs?v=6"></script>
   <script type="module" src="feedback.mjs?v=locale-activity-9"></script>
 </body>
 </html>

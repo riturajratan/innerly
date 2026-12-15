@@ -39,7 +39,7 @@ function summaryTiles(values,t,f){
  return Object.entries(categories(t)).map(([key,label])=>`<dl class="locale-tile ${key}"><dt>${esc(label)}</dt><dd>${f.format(values[key])}</dd></dl>`).join('');
 }
 
-export function localizedReportMarkup(report,language,{sample=false,saved=false,sampleControls=''}={}){
+export function localizedReportMarkup(report,language,{sample=false,saved=false,sampleControls='',content=null}={}){
  const t=siteCopy(language);
  const snapshot=reportSnapshot(report.answers,language,{allowSkips:true});
  const date=report.createdAt?new Intl.DateTimeFormat(language,{dateStyle:'long'}).format(new Date(report.createdAt)):null;
@@ -51,7 +51,7 @@ export function localizedReportMarkup(report,language,{sample=false,saved=false,
  <div class="six-report-actions">${controls}<button type="button" class="mh-secondary" ${sample?'data-locale-print':'data-action="print"'}>${esc(t.print)}</button>
  ${!sample&&saved?`<button type="button" class="mh-secondary" ${report.cloudId?'data-cloud-delete':'data-delete'}="${esc(report.id)}">${esc(t.remove)}</button>`:''}${sampleControls}</div>
  <p id="mh-report-status" role="status"></p>
- ${consolidatedReportMarkup(report,language)}</section>`;
+ ${content??consolidatedReportMarkup(report,language)}</section>`;
 }
 
 export function fillLocalizedGuidance(root,report,language){

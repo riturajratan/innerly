@@ -4,7 +4,7 @@
   <meta charset="utf-8"><script src="site-theme.js?v=2"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Um pouco de espaço para sua mente. | Know Your Mind</title>
-  <meta name="description" content="Explore the planned Know Your Mind monthly, yearly and single-report options.">
+  <meta name="description" content="Explore the Know Your Mind monthly, yearly and single-report options.">
   <link rel="canonical" href="https://knowyourmind.ai/pricing">
   <link rel="icon" href="/assets/knowyourmind-favicon-96.png">
   <link rel="stylesheet" href="/v2/css/base.css">
@@ -22,6 +22,11 @@
     .plan{display:flex;flex-direction:column;padding:26px 23px;border:1px solid rgba(53,58,63,.15);border-radius:22px;background:rgba(255,255,255,.75);box-shadow:0 12px 35px rgba(41,48,56,.05)}
     .plan h2{font-size:1.25rem}.price{font-size:2.7rem;line-height:1.15;font-weight:700;margin:20px 0 3px;letter-spacing:-.04em}.period{min-height:48px;font-size:.93rem;color:var(--ink-2)}
     .plan hr{width:100%;border:0;border-top:1px solid var(--line);margin:20px 0}.plan h3{font-size:1rem;font-weight:700}.plan ul{padding-left:20px;margin:12px 0 0;color:var(--ink-2);font-size:.97rem}.plan li+li{margin-top:10px}
+    .plan ul{flex:1}
+    /* Keep purchase links readable even when the shared theme styles ordinary links. */
+    #main .buy-plan{display:flex;align-items:center;justify-content:center;min-height:48px;box-sizing:border-box;text-align:center;margin-top:1.6rem;padding:.85rem 1rem;color:#fff;background:#31594d;font-weight:700;line-height:1.4;border-radius:2rem;text-decoration:none}
+    #main .buy-plan:is(:hover,:focus-visible,:active){background:#203f36}
+    #main .buy-plan:focus-visible{outline:3px solid #625b9d;outline-offset:4px}
     .details{max-width:900px;margin:44px auto 80px;color:var(--ink-2);font-size:.96rem}.details p+p{margin-top:14px}.details a{text-underline-offset:3px}
     .pricing-footer{border-top:1px solid var(--line);padding:24px 0 38px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;font-size:.88rem;color:var(--ink-2)}.pricing-footer nav{display:flex;gap:20px;flex-wrap:wrap}
     @media(max-width:820px){.plans{grid-template-columns:1fr;max-width:520px;margin:auto}.period{min-height:0}}
@@ -32,17 +37,17 @@
   <a class="skip" href="#main">Skip to content</a>
   <header class="pricing-wrap pricing-header"><a class="brand" href="/"><img src="/assets/innerly-mark.svg" alt="">Know Your Mind</a><a class="home-link" href="/">Back to home</a></header>
   <main id="main" class="pricing-wrap">
-    <div class="intro"><p class="eyebrow">Preços simples e transparentes</p><h1>Um pouco de espaço para sua mente.</h1><p>Escolha o acesso que mais lhe convém. Explore as opções planejadas para Know Your Mind abaixo.</p></div>
-    <aside class="notice"><strong>Planos pagos chegarão em breve</strong>O check-in e o relatório completo são atualmente gratuitos. O pagamento e o acesso pago ainda estão sendo configurados, portanto esses planos ainda não estão disponíveis para compra.</aside>
+    <div class="intro"><p class="eyebrow">Preços simples e transparentes</p><h1>Um pouco de espaço para sua mente.</h1><p>Ver relatório completo · Baixar PDF</p></div>
+    <aside class="notice"><strong>Seu resumo</strong>O resumo é gratuito. Escolha um plano para ler o relatório completo e baixar o PDF.</aside>
     <section class="plans" aria-label="Planned pricing options">
-      <article class="plan"><h2>Mensalmente</h2><p class="price">$2</p><p class="period">USD por mês · recorrente</p><hr><h3>Acesso planejado</h3><ul><li>Acesso ao Know Your Mind e aos seus relatórios de bem-estar</li><li>Relatar downloads durante sua assinatura</li><li>Renova mensalmente até ser cancelado</li></ul></article>
-      <article class="plan"><h2>Anualmente</h2><p class="price">$19</p><p class="period">USD por ano · recorrente</p><hr><h3>Acesso planejado</h3><ul><li>Acesso ao Know Your Mind e aos seus relatórios de bem-estar</li><li>Relatar downloads durante sua assinatura</li><li>Renova anualmente até ser cancelado</li></ul></article>
-      <article class="plan"><h2>Um relatório</h2><p class="price">$1</p><p class="period">USD · pagamento único</p><hr><h3>Acesso planejado</h3><ul><li>Baixe um relatório de bem-estar pessoal</li><li>Sem cobrança de assinatura recorrente</li></ul></article>
+      <article class="plan"><h2>Mensalmente</h2><p class="price">$2</p><p class="period">USD por mês · recorrente</p><hr><h3>Ver relatório completo · PDF</h3><ul><li>Acesso ao Know Your Mind e aos seus relatórios de bem-estar</li><li>Relatar downloads durante sua assinatura</li><li>Renova mensalmente até ser cancelado</li></ul></article>
+      <article class="plan"><h2>Anualmente</h2><p class="price">$19</p><p class="period">USD por ano · recorrente</p><hr><h3>Ver relatório completo · PDF</h3><ul><li>Acesso ao Know Your Mind e aos seus relatórios de bem-estar</li><li>Relatar downloads durante sua assinatura</li><li>Renova anualmente até ser cancelado</li></ul></article>
+      <article class="plan"><h2>Um relatório</h2><p class="price">$1</p><p class="period">USD · pagamento único</p><hr><h3>Ver relatório completo · PDF</h3><ul><li>Baixe um relatório de bem-estar pessoal</li><li>Sem cobrança de assinatura recorrente</li></ul></article>
     </section>
     <div class="details"><p>Os preços estão em dólares americanos. Os impostos aplicáveis ​​podem ser adicionados na finalização da compra, quando o pagamento estiver disponível. Planos recorrentes são renovados até serem cancelados.</p><p>Know Your Mind é para autorreflexão e não é uma avaliação clínica, diagnóstico ou aconselhamento médico. Veja nosso <a href="/terms?lang=pt">termos</a> e <a href="/privacy?lang=pt">política de privacidade</a>, ou <a href="mailto:riturajratan@gmail.com">entre em contato conosco</a> com perguntas.</p></div>
   </main>
-  <footer class="pricing-wrap pricing-footer"><span>© 2026 Know Your Mind</span><nav aria-label="Footer"><a href="/">Home</a><a href="/report-preview">Sample report</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav></footer>
-  <script type="module" src="pricing-language.mjs?v=2"></script>
+  <footer class="pricing-wrap pricing-footer"><span>© 2026 Know Your Mind</span><nav aria-label="Footer"><a href="/">Home</a><a href="/report-preview">Sample report</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/refund">Refund policy</a></nav><span class="kym-credit">Built with ❤️ by <a href="https://maddyzone.com/">Maddyzone</a></span></footer>
+  <script type="module" src="pricing-language.mjs?v=6"></script>
   <script type="module" src="feedback.mjs?v=locale-activity-9"></script>
 </body>
 </html>

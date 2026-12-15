@@ -1,24 +1,51 @@
-// The selection is a navigation hint. The server checks the owner again for
-// checkout, and the receipt again for every rendering of either PDF format.
-export function purchaseOptions(reportId,language='en') {
- const hi=language==='hi';
- const title=hi?'रिपोर्ट डाउनलोड करें':'Download your report';
- const help=hi?'स्क्रीन पर आपकी रिपोर्ट मुफ़्त है। PDF के लिए एक विकल्प चुनें।':'Reading your report stays free. Choose an option for PDF downloads.';
- const plans=[['report',hi?'यह रिपोर्ट · $1 एक बार':'This report · $1 once'],['monthly',hi?'सभी रिपोर्ट · $2 प्रति माह':'All reports · $2 monthly'],['yearly',hi?'सभी रिपोर्ट · $19 प्रति वर्ष':'All reports · $19 yearly']];
- return `<h2>${title}</h2><p>${help}</p><div class="mh-account-actions">${plans.map(([plan,label])=>`<a class="${plan==='report'?'mh-primary':'mh-secondary'}" href="/checkout?plan=${plan}">${label}</a>`).join('')}</div>
- <p>${hi?'कीमतें USD में हैं। टैक्स अलग से लग सकता है। सदस्यता रद्द करने तक अपने आप रिन्यू होती है।':'Prices in USD. Tax may apply. Subscriptions renew until you cancel.'}</p><p><a href="/refund">Refunds and cancellation</a> · <a href="https://paddle.net/" target="_blank" rel="noopener noreferrer">Manage a purchase</a></p>`;
+import {accessCopy} from './report-access-copy.mjs';
+
+// Checkout links contain no account, report identifier or answers.
+export function purchaseOptions(reportId,language='en',intent='view') {
+ const hi=language==='hi',copy=accessCopy(language);
+ const plans=[['report',copy.once,'$1'],['monthly',copy.monthly,'$2'],['yearly',copy.yearly,'$19']];
+ return `<section class="report-offer"><h2>${intent==='pdf'?copy.download:copy.view}</h2>
+ <p>${copy.caption}</p>
+ <div class="report-plans">${plans.map(([plan,label,price])=>`<a data-plan="${plan}" href="/checkout?plan=${plan}"><span>${label}</span><bdi>${price} →</bdi></a>`).join('')}</div>
+ <small>${hi?'$1 सिर्फ़ इस रिपोर्ट के लिए एक बार। मासिक और सालाना प्लान में सभी रिपोर्ट शामिल हैं। सदस्यता रद्द करने तक रिन्यू होती है। कीमतें USD में हैं। टैक्स लग सकता है।':'Pay once for this report or subscribe for all reports. Subscriptions renew until cancelled. Prices in USD. Taxes may apply.'}</small>
+ <small><a href="/refund">${hi?'रिफ़ंड और रद्द करना':'Refunds and cancellation'}</a> · <a href="https://paddle.net/" target="_blank" rel="noopener noreferrer">${hi?'खरीद प्रबंधित करें':'Manage a purchase'}</a></small></section>`;
 }
 
-export async function downloadAccess({api,config,report,free,paid,offer,save,unavailable}) {
- if(!config) return unavailable('Could not check payment status. Please reconnect and try again.');
+// Navigation hints only. Both the view and PDF endpoints recheck the receipt.
+export function rememberSelection(storage,reportId,intent,plan){
+ storage.setItem('kym-selection',JSON.stringify({reportId,intent,plan,created:Date.now()}));
+}
+export function takeSelection(storage,plan){
+ try{
+  const raw=storage.getItem('kym-selection');
+  storage.removeItem('kym-selection');
+  const value=JSON.parse(raw);
+  const matches=plan==='signin'?/^signin-(report|monthly|yearly)$/.test(value?.plan):value?.plan===plan;
+  if(matches&&['view','pdf'].includes(value.intent)&&typeof value.reportId==='string'&&
+     value.created<=Date.now()&&Date.now()-value.created<1800000)return value;
+ }catch{}
+ return null;
+}
+
+export async function downloadAccess({api,config,report,free,paid,offer,save,unavailable,intent='pdf',language='en',production=false}) {
+ if(!config?.paddle) return unavailable('Could not check payment status. Please reconnect and try again.');
  const paddle=config.paddle;
- if(!paddle?.enabled&&!paddle?.launchTest) return free();
+ const closed=()=>unavailable('Checkout is temporarily unavailable. Please try again later.');
+ if(!paddle.enabled&&production&&!report.cloudId)return closed();
+ if(!paddle.enabled&&!paddle.launchTest&&!production) return free();
  if(!report.cloudId) return paddle.enabled?save():free();
  const id=encodeURIComponent(report.cloudId);
  try {
-  const result=await api('/billing/paddle/access?report='+id);
-  if (result.active===true) return paid(mode=>api('/reports/'+id+'/print?mode='+encodeURIComponent(mode)));
-  if (!paddle.enabled) return free();
+  const viewing=intent==='view';
+  const result=await api(viewing?'/reports/'+id+'/view?lang='+encodeURIComponent(language):'/billing/paddle/access?report='+id);
+  if(result.active===true){
+   if(viewing){
+    if(!result.html) return unavailable('Please reopen the report.');
+    return paid(result.html);
+   }
+   return paid(mode=>api('/reports/'+id+'/print?mode='+encodeURIComponent(mode)));
+  }
+  if (!paddle.enabled) return production?closed():free();
   return offer();
  } catch(error) { return unavailable(error.message); }
 }

@@ -1,7 +1,15 @@
 import {reportSnapshot} from '../dist/report-concept-view.mjs';
-import {reflectionProfileMarkup,sixAreaChartMarkup,areaNotesMarkup,answerRecordMarkup} from '../dist/six-area-report.mjs';
+import {consolidatedReportMarkup,reflectionProfileMarkup,sixAreaChartMarkup,areaNotesMarkup,answerRecordMarkup} from '../dist/six-area-report.mjs';
 import {paddleAccess} from './paddle.mjs';
 import {decryptReport,fail} from './security.mjs';
+
+// Always verify ownership in the route and recheck the receipt here. A
+// locked response contains no report HTML, even if the browser has saved answers.
+export async function reportView(env,userId,row,language,now) {
+  if (!(await paddleAccess(env,userId,row.id,now)).active) return {active:false};
+  const answers=await decryptReport(row.responses_ciphertext,env,`${userId}:${row.id}:${row.version}`);
+  return {active:true,html:consolidatedReportMarkup({answers,version:row.version},language)};
+}
 
 // Only render the immutable account copy. Never accept answers or HTML supplied
 // by the checkout page, a local exploration, or the caller of the export route.

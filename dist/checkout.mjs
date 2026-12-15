@@ -20,7 +20,7 @@ async function start() {
   const config=result.ok && (await result.json()).paddle;
   const url=new URL(location.href);
   if ((config?.enabled || config?.launchTest) && config.origin===url.origin && url.searchParams.size===1 && !url.hash && url.searchParams.has('preview')) {
-    const {previewPlan}=await import('./paddle-flow.mjs?v=5');
+    const {previewPlan}=await import('./paddle-flow.mjs?v=6');
     const preview=previewPlan(url.searchParams.get('preview'));
     if (!preview) return;
     document.querySelector('main h1').textContent=preview.name;
@@ -42,7 +42,7 @@ async function start() {
     document.querySelector('main h1').textContent='Checkout is unavailable';
     return prepareCheckout(window,document);
   }
-  const {showCheckout}=await import('./paddle-flow.mjs?v=5');
+  const {showCheckout}=await import('./paddle-flow.mjs?v=6');
   await showCheckout(window,document,config,clientToken,()=>new Promise((resolve,reject)=>{
     const script=document.createElement('script');
     script.src='https://cdn.paddle.com/paddle/v2/paddle.js';

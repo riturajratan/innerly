@@ -1,0 +1,20 @@
+#app .report-snapshot{max-width:700px;margin:clamp(20px,5vw,64px) auto;padding:clamp(20px,5vw,48px);text-align:center;background:#fffdf9;border:1px solid #d7dfdc;border-radius:26px;box-shadow:0 14px 38px #203f360e;color:#243b36}
+#app .report-snapshot time{font-size:.95rem;color:#50655f}
+#app .report-snapshot h1{font-size:clamp(1.8rem,4.4vw,2.75rem);letter-spacing:-.035em;line-height:1.15;margin:10px auto 30px}
+.report-snapshot .snapshot-bar{display:flex;overflow:hidden;border-radius:15px;height:12px;background:#ddd}
+.report-snapshot .support{background:#38836d}.report-snapshot .focus{background:#cd8242}.report-snapshot .varies{background:#8072b2}
+.report-snapshot dl{display:flex;justify-content:space-around;gap:16px;flex-wrap:wrap;margin:24px 0;padding-bottom:24px;border-bottom:1px solid #dde4e1}
+.report-snapshot dt{font-size:.96rem}.report-snapshot dt i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:7px}
+.report-snapshot dd{font-size:2rem;font-weight:700;margin:4px 0 0}
+.report-snapshot p{max-width:52ch;margin:16px auto;line-height:1.6}
+.snapshot-actions{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-block:24px 12px}
+.snapshot-actions button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px}
+.snapshot-actions svg{width:20px;height:20px}
+#mh-dialog .report-offer h2{padding-inline-end:30px;line-height:1.2}
+#mh-dialog .report-plans{display:grid;gap:10px;margin:20px 0}
+#mh-dialog .report-plans a{display:flex;gap:12px;align-items:center;justify-content:space-between;background:white;color:#23463b;border:1px solid #a0b7af;border-radius:14px;padding:15px 18px;text-decoration:none;line-height:1.4;font-weight:700}
+#mh-dialog .report-plans a:first-child,#mh-dialog .report-plans a:hover{background:#31594d;color:white;border-color:#31594d}
+#mh-dialog .report-plans a:focus-visible{outline:3px solid #925518;outline-offset:3px}
+#mh-dialog .report-offer small{display:block;font-size:.875rem;line-height:1.55}
+#mh-dialog .report-offer small a{color:#31594d}
+@media(max-width:540px){.snapshot-actions button{width:100%}.report-snapshot dl{display:grid;gap:10px}.report-snapshot dl>div{display:flex;align-items:center;justify-content:space-between;gap:24px}.report-snapshot dd{font-size:1.45rem;margin:0}}

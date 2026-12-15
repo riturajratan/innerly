@@ -8,7 +8,7 @@ import { clerkConfig } from '../dist/clerk-config.mjs';
 import { authenticate, HttpError, fail, jsonBody, objectFields, id, seconds, encryptReport, decryptReport, digest, rateLimit } from './security.mjs';
 import { publicPlans, billingReady, billingStatus, requireSubscription, razorpay, createSubscription, refreshSubscription, cancelSubscription, webhook } from './billing.mjs';
 import { signupWebhook } from './signup-notifications.mjs';
-import { paidReport } from './paid-report.mjs';
+import { paidReport, reportView } from './paid-report.mjs';
 import { paddleCheckout, paddleWebhook, paddleAccess, paddleConfig } from './paddle.mjs';
 import { incrementCheckinTotal, readCheckinTotals, recordCheckinPresence, readPublicCheckinStats, clearInactiveCheckins } from './checkin-metrics.mjs';
 
@@ -186,6 +186,13 @@ export function createApp({ authenticateUser = authenticate, fetcher = fetch, no
           const rows = await env.DB.prepare(`SELECT id, version, language, assessed_at AS assessedAt, created_at AS createdAt
             FROM assessments WHERE user_id = ? AND (? = '' OR id < ?) ORDER BY id DESC LIMIT 51`).bind(userId, cursor, cursor).all();
           return json({ reports: rows.results.slice(0,50), nextCursor: rows.results.length > 50 ? rows.results[49].id : null });
+        }
+        const view = path.match(/^\/api\/reports\/([A-Za-z0-9_-]{8,100})\/view$/);
+        if (view && request.method === 'GET') {
+          const row=await ownedReport(env.DB,userId,view[1]);
+          const language=new URL(request.url).searchParams.get('lang')||row.language;
+          if (!languages.has(language)) fail(400,'invalid_language');
+          return json(await reportView(env,userId,row,language,timestamp));
         }
         const pdf = path.match(/^\/api\/reports\/([A-Za-z0-9_-]{8,100})\/print$/);
         if (pdf && request.method === 'GET') {

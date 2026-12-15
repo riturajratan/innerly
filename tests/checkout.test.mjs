@@ -158,3 +158,45 @@ test('public release keeps preview URLs separate from purchases and allows the t
   assert.equal(checkoutRoute(new URL(origin+'/checkout?preview='+plan),config),null);
  }
 });
+
+import {siteHeaderMarkup} from '../dist/site-header-view.mjs';
+import {summaryMarkup} from '../dist/report-preview-gate.mjs';
+import {rememberSelection,takeSelection} from '../dist/report-purchase.mjs';
+
+test('the app and public headers exclude pricing, and free summaries contain no detailed report',()=>{
+ for(const app of [true,false])assert.doesNotMatch(siteHeaderMarkup({app}),/pricing/i);
+ for(const lang of ['en','hi','es']){
+  const markup=summaryMarkup({answers:Array(36).fill(2),createdAt:'2026-12-01'},lang);
+  assert.match(markup,/data-action="full-report"/);
+  assert.match(markup,/data-action="print"/);
+  assert.doesNotMatch(markup,/data-report-answers|data-consolidated-report|data-report-area-note|checkout|\$1/);
+  assert.equal(purchaseOptions('owned',lang,'view').match(/checkout\?plan=/g).length,3);
+ }
+});
+
+test('full report uses server-rendered content only for verified access and cannot unlock on an error',async()=>{
+ const options={config:{paddle:{enabled:true}},report:{cloudId:'owned'},intent:'view',language:'hi',
+  free:()=>'free',paid:html=>html,offer:()=>'offer',unavailable:()=>'error',save:()=>'save'};
+ const check=api=>downloadAccess({...options,api});
+ assert.equal(await check(async()=>({active:false})),'offer');
+ assert.equal(await downloadAccess({...options,production:true,config:{paddle:{enabled:false}},api:async()=>({active:false})}),'error');
+ assert.equal(await check(async()=>{throw Error('offline')}),'error');
+ assert.equal(await check(async()=>({active:true})),'error');
+ assert.equal(await check(async path=>{assert.equal(path,'/reports/owned/view?lang=hi');return {active:true,html:'verified'};}),'verified');
+});
+
+test('return links remember view or PDF for all plans without granting access or forwarding answers',()=>{
+ const db=new Map();
+ const storage={setItem:(k,v)=>db.set(k,v),getItem:k=>db.get(k),removeItem:k=>db.delete(k)};
+ for(const plan of ['report','monthly','yearly'])for(const intent of ['view','pdf']){
+  rememberSelection(storage,'owned',intent,plan);
+  const choice=takeSelection(storage,plan);
+  assert.equal(choice.reportId,'owned');
+  assert.equal(choice.intent,intent);
+  assert.equal(takeSelection(storage,plan),null);
+ }
+ rememberSelection(storage,'owned','view','signin-yearly');
+ assert.equal(takeSelection(storage,'signin').plan,'signin-yearly');
+ rememberSelection(storage,'owned','view','monthly');
+ assert.equal(takeSelection(storage,'report'),null);
+});

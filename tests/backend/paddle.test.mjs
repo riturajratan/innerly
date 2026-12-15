@@ -88,16 +88,21 @@ for(const [plan,interval] of [['monthly','month'],['yearly','year']]){
   test(plan+' access needs a paid period and active subscription, respects cancellation and event order',async()=>{
     const env=envForTest(),order=await (await post(env,{plan})).json();
     const msg=paid(order,interval),id=msg.data.subscription_id;
+    const saved=await save(env);
+    const readView=async instance=>(await instance.fetch(request('/api/reports/'+saved+'/view'),env)).json();
     await send(env,msg);
     assert.equal((await access(env)).active,false);
     const active=event('subscription.created',{id,status:'active',scheduled_change:{action:'cancel'}},-1);
     await send(env,active);
     assert.deepEqual(await access(env),{active:true,plan,validUntil:timestamp+300});
+    assert.match((await readView(app)).html,/data-consolidated-report/);
     assert.equal((await access(env,'','user_Bob')).active,false);
     const expiredApp=createApp({now:()=>timestamp+301,authenticateUser:async()=>'user_Alice'});
     assert.equal((await (await expiredApp.fetch(request('/api/billing/paddle/access'),env)).json()).active,false);
+    assert.deepEqual(await readView(expiredApp),{active:false});
     await send(env,event('subscription.canceled',{id,status:'canceled'}));
     await send(env,active);
+    assert.deepEqual(await readView(app),{active:false});
     assert.equal((await access(env)).active,false);
   });
 }
@@ -219,4 +224,24 @@ test('public production checkout needs a real capture even with the prior launch
  const msg=paid(order);
  await send(env,msg);
  assert.equal((await printReport(env,reportId)).status,200);
+});
+
+test('interactive report view verifies the owner, language and receipt before rendering and after refund',async()=>{
+ const env=envForTest(),id=await save(env),other=await save(env);
+ const view=(reportId,lang='en',user)=>app.fetch(request('/api/reports/'+reportId+'/view?lang='+lang,'GET',undefined,user),env);
+ assert.deepEqual(await (await view(id)).json(),{active:false});
+ assert.equal((await view(id,'invalid')).status,400);
+ const order=await (await post(env,{plan:'report',reportId:id})).json();
+ const msg=paid(order);
+ await send(env,msg);
+ const response=await view(id);
+ assert.match(response.headers.get('Cache-Control'),/private, no-store/);
+ const result=await response.json();
+ assert.equal(result.active,true);
+ assert.match(result.html,/data-consolidated-report/);
+ assert.match((await (await view(id,'hi')).json()).html,/data-report-language="hi"/);
+ assert.equal((await view(id,'en','user_Bob')).status,404);
+ assert.deepEqual(await (await view(other)).json(),{active:false});
+ await send(env,event('adjustment.created',{transaction_id:msg.data.id,action:'refund',type:'full',status:'approved'}));
+ assert.deepEqual(await (await view(id)).json(),{active:false});
 });
