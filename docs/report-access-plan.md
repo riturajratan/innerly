@@ -7,10 +7,34 @@ Relationships. Four decorative blurred illustrations introduce the remaining
 dimensions. Those illustrations are labelled as format previews and do not
 contain hidden answers, scores or paid interpretations.
 
-The planned price is **USD 1 once for one report**, as chosen by the owner on
-10 November 2026. There is no recurring subscription. Checkout is not connected
-and the page says payments are coming soon. The offer opens a free-preview
-dialog; **Skip for now — view full report** opens the same full report.
+The Paddle catalog offers **USD 1 for one report**, **USD 2 monthly** and
+**USD 19 yearly**. The default payment link is https://knowyourmind.ai/checkout.
+The free preview remains available while purchases are disabled.
+
+## Paddle setup
+
+- Keep `PADDLE_CHECKOUT_ENABLED` false during verification. The separate
+  `BILLING_ENABLED` flag belongs to the legacy Razorpay integration.
+- The production price allowlist lives in `worker/paddle.mjs`. Only the
+  Paddle.js client token is public. Configure `PADDLE_WEBHOOK_SECRET` as an
+  encrypted Worker secret for the matching notification destination.
+- Send `transaction.completed`, `subscription.created`, `subscription.updated`,
+  `subscription.canceled`, `adjustment.created` and `adjustment.updated` to
+  `https://knowyourmind.ai/api/webhooks/paddle`. Keep simulations separate
+  from live events. Never log webhook bodies, signatures or private credentials.
+- Signed-in checkout requests use `POST /api/billing/paddle/checkout` with
+  `plan` set to `report`, `monthly` or `yearly`. Only the report option takes
+  an owned cloud `reportId`. Pass only the returned items and opaque custom
+  data to Paddle. Read `GET /api/billing/paddle/access?report=<id>` for the
+  signed-in owner's access. Confirmed receipts, active paid periods and full
+  reversals are tracked separately from answers.
+- Before opening sales, connect the purchase controls and transaction links,
+  test real Paddle sandbox payloads using separate sandbox prices, credentials
+  and database, and enforce paid downloads on the server. The current handler
+  accepts single-item, full-price USD captures. Reconcile discounts, split
+  payments, partial refunds and chargeback reversals manually before launch.
+
+## Preview access
 
 Preview access is an in-memory Set of report IDs. It is not written to local
 storage, sent to Clerk or treated as a paid entitlement. Reloading or opening a

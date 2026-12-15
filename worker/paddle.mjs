@@ -1,0 +1,110 @@
+import {bodyText, fail, id, objectFields, validWebhook} from './security.mjs';
+
+const catalog = {
+  report: {priceId:'pri_01m9x0c201yxd7gmsq38eshz35', cents:'100', interval:null},
+  monthly: {priceId:'pri_01m9x0amqw4znw3b730ys9rsnm', cents:'200', interval:'month'},
+  yearly: {priceId:'pri_01m9x0b4xg2yvm9w90aq9ae60w', cents:'1900', interval:'year'},
+};
+
+export async function paddleAccess(db, userId, reportId, now) {
+  const row = await db.prepare(`SELECT c.plan, r.period_end AS validUntil
+    FROM paddle_checkouts c JOIN paddle_receipts r ON r.checkout_id=c.id
+    LEFT JOIN paddle_subscription_state s ON s.subscription_id=r.subscription_id
+    LEFT JOIN paddle_reversals a ON a.transaction_id=r.transaction_id
+    WHERE c.user_id=? AND a.transaction_id IS NULL AND
+      ((c.plan='report' AND c.report_id=?) OR
+       (c.plan IN ('monthly','yearly') AND s.status='active' AND r.period_start<=? AND r.period_end>?))
+    ORDER BY r.period_end DESC LIMIT 1`).bind(userId,reportId||null,now,now).first();
+  return row ? {active:true,plan:row.plan,validUntil:row.validUntil} : {active:false};
+}
+
+export async function paddleCheckout(env, userId, input, now) {
+  if (env.PADDLE_CHECKOUT_ENABLED !== 'true' || !env.PADDLE_WEBHOOK_SECRET) fail(503,'checkout_not_enabled');
+  objectFields(input,['plan','reportId']);
+  const {plan, reportId} = input;
+  if (typeof plan !== 'string' || !Object.hasOwn(catalog,plan)) fail(400,'invalid_plan');
+  if (plan === 'report') {
+    if (!id(reportId) || !await env.DB.prepare('SELECT id FROM assessments WHERE user_id=? AND id=?')
+      .bind(userId,reportId).first()) fail(404,'report_not_found');
+  } else if (reportId !== undefined) fail(400,'unexpected_report');
+  if ((await paddleAccess(env.DB,userId,reportId,now)).active) fail(409,'already_purchased');
+  const checkoutId = crypto.randomUUID();
+  await env.DB.prepare('INSERT INTO paddle_checkouts(id,user_id,report_id,plan,created_at) VALUES (?,?,?,?,?)')
+    .bind(checkoutId,userId,reportId||null,plan,now).run();
+  return {items:[{priceId:catalog[plan].priceId,quantity:1}],customData:{checkout_id:checkoutId}};
+}
+
+async function signedEvent(request, secret, now) {
+  if (!secret) fail(503,'paddle_webhook_not_configured');
+  const fields = (request.headers.get('Paddle-Signature') || '').split(';').map(s=>s.trim());
+  const stamps = fields.filter(s=>s.startsWith('ts='));
+  const ts = stamps[0]?.slice(3);
+  const signatures = fields.filter(s=>s.startsWith('h1='));
+  if (stamps.length!==1 || !/^\d{10}$/.test(ts) || Math.abs(now-Number(ts))>5 ||
+      !signatures.length || signatures.length>4) fail(401,'invalid_signature');
+  const raw = await bodyText(request,262144);
+  for (const signature of signatures) {
+    if (await validWebhook(ts+':'+raw,signature.slice(3),secret)) {
+      try { return JSON.parse(raw); } catch { fail(400,'invalid_json'); }
+    }
+  }
+  fail(401,'invalid_signature');
+}
+
+const transactionId = value => /^txn_[a-z0-9]{26}$/.test(value);
+const subscriptionId = value => /^sub_[a-z0-9]{26}$/.test(value);
+const seconds = value => Math.floor(Date.parse(value)/1000);
+
+async function recordReceipt(db, data, eventId, occurred) {
+  const checkoutId = data.custom_data?.checkout_id;
+  if (!id(checkoutId)) return;
+  const order = await db.prepare('SELECT plan FROM paddle_checkouts WHERE id=?').bind(checkoutId).first();
+  if (!order) return;
+  const plan = catalog[order.plan];
+  const item = Array.isArray(data.items) && data.items.length===1 && data.items[0];
+  const price = item?.price;
+  const total = data.details?.totals?.grand_total;
+  if (!transactionId(data.id) || data.status!=='completed' || data.currency_code!=='USD' ||
+      price?.id!==plan.priceId || item.quantity!==1 || price.unit_price?.amount!==plan.cents ||
+      price.unit_price.currency_code!=='USD' || !/^\d+$/.test(total) || Number(total)<Number(plan.cents) ||
+      !Array.isArray(data.payments) || !data.payments.some(p=>p.status==='captured' && p.amount===total)) return;
+  let start=null, end=null;
+  if (plan.interval) {
+    if (!subscriptionId(data.subscription_id) || price.billing_cycle?.interval!==plan.interval ||
+        price.billing_cycle.frequency!==1) return;
+    start=seconds(data.billing_period?.starts_at);
+    end=seconds(data.billing_period?.ends_at);
+    if (!Number.isFinite(start) || !Number.isFinite(end) || end<=start) return;
+  } else if (data.subscription_id || price.billing_cycle) return;
+  await db.prepare(`INSERT INTO paddle_receipts
+    (transaction_id,event_id,checkout_id,subscription_id,price_id,paid_at,period_start,period_end)
+    VALUES (?,?,?,?,?,?,?,?) ON CONFLICT DO NOTHING`)
+    .bind(data.id,eventId,checkoutId,data.subscription_id||null,price.id,occurred,start,end).run();
+}
+
+export async function paddleWebhook(request, env, now) {
+  const event = await signedEvent(request,env.PADDLE_WEBHOOK_SECRET,now);
+  const {event_id:eventId,event_type:type,occurred_at,data} = event || {};
+  const occurred=Date.parse(occurred_at);
+  if (!/^evt_[a-z0-9]{26}$/.test(eventId) || !data || !Number.isFinite(occurred)) fail(400,'invalid_event');
+  const db=env.DB;
+  if (type==='transaction.completed') {
+    await recordReceipt(db,data,eventId,occurred);
+  } else if (['subscription.created','subscription.updated','subscription.canceled','subscription.paused',
+    'subscription.resumed','subscription.past_due','subscription.activated'].includes(type) && subscriptionId(data.id)) {
+    // A scheduled cancellation remains active until Paddle reports cancellation.
+    const status=type==='subscription.canceled' ? 'canceled' : data.status;
+    if (!['active','canceled','paused','past_due','trialing'].includes(status)) fail(400,'invalid_subscription');
+    await db.prepare(`INSERT INTO paddle_subscription_state(subscription_id,event_id,status,changed_at)
+      VALUES (?,?,?,?) ON CONFLICT(subscription_id) DO UPDATE SET
+      event_id=excluded.event_id,status=excluded.status,changed_at=excluded.changed_at
+      WHERE excluded.changed_at>changed_at OR (excluded.changed_at=changed_at AND excluded.status='canceled')`)
+      .bind(data.id,eventId,status,occurred).run();
+  } else if (['adjustment.created','adjustment.updated'].includes(type) && transactionId(data.transaction_id) &&
+      data.status==='approved' && (data.action==='chargeback' || (data.action==='refund' && data.type==='full'))) {
+    // A reversal can arrive before the original payment. Never re-grant on replay.
+    await db.prepare(`INSERT INTO paddle_reversals(transaction_id,event_id,reason,reversed_at)
+      VALUES (?,?,?,?) ON CONFLICT DO NOTHING`).bind(data.transaction_id,eventId,data.action,occurred).run();
+  }
+  return {received:true};
+}
