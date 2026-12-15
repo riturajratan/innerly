@@ -20,3 +20,14 @@ if(language!=='en'){
   link.href=languageHref(dest.pathname+dest.search+dest.hash,language);
  }
 }
+
+try{
+ const response=await fetch('/api/config',{cache:'no-store'});
+ if(response.ok){
+  const {paddle}=await response.json();
+  if(paddle?.enabled){
+   const {enablePricing}=await import('./paid-pricing.mjs');
+   enablePricing(document,language,paddle,url.origin);
+  }
+ }
+}catch{ /* Keep the preview if checkout cannot be verified. */ }

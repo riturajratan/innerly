@@ -121,3 +121,15 @@ test('download controls protect paid exports, including retries, without exposin
  assert.doesNotMatch(purchaseOptions('privateReportId'),/privateReportId|lifetime/);
  assert.equal(purchaseOptions('privateReportId').match(/checkout\?plan=/g).length,3);
 });
+
+import {enablePricing} from '../dist/paid-pricing.mjs';
+test('pricing only links exact plan prices when the server enables public checkout on this origin',()=>{
+ const origin='https://knowyourmind.ai';
+ const links=[];
+ const cards=['$2','$19','$1'].map(price=>({querySelector:selector=>selector==='.price'?{textContent:price}:{remove(){},textContent:'Plan'},append:link=>links.push(link.href)}));
+ const doc={querySelectorAll:()=>cards,querySelector:()=>({remove(){},setAttribute(){},textContent:'Pricing'}),createElement:()=>({})};
+ for(const config of [{enabled:false,launchTest:true,origin},{enabled:true,origin:'https://other.example'}])enablePricing(doc,'en',config,origin);
+ assert.deepEqual(links,[]);
+ enablePricing(doc,'hi',{enabled:true,origin},origin);
+ assert.deepEqual(links,['/checkout?plan=monthly','/checkout?plan=yearly','/checkout?plan=report']);
+});
