@@ -35,3 +35,10 @@ body.mh-large main:not(.report-main):not(#app)>:is(p,ul,ol),body.mh-large .legal
 body.mh-large .report-main :is(.area-caption,.insight p,.plan-copy>p,.fine-print,.qe-panel-heading>p){font-size:17px;line-height:1.8}
 body.mh-large .report-main :is(.qe-question-title,.qe-position-reading>span>b){font-size:20px}
 @media(max-width:920px){body .site-header.innerly-header{grid-template-areas:'brand brand' 'nav nav' 'tools tools'}body .site-header.innerly-header nav{justify-content:center}body .site-header.innerly-header .innerly-brand{justify-self:center}body .site-header.innerly-header .innerly-header-tools{justify-content:center}body .site-header.innerly-header .reading-tools{display:flex;gap:6px}}
+
+/* Keep translated navigation labels on screen, including the pricing link. */
+body .innerly-header.innerly-header.mh-header nav{flex:0 1 auto;flex-wrap:wrap}
+@media(max-width:640px){
+ body .innerly-header.innerly-header.mh-header nav{gap:2px}
+ body .innerly-header.innerly-header.mh-header nav :is(a,button){padding-inline:7px;white-space:normal}
+}

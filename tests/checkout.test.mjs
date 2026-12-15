@@ -133,3 +133,15 @@ test('pricing only links exact plan prices when the server enables public checko
  enablePricing(doc,'hi',{enabled:true,origin},origin);
  assert.deepEqual(links,['/checkout?plan=monthly','/checkout?plan=yearly','/checkout?plan=report']);
 });
+
+import {previewPlan} from '../dist/paddle-flow.mjs';
+test('subscription preview links never initialize a real checkout',()=>{
+ const origin='https://knowyourmind.ai';
+ for(const plan of ['report','monthly','yearly']){
+  const preview=previewPlan(plan);
+  assert.match(preview.name,/USD/);
+  assert.match(preview.details,plan==='report'?/No subscription/:/until cancelled/);
+  assert.equal(checkoutRoute(new URL(origin+'/checkout?preview='+plan),{origin,enabled:true,environment:'live'}),null);
+ }
+ assert.equal(previewPlan('lifetime'),null);
+});

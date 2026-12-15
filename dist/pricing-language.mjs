@@ -25,9 +25,10 @@ try{
  const response=await fetch('/api/config',{cache:'no-store'});
  if(response.ok){
   const {paddle}=await response.json();
-  if(paddle?.enabled){
-   const {enablePricing}=await import('./paid-pricing.mjs');
-   enablePricing(document,language,paddle,url.origin);
+  const preview=url.searchParams.get('preview')==='1';
+  if(paddle?.enabled || (preview && paddle?.launchTest)){
+   const {enablePricing}=await import('./paid-pricing.mjs?v=2');
+   enablePricing(document,language,paddle,url.origin,preview);
   }
  }
 }catch{ /* Keep the preview if checkout cannot be verified. */ }

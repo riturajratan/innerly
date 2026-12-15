@@ -20,15 +20,17 @@ const labels={
  ko:['선택','보고서는 무료로 읽을 수 있습니다. PDF를 다운로드하려면 로그인하세요. 결제 시 세금이 부과될 수 있습니다.'],
  it:['Scegli','Leggi il tuo rapporto gratis. Accedi per scaricare il PDF. Al pagamento potrebbero aggiungersi imposte.']
 };
-export function enablePricing(doc,language,config,origin) {
- if(config?.enabled!==true || config.origin!==origin)return;
+export function enablePricing(doc,language,config,origin,preview=false) {
+ const demo=preview && config?.launchTest===true && config.enabled===false;
+ if((config?.enabled!==true && !demo) || config.origin!==origin)return;
  const cards=[...doc.querySelectorAll('.plan')];
  const plans={'$1':'report','$2':'monthly','$19':'yearly'};
  const prices=cards.map(card=>card.querySelector('.price')?.textContent.trim());
  if(cards.length!==3||new Set(prices).size!==3||prices.some(price=>!Object.hasOwn(plans,price)))return;
  const [choose,caption]=labels[language]||labels.en;
  doc.querySelector('.intro p:last-child')?.remove();
- doc.querySelector('.notice').textContent=caption;
+ doc.querySelector('.notice').textContent=demo?
+   (language==='hi'?'सिर्फ़ प्रीव्यू। कोई भुगतान या सदस्यता शुरू नहीं होगी।':'Checkout preview only. No payment or subscription will start.') : caption;
  doc.querySelector('.plans').setAttribute('aria-label',doc.querySelector('.intro .eyebrow').textContent);
  doc.querySelector('.details p:first-child')?.remove();
  cards.forEach((card,index)=>{
@@ -36,8 +38,8 @@ export function enablePricing(doc,language,config,origin) {
    card.querySelector('h3')?.remove();
    const link=doc.createElement('a');
    link.className='buy-plan';
-   link.href='/checkout?plan='+plan;
-   link.textContent=choose+' · '+card.querySelector('h2').textContent;
+   link.href=(demo?'/checkout?preview=':'/checkout?plan=')+plan;
+   link.textContent=(demo?(language==='hi'?'प्रीव्यू':'Preview'):choose)+' · '+card.querySelector('h2').textContent;
    card.append(link);
  });
 }

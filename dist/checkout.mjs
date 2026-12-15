@@ -18,12 +18,28 @@ export function prepareCheckout(win, doc) {
 async function start() {
   const result=await fetch('/api/config',{cache:'no-store'});
   const config=result.ok && (await result.json()).paddle;
+  const url=new URL(location.href);
+  if (config?.launchTest && config.origin===url.origin && url.searchParams.size===1 && !url.hash && url.searchParams.has('preview')) {
+    const {previewPlan}=await import('./paddle-flow.mjs?v=4');
+    const preview=previewPlan(url.searchParams.get('preview'));
+    if (!preview) return;
+    document.querySelector('main h1').textContent=preview.name;
+    document.querySelector('main p').textContent=preview.details;
+    const back=document.querySelector('main a');
+    back.href='/pricing?preview=1';
+    back.textContent='Compare plans';
+    const label=document.createElement('strong');
+    label.className='preview-label';
+    label.textContent='Preview only · No payment';
+    document.querySelector('main h1').before(label);
+    return;
+  }
   if (config?.launchTest && location.search==='?plan=report' && !location.hash) {
     // Only the authenticated launch account can create this order on the server.
     config.enabled=true;
   }
   if (!config?.enabled) return prepareCheckout(window,document);
-  const {showCheckout}=await import('./paddle-flow.mjs?v=3');
+  const {showCheckout}=await import('./paddle-flow.mjs?v=4');
   await showCheckout(window,document,config,clientToken,()=>new Promise((resolve,reject)=>{
     const script=document.createElement('script');
     script.src='https://cdn.paddle.com/paddle/v2/paddle.js';

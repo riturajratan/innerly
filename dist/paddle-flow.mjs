@@ -5,6 +5,14 @@ const plans = {
   yearly: 'Yearly · $19 USD per year'
 };
 
+export function previewPlan(plan) {
+  if (!Object.hasOwn(plans,plan)) return null;
+  const one=plan==='report';
+  const details=one?'Sign in and choose one saved report. The one-time payment unlocks its PDF. No subscription.':
+    'Sign in to download PDFs for all saved reports. Your subscription renews '+plan+' until cancelled. Cancel through the link in your Paddle receipt. Access continues until the end of the paid period.';
+  return {name:plans[plan],details:details+' Paddle shows applicable taxes and the total before you pay.'};
+}
+
 export function checkoutRoute(url, config) {
   if (config?.enabled !== true || config.origin !== url.origin || url.hash) return null;
   if (config.environment === 'sandbox') {
