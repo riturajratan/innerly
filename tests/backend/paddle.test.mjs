@@ -203,3 +203,20 @@ test('private launch only accepts the named tester, exact discount ID, single re
   assert.equal((await printReport(env,reportId)).status,200);
   assert.equal((await post(env,{plan:'report',reportId})).status,409);
 });
+
+test('public production checkout needs a real capture even with the prior launch discount',async()=>{
+ const env=envForTest(),reportId=await save(env);
+ const config=await (await app.fetch(request('/api/config'),env)).json();
+ assert.deepEqual(config.paddle,{enabled:true,environment:'live',origin:env.APP_ORIGIN});
+ const order=await (await post(env,{plan:'report',reportId})).json();
+ assert.equal(order.discountId,undefined);
+ const free=paid(order);
+ free.data.details.totals={grand_total:'0',total:'0',discount:'85',subtotal:'85'};
+ free.data.discount_id=key('dsc');
+ free.data.payments=[];
+ await send(env,free);
+ assert.equal((await printReport(env,reportId)).status,402);
+ const msg=paid(order);
+ await send(env,msg);
+ assert.equal((await printReport(env,reportId)).status,200);
+});

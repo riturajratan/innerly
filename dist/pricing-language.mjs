@@ -27,7 +27,7 @@ try{
   const {paddle}=await response.json();
   const preview=url.searchParams.get('preview')==='1';
   if(paddle?.enabled || (preview && paddle?.launchTest)){
-   const {enablePricing}=await import('./paid-pricing.mjs?v=2');
+   const {enablePricing}=await import('./paid-pricing.mjs?v=3');
    enablePricing(document,language,paddle,url.origin,preview);
   }
  }

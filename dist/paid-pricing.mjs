@@ -21,7 +21,7 @@ const labels={
  it:['Scegli','Leggi il tuo rapporto gratis. Accedi per scaricare il PDF. Al pagamento potrebbero aggiungersi imposte.']
 };
 export function enablePricing(doc,language,config,origin,preview=false) {
- const demo=preview && config?.launchTest===true && config.enabled===false;
+ const demo=preview && (config?.launchTest===true || config?.enabled===true);
  if((config?.enabled!==true && !demo) || config.origin!==origin)return;
  const cards=[...doc.querySelectorAll('.plan')];
  const plans={'$1':'report','$2':'monthly','$19':'yearly'};

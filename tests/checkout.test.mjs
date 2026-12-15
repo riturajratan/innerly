@@ -145,3 +145,16 @@ test('subscription preview links never initialize a real checkout',()=>{
  }
  assert.equal(previewPlan('lifetime'),null);
 });
+
+test('public release keeps preview URLs separate from purchases and allows the three live routes',()=>{
+ const origin='https://knowyourmind.ai',config={origin,environment:'live',enabled:true};
+ const links=[];
+ const cards=['$2','$19','$1'].map(price=>({querySelector:selector=>selector==='.price'?{textContent:price}:{remove(){},textContent:'Plan'},append:link=>links.push(link.href)}));
+ const doc={querySelectorAll:()=>cards,querySelector:()=>({remove(){},setAttribute(){},textContent:'Pricing'}),createElement:()=>({})};
+ enablePricing(doc,'en',config,origin,true);
+ assert.deepEqual(links,['/checkout?preview=monthly','/checkout?preview=yearly','/checkout?preview=report']);
+ for(const plan of ['monthly','yearly','report']){
+  assert.equal(checkoutRoute(new URL(origin+'/checkout?plan='+plan),config),plan);
+  assert.equal(checkoutRoute(new URL(origin+'/checkout?preview='+plan),config),null);
+ }
+});

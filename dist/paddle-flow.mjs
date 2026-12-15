@@ -62,6 +62,7 @@ export function checkoutSession({paddle,api,notify,wait=ms=>new Promise(resolve=
     event({name}) {
       if (state!=='open') return;
       if (name==='checkout.completed') return verify();
+      if (name==='checkout.loaded') notify('open');
       if (name==='checkout.payment.failed') notify('declined');
       if (name==='checkout.closed' || name==='checkout.error') {
         state='idle';
@@ -74,7 +75,11 @@ export function checkoutSession({paddle,api,notify,wait=ms=>new Promise(resolve=
 export async function showCheckout(win,doc,config,liveToken,loadPaddle) {
   const href=win.location.href;
   const route=checkoutRoute(new URL(href),config);
-  if (!route) return;
+  if (!route) {
+    doc.querySelector('main h1').textContent='Check your checkout link';
+    doc.querySelector('main p').textContent='Open Pricing to choose a plan or request a new payment link.';
+    return;
+  }
   const title=doc.querySelector('h1'), status=doc.querySelector('main p'), back=doc.querySelector('main a');
   const controls=doc.createElement('div');
   back.before(controls);
@@ -84,7 +89,7 @@ export async function showCheckout(win,doc,config,liveToken,loadPaddle) {
   title.textContent=prefix+(plans[route] || (route==='transaction'?'Manage payment':'Choose a plan'));
   status.textContent=test?'Only use Paddle test cards. No money will be charged.':'Loading secure checkout…';
   if (route==='choose') {
-    if (!test) status.textContent='Prices are in US dollars. Taxes may apply.';
+    if (!test) status.textContent='Choose a PDF download option. Subscriptions renew until cancelled. Taxes may apply.';
     for (const [key,label] of Object.entries(plans)) {
       const link=doc.createElement('a');
       link.href='/checkout?plan='+key;
@@ -117,7 +122,7 @@ export async function showCheckout(win,doc,config,liveToken,loadPaddle) {
   controls.append(button);
   const owner=auth.state.user?.id;
   if (!owner) {
-    status.textContent='Sign in to connect the purchase to your account.';
+    status.textContent=route==='report'?'Sign in to choose a saved report for this one-time payment.':'Sign in to continue. This subscription renews '+route+' until you cancel it through your Paddle receipt.';
     button.textContent='Sign in';
     button.onclick=()=>auth.signIn('en');
     return;
@@ -191,7 +196,7 @@ export async function showCheckout(win,doc,config,liveToken,loadPaddle) {
   const paddle=await loadPaddle();
   const action=config.launchTest?'Open $0 checkout':test?'Open test checkout':'Continue to Paddle';
   const messages={
-    opening:'Preparing checkout…',declined:'Payment declined. Try another card in Paddle.',
+    opening:'Preparing checkout…',open:'Review your order in the Paddle window.',declined:'Payment declined. Try another card in Paddle.',
     closed:'Checkout closed. No access was added here.',checking:'Checking payment with our server…',
     pending:'Payment confirmation is pending. Check again before starting another purchase.',
     confirmed:'Payment verified. Your report access is ready.'
@@ -212,7 +217,7 @@ export async function showCheckout(win,doc,config,liveToken,loadPaddle) {
     }
   }});
   initialize(paddle,session.event);
-  status.textContent=config.launchTest?'One report, no subscription. The private discount is applied automatically. Continue only if Paddle shows $0.':(test?'Test cards only. ':'')+(select?'Choose a saved report for this one-time payment.':'Renews automatically until cancelled.')+' Applicable taxes appear in checkout.';
+  status.textContent=config.launchTest?'One report, no subscription. The private discount is applied automatically. Continue only if Paddle shows $0.':(test?'Test cards only. ':'')+(select?'Choose a saved report for this one-time payment.':'Includes saved report PDFs. Renews '+route+' until you cancel through the link in your Paddle receipt.')+' Applicable taxes appear in checkout.';
   button.textContent=action;
   button.disabled=false;
   button.onclick=()=>session.open(select?{plan:route,reportId:select.value}:{plan:route});
