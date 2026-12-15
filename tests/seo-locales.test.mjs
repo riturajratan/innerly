@@ -99,7 +99,7 @@ test('every translated public page retains the original sections and links',asyn
     assert.equal(count(main,tag),count(sourceMain,tag),`${page} ${code} ${tag}`);
    assert.equal(count(main,'a'),count(sourceMain,'a')+(['privacy','terms'].includes(page)?1:0),`${page} ${code} links`);
    if(page==='pricing'){
-    for(const amount of ['$1','$2','$10','$19'])assert.ok(main.includes(amount),`${code} ${amount}`);
+    assert.deepEqual([...main.matchAll(/<p class="price">(.*?)<\/p>/g)].map(m=>m[1]),['$2','$19','$1'],code);
     assert.match(html,/name="robots" content="noindex,follow"/);
    }
   }

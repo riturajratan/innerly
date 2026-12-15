@@ -4,7 +4,7 @@ import {languageHref} from './site-copy.mjs';
 const publicPages=new Set(['/faq','/how-it-works','/pricing','/privacy','/terms']);
 export async function loadPublicPageMarkup(path,language){
  if(!publicPages.has(path)||!Object.hasOwn(questionLocales,language))return '';
- const {default:pages}=await import(`./public-page-translations/${language}.mjs?v=1`);
+ const {default:pages}=await import(`./public-page-translations/${language}.mjs?v=2`);
  const content=pages[path.slice(1)];
  if(!content)return '';
  return content.replace(/href=(["'])([^"']+)\1/g,(match,quote,href)=>{

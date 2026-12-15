@@ -1,6 +1,6 @@
 import {preferredSiteLanguage,siteCopy,languageHref} from './site-copy.mjs';
 import {secondaryCopy} from './site-secondary-copy.mjs';
-import {loadPublicPageMarkup} from './public-page-view.mjs?v=1';
+import {loadPublicPageMarkup} from './public-page-view.mjs?v=2';
 import {languages} from './languages.mjs';
 const url=new URL(location.href);
 let stored='';try{stored=localStorage.getItem('innerly-language')||'';}catch{}
