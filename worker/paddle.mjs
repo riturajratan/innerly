@@ -1,4 +1,4 @@
-import {bodyText, digest, fail, id, objectFields, validWebhook} from './security.mjs';
+import {bodyText, fail, id, objectFields, validWebhook} from './security.mjs';
 
 const liveCatalog = {
   report: {priceId:'pri_01m9x0c201yxd7gmsq38eshz35', cents:'100', interval:null},
@@ -123,25 +123,11 @@ async function recordReceipt(env, data, eventId, occurred, catalog) {
   // Paddle may remove included tax before applying the percentage discount.
   // Require the exact owner-only discount and no amount due before or after credits.
 
-  const reportTest=env.PADDLE_LAUNCH_TEST_ONLY==='true' &&
-    order.user_id===env.PADDLE_LAUNCH_USER_ID && order.plan==='report' &&
-    /^dsc_[a-z0-9]{26}$/.test(env.PADDLE_LAUNCH_DISCOUNT_ID) && data.discount_id===env.PADDLE_LAUNCH_DISCOUNT_ID;
-  // This short-lived fingerprint is specific to the tester and a single-use
-  // recurring discount. Never include the coupon in source or public config.
-  const testEnd=Number(env.PADDLE_SUB_TEST_END);
-  const subscriptionTest=total==='0' && order.plan==='monthly' && data.origin==='web' &&
-    Number.isSafeInteger(testEnd) && occurred>=testEnd-86400000 && occurred<testEnd &&
-    /^dsc_[a-z0-9]{26}$/.test(data.discount_id) &&
-    await digest(JSON.stringify([order.user_id,order.plan,data.discount_id]))===env.PADDLE_SUB_TEST_DIGEST;
-  const launchTest=catalog===liveCatalog && (reportTest || subscriptionTest) &&
+  const launchTest=catalog===liveCatalog && env.PADDLE_LAUNCH_TEST_ONLY==='true' &&
+    order.user_id===env.PADDLE_LAUNCH_USER_ID && order.plan==='report' && data.currency_code==='USD' &&
+    /^dsc_[a-z0-9]{26}$/.test(env.PADDLE_LAUNCH_DISCOUNT_ID) && data.discount_id===env.PADDLE_LAUNCH_DISCOUNT_ID &&
     total==='0' && totals.total==='0' && /^[1-9][0-9]*$/.test(totals.discount) &&
-    totals.discount===totals.subtotal && (
-      (data.currency_code==='USD' && Number(totals.discount)<=Number(plan.cents)) ||
-      (subscriptionTest && data.currency_code==='INR' && totals.currency_code==='INR' &&
-        totals.credit==='0' && data.details.line_items?.length===1 &&
-        data.details.line_items[0]?.price_id===plan.priceId &&
-        data.details.line_items[0].totals?.discount===totals.discount &&
-        data.details.line_items[0].totals.total==='0'));
+    Number(totals.discount)<=Number(plan.cents) && totals.discount===totals.subtotal;
   const fullPrice=data.currency_code==='USD'
     ? /^\d+$/.test(total) && Number(total)>=Number(plan.cents)
     : data.currency_code==='INR' && isFullInrPayment(data,plan);
