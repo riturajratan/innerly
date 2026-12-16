@@ -133,9 +133,15 @@ async function recordReceipt(env, data, eventId, occurred, catalog) {
     Number.isSafeInteger(testEnd) && occurred>=testEnd-86400000 && occurred<testEnd &&
     /^dsc_[a-z0-9]{26}$/.test(data.discount_id) &&
     await digest(JSON.stringify([order.user_id,order.plan,data.discount_id]))===env.PADDLE_SUB_TEST_DIGEST;
-  const launchTest=data.currency_code==='USD' && catalog===liveCatalog && (reportTest || subscriptionTest) &&
+  const launchTest=catalog===liveCatalog && (reportTest || subscriptionTest) &&
     total==='0' && totals.total==='0' && /^[1-9][0-9]*$/.test(totals.discount) &&
-    Number(totals.discount)<=Number(plan.cents) && totals.discount===totals.subtotal;
+    totals.discount===totals.subtotal && (
+      (data.currency_code==='USD' && Number(totals.discount)<=Number(plan.cents)) ||
+      (subscriptionTest && data.currency_code==='INR' && totals.currency_code==='INR' &&
+        totals.credit==='0' && data.details.line_items?.length===1 &&
+        data.details.line_items[0]?.price_id===plan.priceId &&
+        data.details.line_items[0].totals?.discount===totals.discount &&
+        data.details.line_items[0].totals.total==='0'));
   const fullPrice=data.currency_code==='USD'
     ? /^\d+$/.test(total) && Number(total)>=Number(plan.cents)
     : data.currency_code==='INR' && isFullInrPayment(data,plan);

@@ -302,7 +302,8 @@ test('interactive report view verifies the owner, language and receipt before re
  assert.deepEqual(await (await view(id)).json(),{active:false});
 });
 
-test('zero monthly checkout is isolated to a signed, fully discounted test and ends on cancellation',async()=>{
+for (const currency of ['USD','INR']) {
+test(currency+' zero monthly checkout is isolated to a signed, fully discounted test and ends on cancellation',async()=>{
  const {digest}=await import('../../worker/security.mjs');
  const discount=key('dsc');
  const env={...envForTest(),PADDLE_SUB_TEST_END:String((timestamp+3600)*1000),
@@ -314,13 +315,23 @@ test('zero monthly checkout is isolated to a signed, fully discounted test and e
  function makeZero(order,interval='month'){
   const msg=paid(order,interval);
   Object.assign(msg.data,{origin:'web',payments:[],discount_id:discount,subscription_id:sub});
-  msg.data.details.totals={grand_total:'0',total:'0',subtotal:'169',discount:'169'};
+  const amount=currency==='INR'?'15588':'169';
+  msg.data.currency_code=currency;
+  msg.data.details.totals={grand_total:'0',total:'0',subtotal:amount,discount:amount,currency_code:currency,credit:'0'};
+  msg.data.details.line_items=[{price_id:order.items[0].priceId,totals:{total:'0',discount:amount}}];
   return msg;
  }
  await send(env,event('subscription.created',{id:sub,status:'active'},-1));
  const second=await (await post(env,{plan:'monthly'},'user_Bob')).json();
  const yearly=await (await post(env,{plan:'yearly'})).json();
  const original=makeZero(order);
+ if(currency==='INR'){
+   for(const change of [d=>d.details.totals.currency_code='USD',d=>d.details.totals.credit='1',
+     d=>d.details.line_items[0].totals.discount='0',d=>d.details.line_items[0].price_id=key('pri'),
+     d=>d.details.line_items=[],d=>d.currency_code='EUR']){
+     const msg=makeZero(order);change(msg.data);await send(env,msg);
+   }
+ }
  for(const change of [m=>m.data.discount_id=key('dsc'),m=>m.data.details.totals.discount='1',
    m=>m.data.details.totals.total='5',m=>m.data.origin='subscription_recurring',
    m=>m.occurred_at=iso(3601),m=>m.occurred_at=iso(-86401)]){
@@ -339,3 +350,4 @@ test('zero monthly checkout is isolated to a signed, fully discounted test and e
  await send(env,event('subscription.canceled',{id:sub,status:'canceled'},2));
  assert.equal((await access(env)).active,false);
 });
+}
