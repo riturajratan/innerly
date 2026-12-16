@@ -245,3 +245,41 @@ test('interactive report view verifies the owner, language and receipt before re
  await send(env,event('adjustment.created',{transaction_id:msg.data.id,action:'refund',type:'full',status:'approved'}));
  assert.deepEqual(await (await view(id)).json(),{active:false});
 });
+
+test('zero monthly checkout is isolated to a signed, fully discounted test and ends on cancellation',async()=>{
+ const {digest}=await import('../../worker/security.mjs');
+ const discount=key('dsc');
+ const env={...envForTest(),PADDLE_SUB_TEST_END:String((timestamp+3600)*1000),
+  PADDLE_SUB_TEST_DIGEST:await digest(JSON.stringify(['user_Alice','monthly',discount]))};
+ const order=await (await post(env,{plan:'monthly'})).json();
+ assert.equal(order.discountId,undefined);
+ assert.doesNotMatch(JSON.stringify(await (await app.fetch(request('/api/config'),env)).json()),/SUB_TEST|dsc_|user_Alice/);
+ const sub=key('sub');
+ function makeZero(order,interval='month'){
+  const msg=paid(order,interval);
+  Object.assign(msg.data,{origin:'web',payments:[],discount_id:discount,subscription_id:sub});
+  msg.data.details.totals={grand_total:'0',total:'0',subtotal:'169',discount:'169'};
+  return msg;
+ }
+ await send(env,event('subscription.created',{id:sub,status:'active'},-1));
+ const second=await (await post(env,{plan:'monthly'},'user_Bob')).json();
+ const yearly=await (await post(env,{plan:'yearly'})).json();
+ const original=makeZero(order);
+ for(const change of [m=>m.data.discount_id=key('dsc'),m=>m.data.details.totals.discount='1',
+   m=>m.data.details.totals.total='5',m=>m.data.origin='subscription_recurring',
+   m=>m.occurred_at=iso(3601),m=>m.occurred_at=iso(-86401)]){
+   const msg=makeZero(order);change(msg);await send(env,msg);
+ }
+ await send(env,makeZero(second));
+ await send(env,makeZero(yearly,'year'));
+ await send(env,original,{secret:'incorrect'});
+ await send({...env,PADDLE_SUB_TEST_DIGEST:undefined},original);
+ assert.equal((await access(env,'','user_Bob')).active,false);
+ assert.equal((await access(env)).active,false);
+ await send(env,original);
+ assert.deepEqual(await access(env),{active:true,plan:'monthly',validUntil:timestamp+300});
+ await send(env,event('subscription.updated',{id:sub,status:'active',scheduled_change:{action:'cancel'}},1));
+ assert.equal((await access(env)).active,true);
+ await send(env,event('subscription.canceled',{id:sub,status:'canceled'},2));
+ assert.equal((await access(env)).active,false);
+});
