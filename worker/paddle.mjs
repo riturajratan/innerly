@@ -98,6 +98,17 @@ const transactionId = value => /^txn_[a-z0-9]{26}$/.test(value);
 const subscriptionId = value => /^sub_[a-z0-9]{26}$/.test(value);
 const seconds = value => Math.floor(Date.parse(value)/1000);
 
+// Paddle keeps the catalog price in USD and calculates the local amount on
+// the signed transaction. Compare paise with the full INR line, never USD cents.
+function isFullInrPayment(data, plan) {
+  const {totals,line_items:lines}=data.details ?? {};
+  const line=Array.isArray(lines) && lines.length===1 && lines[0];
+  return totals?.currency_code==='INR' && /^[1-9]\d*$/.test(totals.grand_total) &&
+    totals.total===totals.grand_total && totals.discount==='0' && totals.credit==='0' &&
+    line?.price_id===plan.priceId && line.quantity===1 && !line.proration &&
+    line.totals?.total===totals.total && line.totals.discount==='0';
+}
+
 async function recordReceipt(env, data, eventId, occurred, catalog) {
   const db=env.DB;
   const checkoutId = data.custom_data?.checkout_id;
@@ -122,12 +133,15 @@ async function recordReceipt(env, data, eventId, occurred, catalog) {
     Number.isSafeInteger(testEnd) && occurred>=testEnd-86400000 && occurred<testEnd &&
     /^dsc_[a-z0-9]{26}$/.test(data.discount_id) &&
     await digest(JSON.stringify([order.user_id,order.plan,data.discount_id]))===env.PADDLE_SUB_TEST_DIGEST;
-  const launchTest=catalog===liveCatalog && (reportTest || subscriptionTest) &&
+  const launchTest=data.currency_code==='USD' && catalog===liveCatalog && (reportTest || subscriptionTest) &&
     total==='0' && totals.total==='0' && /^[1-9][0-9]*$/.test(totals.discount) &&
     Number(totals.discount)<=Number(plan.cents) && totals.discount===totals.subtotal;
-  const captured=/^\d+$/.test(total) && Number(total)>=Number(plan.cents) &&
+  const fullPrice=data.currency_code==='USD'
+    ? /^\d+$/.test(total) && Number(total)>=Number(plan.cents)
+    : data.currency_code==='INR' && isFullInrPayment(data,plan);
+  const captured=fullPrice &&
     Array.isArray(data.payments) && data.payments.some(p=>p.status==='captured' && p.amount===total);
-  if (!transactionId(data.id) || data.status!=='completed' || data.currency_code!=='USD' ||
+  if (!transactionId(data.id) || data.status!=='completed' ||
       price?.id!==plan.priceId || item.quantity!==1 || price.unit_price?.amount!==plan.cents ||
       price.unit_price.currency_code!=='USD' || !(captured || launchTest)) return;
   let start=null, end=null;

@@ -28,6 +28,62 @@ function paid(order,interval=null){
     subscription_id:interval?key('sub'):null,billing_period:interval?{starts_at:iso(-60),ends_at:iso(300)}:null});
 }
 
+function inrPayment(order,interval) {
+  const msg=paid(order,interval);
+  const total=interval==='month'?'17500':interval==='year'?'166250':'8750';
+  const line={price_id:order.items[0].priceId,quantity:1,proration:null,totals:{total,discount:'0'}};
+  Object.assign(msg.data,{currency_code:'INR',
+    details:{totals:{currency_code:'INR',total,grand_total:total,discount:'0',credit:'0'},line_items:[line]},
+    payments:[{status:'captured',amount:total,method_details:{type:'upi'}}]});
+  return msg;
+}
+
+test('INR report access requires the full signed local charge for the original catalog item',async()=>{
+  const env=envForTest(),reportId=await save(env),other=await save(env);
+  const order=await (await post(env,{plan:'report',reportId})).json();
+  for(const change of [
+    d=>d.details.totals.currency_code='USD',d=>d.details.totals.credit='100',
+    d=>d.details.totals.discount='1',d=>d.items[0].price.unit_price.amount='1',
+    d=>d.details.line_items[0].price_id=key('pri'),d=>d.details.line_items[0].totals.total='1',
+    d=>d.details.line_items.push(d.details.line_items[0]),d=>d.details.line_items=[],
+    d=>d.payments[0].status='pending',d=>d.payments[0].amount='1',d=>d.status='paid',
+    d=>d.payments[0].amount=d.details.totals.grand_total=d.details.totals.total=d.details.line_items[0].totals.total='0'
+  ]){
+    const msg=inrPayment(order);change(msg.data);await send(env,msg);
+  }
+  const msg=inrPayment(order);
+  await send(env,msg,{secret:'wrong'});
+  assert.equal((await access(env,reportId)).active,false);
+  await send(env,msg);
+  assert.equal((await printReport(env,reportId)).status,200);
+  assert.equal((await access(env,other)).active,false);
+  await send(env,event('adjustment.updated',{transaction_id:msg.data.id,action:'refund',type:'full',status:'approved'}));
+  assert.equal((await access(env,reportId)).active,false);
+});
+
+for(const [plan,interval] of [['monthly','month'],['yearly','year']]){
+  test(plan+' INR AutoPay waits for capture, renews and stops on cancellation',async()=>{
+    const env=envForTest(),order=await (await post(env,{plan})).json();
+    const msg=inrPayment(order,interval),id=msg.data.subscription_id;
+    await send(env,event('subscription.created',{id,status:'active'},-1));
+    msg.data.payments[0].status='pending';
+    await send(env,msg);
+    assert.equal((await access(env)).active,false);
+    msg.data.payments[0].status='captured';
+    await send(env,msg);
+    assert.deepEqual(await access(env),{active:true,plan,validUntil:timestamp+300});
+    const renewal=inrPayment(order,interval);
+    Object.assign(renewal.data,{origin:'subscription_recurring',subscription_id:id,
+      billing_period:{starts_at:iso(300),ends_at:iso(600)}});
+    await send(env,renewal);
+    const later=createApp({now:()=>timestamp+301,authenticateUser:async()=>'user_Alice'});
+    const renewed=async()=> (await later.fetch(request('/api/billing/paddle/access'),env)).json();
+    assert.deepEqual(await renewed(),{active:true,plan,validUntil:timestamp+600});
+    await send(env,event('subscription.canceled',{id,status:'canceled'},302));
+    assert.equal((await renewed()).active,false);
+  });
+}
+
 test('Paddle requires separate activation, signature, fresh timestamp and exact body',async()=>{
   const env=environment(), message=event('subscription.created',{id:key('sub'),status:'active'});
   assert.equal((await send(env,message)).status,503);
