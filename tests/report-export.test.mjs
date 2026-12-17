@@ -28,3 +28,16 @@ test('PDF choices default to consolidated and explain the detail scope in both l
   assert.match(reportExportDocument({...sample,mode:'full',language}),new RegExp(`<html lang="${language}"`));
  }
 });
+
+test('both report formats have a clearly dated follow-up after the four-week plan',async()=>{
+ const {sampleProfiles,reportSnapshot}=await import('../dist/report-concept-view.mjs');
+ const {practicePlanMarkup}=await import('../dist/report-format.mjs');
+ const snapshot=reportSnapshot(sampleProfiles.everyday.answers);
+ const en=practicePlanMarkup(snapshot,'en');
+ assert.match(en,/Come back on day 29/);
+ assert.match(en,/Repeat date \(start \+ 28 days\)/);
+ assert.equal((en.match(/class="export-followup-badge"/g)||[]).length,1);
+ const hi=practicePlanMarkup(snapshot,'hi');
+ assert.match(hi,/दिन 29 पर अपना चेक-इन दोहराएँ/);
+ assert.match(hi,/28 दिन बाद/);
+});
