@@ -9,7 +9,7 @@ test('both PDF formats start with the live meter and only full includes the deta
   const html=reportExportDocument({...sample,mode});
   assert.ok(html.indexOf(sample.overview)<html.indexOf(sample.summary));
   assert.ok(html.includes('data-strength-count="24"'));
-  assert.equal(html.includes(sample.detail),mode==='full');
+  assert.ok(html.includes(sample.detail));
   assert.match(html,/class="export-first-page"/);assert.match(html,/data-save-pdf/);
   assert.ok(html.includes(exportTitle(mode)));
  }

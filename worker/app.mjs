@@ -52,6 +52,18 @@ export function createApp({ authenticateUser = authenticate, fetcher = fetch, no
             headers: { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' },
           });
         }
+        if (['GET','HEAD'].includes(request.method) && (/^\/(?:check-in|my-reports)\/?$/.test(path) || /^\/report\/[A-Za-z0-9_-]{1,100}\/?$/.test(path))) {
+          const url=new URL(request.url);url.pathname='/';url.search='';
+          const asset=await env.ASSETS.fetch(new Request(url,request));
+          const headers=new Headers(asset.headers);
+          headers.set('X-Robots-Tag','noindex, nofollow');
+          headers.set('Cache-Control','private, no-store');
+          // Relative assets must resolve at the site root even on /report/:id.
+          if(request.method==='HEAD')return new Response(null,{status:asset.status,headers});
+          const html=(await asset.text()).replace(/<head>/i,'<head><base href="/">');
+          headers.delete('Content-Length');
+          return new Response(html,{status:asset.status,headers});
+        }
         if (!path.startsWith('/api/')) {
           const url = new URL(request.url), params = url.searchParams;
           const language = params.get('lang');

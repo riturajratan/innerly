@@ -223,9 +223,12 @@ test('paid print renders only the owned, purchased report and rechecks refunds o
   assert.match(response.headers.get('Cache-Control'),/private, no-store/);
   const doc=await response.json();
   assert.match(doc.summary,/data-report-chart/);
-  assert.equal(doc.detail.match(/data-report-area-note/g).length,6);
-  assert.match(doc.detail,/Your 36 answers/);
-  assert.equal((await (await printReport(env,reportId,'consolidated')).json()).detail,'');
+  assert.equal(doc.detail.match(/class="export-area-page"/g).length,6);
+  assert.equal(doc.detail.match(/class="export-answer-list"/g).length,6);
+  assert.match(doc.detail,/Your four-week action plan/);
+  const short=(await (await printReport(env,reportId,'consolidated')).json()).detail;
+  assert.match(short,/Your four-week action plan/);
+  assert.doesNotMatch(short,/class="export-area-page"/);
   assert.equal((await printReport(env,reportId,'unknown')).status,400);
   assert.equal((await printReport(env,other)).status,402);
   assert.equal((await printReport(env,reportId,'full','user_Bob')).status,404);

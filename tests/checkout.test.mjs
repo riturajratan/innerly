@@ -200,3 +200,40 @@ test('return links remember view or PDF for all plans without granting access or
  rememberSelection(storage,'owned','view','monthly');
  assert.equal(takeSelection(storage,'report'),null);
 });
+
+
+test('confirmation retries transient network errors without opening a second checkout',async()=>{
+ const states=[];let reads=0,opens=0;
+ const session=checkoutSession({paddle:{Checkout:{open(){opens++}}},notify:state=>states.push(state),wait:async()=>{},api:async(path,method)=>{
+  if(method==='POST')return {items:[],customData:{}};
+  if(++reads<3)throw Error('offline');
+  return {active:true};
+ }});
+ await session.open({plan:'monthly'});
+ await session.event({name:'checkout.completed'});
+ assert.equal(reads,3);assert.equal(opens,1);assert.equal(states.at(-1),'confirmed');
+});
+
+test('purchase offer identifies the check-in and explains the single-report scope',()=>{
+ const html=purchaseOptions('private','en','pdf','2026-12-06T12:34:00Z');
+ assert.match(html,/Selected check-in/);
+ assert.match(html,/December 6, 2026/);
+ assert.match(html,/this report only/);
+ assert.match(html,/earlier report/);
+ assert.doesNotMatch(html,/private/);
+ const hi=purchaseOptions('private','hi','pdf','2026-12-06T12:34:00Z');
+ assert.match(hi,/चुनी हुई रिपोर्ट/);
+ assert.match(hi,/पिछली रिपोर्ट/);
+});
+
+test('one-report checkout verifies the same selected report after payment',async()=>{
+ const reads=[],orders=[];
+ const session=checkoutSession({paddle:{Checkout:{open(){}}},notify(){},wait:async()=>{},api:async(path,method,input)=>{
+  if(method==='POST'){orders.push(input);return {items:[],customData:{}};}
+  reads.push(path);return {active:true};
+ }});
+ await session.open({plan:'report',reportId:'older-report'});
+ await session.event({name:'checkout.completed'});
+ assert.deepEqual(orders,[{plan:'report',reportId:'older-report'}]);
+ assert.deepEqual(reads,['/billing/paddle/access?report=older-report']);
+});

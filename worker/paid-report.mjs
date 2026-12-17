@@ -1,5 +1,6 @@
 import {reportSnapshot} from '../dist/report-concept-view.mjs';
-import {consolidatedReportMarkup,reflectionProfileMarkup,sixAreaChartMarkup,areaNotesMarkup,answerRecordMarkup} from '../dist/six-area-report.mjs';
+import {consolidatedReportMarkup,reflectionProfileMarkup,sixAreaChartMarkup} from '../dist/six-area-report.mjs';
+import {practicePlanMarkup,detailedAreasMarkup} from '../dist/report-format.mjs';
 import {paddleAccess} from './paddle.mjs';
 import {decryptReport,fail} from './security.mjs';
 
@@ -24,6 +25,6 @@ export async function paidReport(env,userId,row,mode,now) {
   const intro=`<header class="six-report-header" data-report-intro><time>${date}</time><h1>${language==='hi'?'आपकी आत्मचिंतन रिपोर्ट':'Your reflection report'}</h1></header>`;
   const overview=reflectionProfileMarkup(snapshot,version,language);
   const summary=sixAreaChartMarkup(snapshot,version,language);
-  const detail=mode==='full' ? `<section class="export-detail-page">${areaNotesMarkup(snapshot,version,language)}${answerRecordMarkup({answers,version},language)}</section>` : '';
+  const detail=(mode==='full' ? detailedAreasMarkup(snapshot,version,language) : '') + practicePlanMarkup(snapshot,language);
   return {intro,overview,summary,detail,language};
 }

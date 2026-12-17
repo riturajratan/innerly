@@ -18,3 +18,7 @@
 #mh-dialog .report-offer small{display:block;font-size:.875rem;line-height:1.55}
 #mh-dialog .report-offer small a{color:#31594d}
 @media(max-width:540px){.snapshot-actions button{width:100%}.report-snapshot dl{display:grid;gap:10px}.report-snapshot dl>div{display:flex;align-items:center;justify-content:space-between;gap:24px}.report-snapshot dd{font-size:1.45rem;margin:0}}
+
+#mh-dialog .report-purchase-target{display:grid;gap:5px;margin:16px 0;padding:14px 16px;border:1px solid #c9ddd0;border-radius:14px;background:#f1f7f1;color:#23463b}
+#mh-dialog .report-purchase-target>span{font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+#mh-dialog .report-purchase-target>strong{font-size:1.05rem}

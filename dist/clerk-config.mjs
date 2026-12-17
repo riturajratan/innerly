@@ -22,7 +22,8 @@ export function authReturnUrl(href, language = 'en') {
   // Always return to this installation, at the custom domain root or a preview subpath.
   // Do not accept redirect URLs from query parameters or saved user data.
   const source=new URL(href);
-  const url = new URL(/^\/admin(?:\.html)?$/.test(source.pathname)?'/admin':'./', href);
+  const rootApp=/^\/(?:check-in|my-reports)\/?$/.test(source.pathname)||/^\/report\/[A-Za-z0-9_-]{1,100}\/?$/.test(source.pathname);
+  const url = new URL(/^\/admin(?:\.html)?$/.test(source.pathname)?'/admin':rootApp?'/':'./', href);
   if (!['http:', 'https:'].includes(url.protocol)) throw new Error('Invalid app origin.');
   const plan=source.searchParams.get('plan');
   if (source.pathname==='/checkout' && ['monthly','yearly','report'].includes(plan)) {

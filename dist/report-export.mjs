@@ -1,3 +1,5 @@
+import {reportSnapshot} from './report-concept-view.mjs';
+import {practicePlanMarkup,detailedAreasMarkup} from './report-format.mjs';
 const escapeHTML=value=>String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const text=(language,en,hi)=>language==='hi'?hi:en;
 export const exportModes=['consolidated','full'];
@@ -12,7 +14,7 @@ export function reportExportChoices(language='en'){
 
 export function reportExportDocument({mode,language='en',intro,overview,summary,detail='',styles=[],scriptURL}){
  const title=exportTitle(mode,language),t=(en,hi)=>text(language,en,hi);
- return `<!doctype html><html lang="${language==='hi'?'hi':'en'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Know Your Mind — ${title}</title>${styles.map(({href,media})=>`<link rel="stylesheet" href="${escapeHTML(href)}"${media?` media="${escapeHTML(media)}"`:''}>`).join('')}</head><body class="report-export-document" data-export-mode="${mode}"><nav class="export-preview-toolbar" aria-label="${t('PDF preview controls','PDF झलक के विकल्प')}"><div><strong>Know Your Mind</strong><span>${title}</span></div><div><button class="export-cancel" data-close-preview>${t('Close preview','झलक बंद करें')}</button><button class="export-primary" data-save-pdf>${t('Print / Save PDF','Print / PDF सेव करें')}</button></div></nav><main class="export-paper"><section class="export-first-page" aria-label="${t('First PDF page','PDF का पहला पेज')}"><header class="export-paper-brand"><strong>Know Your Mind</strong><span>${title}</span></header>${intro}${overview}${summary}</section>${mode==='full'?detail:''}</main><script type="module" src="${escapeHTML(scriptURL)}"></script></body></html>`;
+ return `<!doctype html><html lang="${language==='hi'?'hi':'en'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Know Your Mind — ${title}</title>${styles.map(({href,media})=>`<link rel="stylesheet" href="${escapeHTML(href)}"${media?` media="${escapeHTML(media)}"`:''}>`).join('')}</head><body class="report-export-document" data-export-mode="${mode}"><nav class="export-preview-toolbar" aria-label="${t('PDF preview controls','PDF झलक के विकल्प')}"><div><strong>Know Your Mind</strong><span>${title}</span></div><div><button class="export-cancel" data-close-preview>${t('Close preview','झलक बंद करें')}</button><button class="export-primary" data-save-pdf>${t('Print / Save PDF','Print / PDF सेव करें')}</button></div></nav><main class="export-paper"><section class="export-first-page" aria-label="${t('First PDF page','PDF का पहला पेज')}"><header class="export-paper-brand"><strong>Know Your Mind</strong><span>${title}</span></header>${intro}${overview}${summary}</section>${detail}</main><script type="module" src="${escapeHTML(scriptURL)}"></script></body></html>`;
 }
 
 function copySection(node){
@@ -29,9 +31,11 @@ export function collectReportExport(root,mode,language='en'){
  if(exploration&&exploration.reportAnswers!==exploration.reportOriginal)intro+=`<p><strong>${text(language,'Exploration preview — contains temporary answer changes. Original saved report is unchanged.','प्रयोग का प्रीव्यू — अस्थायी बदले हुए जवाब शामिल हैं। मूल सेव रिपोर्ट सुरक्षित है।')}</strong></p>`;
  const overview=copySection(root.querySelector('[data-report-profile]'));
  const summary=copySection(root.querySelector('[data-report-chart]'));
- const notes=[...root.querySelectorAll('[data-report-area-note]')];
- const heading=text(language,'What your six areas suggest','आपके छह पहलू क्या बताते हैं');
- const detail=mode==='full'?`<section class="export-detail-page"><header class="export-paper-brand"><strong>Know Your Mind</strong></header><h2>${heading}</h2><div class="six-report-note-grid">${notes.map(copySection).join('')}</div></section>`:'';
+ let detail='';
+ if(exploration){
+  const snapshot=reportSnapshot(JSON.parse(exploration.reportAnswers),language,{allowSkips:true});
+  detail=(mode==='full'?detailedAreasMarkup(snapshot,exploration.reportVersion,language):'')+practicePlanMarkup(snapshot,language);
+ }
  return {intro,overview,summary,detail};
 }
 

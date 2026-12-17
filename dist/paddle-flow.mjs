@@ -37,7 +37,7 @@ export function checkoutSession({paddle,api,notify,wait=ms=>new Promise(resolve=
       try {
         const result=await api('/billing/paddle/access'+(reportId?'?report='+encodeURIComponent(reportId):''));
         if (result.active === true) { state='confirmed'; notify(state); return; }
-      } catch { break; }
+      } catch { /* Retry temporary connection errors before reporting pending. */ }
     }
     state='pending';
     notify(state);
@@ -142,7 +142,7 @@ export async function showCheckout(win,doc,config,liveToken,loadPaddle) {
     return;
   }
   const selection=takeSelection(win.sessionStorage,route);
-  let select;
+  let select, targetCard, requestedReport;
   if (route==='report') {
     let {reports,nextCursor}=await api('/reports');
     if (!reports.length) {
@@ -151,7 +151,12 @@ export async function showCheckout(win,doc,config,liveToken,loadPaddle) {
       return;
     }
     select=doc.createElement('select');
-    select.setAttribute('aria-label','Choose a saved report');
+    select.setAttribute('aria-label','Choose the report this payment will unlock');
+    const placeholder=doc.createElement('option');
+    placeholder.value='';
+    placeholder.textContent='Select a check-in';
+    placeholder.disabled=true;
+    select.append(placeholder);
     function appendPage(rows) {
       for (const report of rows.sort((a,b)=>b.assessedAt.localeCompare(a.assessedAt))) {
         const option=doc.createElement('option');
@@ -162,6 +167,7 @@ export async function showCheckout(win,doc,config,liveToken,loadPaddle) {
     }
     appendPage(reports);
     const requested=selection?.reportId;
+    requestedReport=requested;
     if (requested) {
       if (!reports.some(r=>r.id===requested)) {
         let cursor=nextCursor;
@@ -175,7 +181,24 @@ export async function showCheckout(win,doc,config,liveToken,loadPaddle) {
       }
       select.value=requested;
     }
-    button.before(select);
+    else select.value='';
+    targetCard=doc.createElement('div');
+    targetCard.className='checkout-report-target';
+    const targetHeading=doc.createElement('strong');
+    targetHeading.textContent=requested?'You are paying for this report':'Choose a report to unlock';
+    const targetDetails=doc.createElement('p');
+    const targetNote=doc.createElement('small');
+    targetNote.textContent='This one-time payment covers only the selected check-in. To buy an earlier report, open it from My reports.';
+    targetCard.append(targetHeading,targetDetails,targetNote);
+    function updateTarget(){
+      targetDetails.textContent=select.selectedOptions[0]?.value?select.selectedOptions[0].textContent:'Select a saved check-in below.';
+      if(!requested) button.disabled=!select.value;
+    }
+    select.onchange=updateTarget;
+    if(requested) { select.hidden=true; select.disabled=true; }
+    targetCard.append(select);
+    button.before(targetCard);
+    updateTarget();
     if (nextCursor) {
       let cursor=nextCursor;
       const more=doc.createElement('button');
@@ -198,7 +221,7 @@ export async function showCheckout(win,doc,config,liveToken,loadPaddle) {
   const action=config.launchTest?'Open $0 checkout':test?'Open test checkout':'Continue to Paddle';
   const messages={
     opening:'Preparing checkout…',open:'Review your order in the Paddle window.',declined:'Payment declined. Try another card in Paddle.',
-    closed:'Checkout closed. No access was added here.',checking:'Checking payment with our server…',
+    closed:'Checkout closed. If you completed payment, check your reports before trying again.',checking:'Checking payment with our server…',
     pending:'Payment confirmation is pending. Check again before starting another purchase.',
     confirmed:'Payment verified. Your report access is ready.'
   };
@@ -206,7 +229,7 @@ export async function showCheckout(win,doc,config,liveToken,loadPaddle) {
     status.textContent=messages[state] || reason || 'Checkout could not be opened.';
     button.disabled=!['pending','closed','error'].includes(state);
     button.textContent=state==='pending'?'Check payment status':action;
-    if (select) select.disabled=button.disabled || state==='pending';
+    if (select && !requestedReport) select.disabled=button.disabled || state==='pending';
     if (state==='confirmed') {
       controls.replaceChildren();
       const reportId=select?.value||selection?.reportId;
@@ -226,6 +249,6 @@ export async function showCheckout(win,doc,config,liveToken,loadPaddle) {
   initialize(paddle,session.event);
   status.textContent=config.launchTest?'One report, no subscription. The private discount is applied automatically. Continue only if Paddle shows $0.':(test?'Test cards only. ':'')+(select?'Choose a saved report for this one-time payment.':'Includes all saved reports and PDFs. Renews '+route+' until you cancel through the link in your Paddle receipt.')+' Applicable taxes appear in checkout.';
   button.textContent=action;
-  button.disabled=false;
-  button.onclick=()=>session.open(select?{plan:route,reportId:select.value}:{plan:route});
+  button.disabled=!!select&&!select.value;
+  button.onclick=()=>{if(select&&!select.value)return;return session.open(select?{plan:route,reportId:select.value}:{plan:route});};
 }

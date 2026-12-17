@@ -13,6 +13,11 @@
     "binding": "ASSETS",
     "run_worker_first": [
       "/api/*",
+      "/check-in",
+      "/check-in/*",
+      "/my-reports",
+      "/my-reports/*",
+      "/report/*",
       "/auth-config.mjs",
       "/",
       "/index.html",
