@@ -37,8 +37,8 @@ body.mh-large .report-main :is(.qe-question-title,.qe-position-reading>span>b){f
 @media(max-width:920px){body .site-header.innerly-header{grid-template-areas:'brand brand' 'nav nav' 'tools tools'}body .site-header.innerly-header nav{justify-content:center}body .site-header.innerly-header .innerly-brand{justify-self:center}body .site-header.innerly-header .innerly-header-tools{justify-content:center}body .site-header.innerly-header .reading-tools{display:flex;gap:6px}}
 
 /* Keep translated navigation labels on screen, including the pricing link. */
-body .innerly-header.innerly-header.mh-header nav{flex:0 1 auto;flex-wrap:wrap}
+body .innerly-header.innerly-header nav{flex:0 1 auto;flex-wrap:wrap}
 @media(max-width:640px){
- body .innerly-header.innerly-header.mh-header nav{gap:2px}
- body .innerly-header.innerly-header.mh-header nav :is(a,button){padding-inline:7px;white-space:normal}
+ body .innerly-header.innerly-header nav{gap:2px}
+ body .innerly-header.innerly-header nav :is(a,button){padding-inline:7px;white-space:normal}
 }

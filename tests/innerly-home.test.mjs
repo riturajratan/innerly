@@ -4,7 +4,9 @@ import {innerlyHome,homeTopics,homeTopicPanel,homeReportPreview,homeReportPrevie
 import {questionGuidance} from '../dist/innerly-v1-guidance.mjs';
 import {workbookQuestions,questionnaireLocale} from '../dist/innerly-v1-model.mjs';
 import {sampleReportData} from '../dist/sample-report.mjs';
-import {esc} from '../dist/mental-views.mjs';
+import {esc,mentalHomeMarkup} from '../dist/mental-views.mjs';
+import {languages} from '../dist/languages.mjs';
+import {topicQuestions} from '../dist/sprout-preview.mjs';
 test('homepage connects every everyday topic to an exact active workbook question',()=>{
  for(const l of ['en','hi'])for(const key of Object.keys(homeTopics)){
   const html=homeTopicPanel(key,l),q=questionnaireLocale(l).questions[homeTopics[key].question];
@@ -62,7 +64,7 @@ test('mental wellbeing homepage has a clear start path, honest scope and indepen
   assert.match(html,/id="thought-waves"[\s\S]+data-thought-waves/);
   assert.doesNotMatch(html,/data-home-topic=|data-preview-answer=|Let’s start with|id="in-explore"/);
   assert.equal((html.match(/data-summary-group=/g)||[]).length,3);
-  assert.match(html,/href="report-preview.html"/);
+  assert.ok(html.includes(`href="report-preview.html${language==='hi'?'?lang=hi':''}"`));
   assert.ok(html.indexOf('mh-report-preview') < html.indexOf('data-home-testimonials'));
   assert.ok(html.indexOf('id="thought-waves"') < html.indexOf('mh-report-preview'));
   assert.equal((html.match(/data-thought-waves/g)||[]).length,1);
@@ -72,5 +74,29 @@ test('mental wellbeing homepage has a clear start path, honest scope and indepen
   assert.match(html,/mh-report-preview/);assert.match(html,/SAMPLE REPORT|उदाहरण रिपोर्ट/);
   assert.match(html,/20/);assert.doesNotMatch(html,/class="in-faq"|Before you begin/);
   assert.doesNotMatch(html,/country-select|data-country|accuracy rate|million|data-skip=/);
+ }
+});
+
+test('both entry points lead into the demo with an answer-specific reading',()=>{
+ for(const language of ['en','hi']){
+  const html=innerlyHome({language});
+  assert.equal((html.match(/href="#in-live-inspector" data-try-question/g)||[]).length,2);
+  const reading=value=>homeReportPreview(language,{answers:Array(36).fill(value)}).match(/class="in-demo-meaning">([^<]+)/)[1];
+  assert.notEqual(reading(4),reading(2));
+  assert.match(html,/class="in-demo-art"/);
+ }
+});
+
+test('Sprout offers an actual localized question for every topic on every homepage',()=>{
+ for(const {code:language} of languages){
+  const html=mentalHomeMarkup({language});
+  assert.equal((html.match(/data-meet-sprout/g)||[]).length,1,language);
+  const topics=[...html.matchAll(/data-mind-topic="([^"]+)"/g)].map(match=>match[1]);
+  assert.deepEqual(topics.sort(),Object.keys(topicQuestions).sort(),language);
+  for(const topic of topics){
+   const index=topicQuestions[topic];
+   assert.equal(workbookQuestions[index].id,'Q'+String(index+1).padStart(2,'0'));
+   assert.ok(questionnaireLocale(language).questions[index]?.trim());
+  }
  }
 });

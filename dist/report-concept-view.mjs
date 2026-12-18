@@ -96,7 +96,7 @@ export function reportConceptPage(){
  <link rel="stylesheet" href="mental.css"><link rel="stylesheet" href="site-header.css?v=layout-3"><link rel="stylesheet" href="six-area-report.css?v=2"><link rel="stylesheet" href="report-export.css?v=six-areas-1"><link rel="stylesheet" href="response-gauge.css?v=2"></head><body>
  <a class="mh-skip-link" href="#report">Skip to report</a>${siteHeaderMarkup()}
  <main id="report" class="six-report">
- <header class="six-report-header" data-report-intro><h1>Sample reflection report</h1><p>Fictional responses. Your full report includes strengths, areas to work on and practical next steps.</p></header>
+ <header class="six-report-header" data-report-intro><h1>Sample reflection report</h1><p>Fictional responses shape Sprout’s flight. <span class="sample-screen-hint">Follow the paper plane or switch samples to change its path.</span></p></header>
  <div class="six-report-actions six-preview-controls"><label>Sample responses <select id="sample-profile">${Object.entries(sampleProfiles).map(([id,p])=>`<option value="${id}">${p.name}</option>`).join('')}</select></label>
  <a class="mh-primary" href="/?start=1">Start your check-in</a><button class="mh-secondary" data-print>Print / PDF</button></div>
  <div data-sample-content>${sampleConceptContent(sampleProfiles.everyday.answers)}</div></main>

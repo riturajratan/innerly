@@ -157,3 +157,9 @@ body:has(#innerly-feedback-widget){padding-bottom:76px}
  body.mh-in-checkin:has(#innerly-feedback-widget){padding-bottom:0}
  .mh-in-checkin .kym-footer .kym-quiz-feedback{display:inline-block}
 }
+
+/* Keep feedback reachable without covering topic labels or report controls. */
+@media screen and (max-width:760px){
+ body:has(#six-areas,[data-meet-sprout],[data-free-summary]) #innerly-feedback-widget .ifb-launcher{position:static;width:fit-content;padding-inline:10px 18px;margin:18px auto}
+ body:has(#six-areas,[data-meet-sprout],[data-free-summary]) #innerly-feedback-widget .ifb-launcher>span:not(.ifb-mind){display:inline}
+}

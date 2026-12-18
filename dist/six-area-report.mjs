@@ -1,8 +1,9 @@
 import {responseGaugeMarkup} from './response-gauge.mjs?v=5';
 import {nextStepAction,actionIcon} from './next-step-copy.mjs?v=2';
-import {reflectionMapMarkup} from './reflection-map-view.mjs?v=3';
+import {sproutScene,flightFor} from './sprout-scene.mjs';
+import {reflectionMapMarkup,mapKey} from './reflection-map-view.mjs?v=3';
 import {answerInterpretation} from './answer-interpretations.mjs';
-import {currentProfile,profileReading} from './current-profile.mjs';
+import {reflectionStory,storyLine,storyPair,storyPriority} from './reflection-story.mjs';
 import {loadExtendedCopy,localizedGuidance} from './extended-copy.mjs';
 import {questionnaireLocale,workbookChoices,workbookQuestionsFor} from './innerly-v1-model.mjs';
 import {narrative} from './site-narrative.mjs';
@@ -14,26 +15,60 @@ const groups=['support','focus','varies'];
 const editorialLanguage=language=>language==='en'||language==='hi';
 const esc=value=>String(value).replace(/[&<>"']/g,character=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[character]));
 
+const views={
+ en:['Map','List'],hi:['चार्ट','सूची'],zh:['图表','列表'],es:['Mapa','Lista'],fr:['Carte','Liste'],ar:['خريطة','قائمة'],bn:['মানচিত্র','তালিকা'],pt:['Mapa','Lista'],ru:['Карта','Список'],ur:['نقشہ','فہرست'],id:['Peta','Daftar'],de:['Karte','Liste'],ja:['マップ','一覧'],mr:['आलेख','यादी'],te:['చార్ట్','జాబితా'],tr:['Harita','Liste'],ta:['வரைபடம்','பட்டியல்'],vi:['Biểu đồ','Danh sách'],ko:['지도','목록'],it:['Mappa','Elenco']
+};
+
+function areaRows(snapshot,names,labels,number){
+ return `<div class="map-rows">${snapshot.areas.map((area,i)=>{
+  const counts=[area.supports.length,area.focuses.length,area.varies.length];
+  const range=area.items[0].id+'–'+area.items.at(-1).id;
+  const description=groups.map((key,index)=>labels[key]+' '+number.format(counts[index])).join(', ');
+  return `<button type="button" data-area-row="${i}" aria-pressed="false" aria-controls="report-answer-lab" aria-label="${esc(names[i]+' · '+range+' · '+description)}">
+   <span>${esc(names[i])}<small dir="ltr">${esc(range)}</small></span>
+   ${groups.map((key,index)=>`<strong>${mapKey(key)}${number.format(counts[index])}</strong>`).join('')}
+   <b aria-hidden="true">→</b></button>`;
+ }).join('')}</div>`;
+}
+
+export function reportAreaNames(version,language){
+ const fullNames=questionnaireLocale(language,version).dimensions;
+ return language==='en'?['Self-awareness','Thinking patterns','Emotional balance','Decision-making','Relationships','Resilience & growth']:language==='hi'?['खुद की समझ','सोच के तरीके','भावनात्मक संतुलन','निर्णय लेना','रिश्ते','तनाव और विकास']:fullNames;
+}
+
 export function sixAreaChartMarkup(snapshot,version,language='en'){
- const t=siteCopy(language),fullNames=questionnaireLocale(language,version).dimensions;
- const names=language==='en'?['Self-awareness','Thinking patterns','Emotional balance','Decision-making','Relationships','Resilience & growth']:language==='hi'?['खुद की समझ','सोच के तरीके','भावनात्मक संतुलन','निर्णय लेना','रिश्ते','तनाव और विकास']:fullNames;
+ const t=siteCopy(language),names=reportAreaNames(version,language);
  const labels={support:t.strengths,focus:t.growth,varies:t.sometimes};
- const number=new Intl.NumberFormat(language),hi=language==='hi';
- return `<section class="six-area-chart reflection-map-chart" id="six-areas" aria-labelledby="six-area-title" data-report-chart>
- <div class="major-graph-heading"><h2 id="six-area-title">${esc(hi?'आपकी पूरी तस्वीर':'Your complete picture')}</h2><span>36 ${esc(hi?'जवाब':'answers')} · 6 ${esc(t.areas)}</span></div>
- <div class="reflection-map-layout">${reflectionMapMarkup(snapshot,{names,labels,language,answersLabel:hi?'जवाब':'answers',mapLabel:hi?'छह पहलुओं में आपके जवाब':'Your answers across six areas'})}
- <div class="reflection-map-overview"><p class="reflection-map-eyebrow">${hi?'आपके जवाब, एक साथ':'YOUR ANSWERS, TOGETHER'}</p><ul class="reflection-map-legend">${groups.map(group=>`<li class="${group}"><button type="button" data-report-group="${group}" ${snapshot.counts[group]?'':'disabled'}><i aria-hidden="true"></i><strong>${number.format(snapshot.counts[group])}</strong><span>${esc(labels[group])}</span><b aria-hidden="true">↗</b></button></li>`).join('')}</ul><p class="reflection-map-note">${hi?'हर बिंदु एक जवाब है। सवाल देखने के लिए किसी पहलू या समूह को चुनें।':'Every dot is one answer. Choose an area or a group to explore.'}</p></div></div>
- <p class="major-graph-hint">${esc(hi?'आत्मचिंतन के लिए · चिकित्सकीय स्कोर नहीं':'A reflection of your answers · not a health score')}</p>
+ const number=new Intl.NumberFormat(language),hi=language==='hi',localized=!editorialLanguage(language);
+ const descriptions=hi
+  ? {support:'मददगार आदतें',focus:'जहाँ थोड़ा ध्यान दे सकते हैं',varies:'जो स्थिति के साथ बदल सकता है'}
+  : {support:'Patterns to draw on',focus:'Patterns worth a closer look',varies:'Patterns that may depend on the situation'};
+ const modes=views[language]||views.en;
+ const hint=localized?null:hi?'हर निशान एक जवाब है। छह जवाब देखने के लिए चार्ट में एक पहलू चुनें।':'Each symbol represents one answer. Select an area on the chart to see its six answers.';
+ return `<section class="six-area-chart reflection-map-chart" id="six-areas" tabindex="-1" aria-labelledby="six-area-title" data-report-chart data-map-mode="map">
+ <div class="major-graph-heading"><h2 id="six-area-title">${esc(localized?t.history+' · '+number.format(6)+' '+t.areas:hi?'छह पहलुओं में आपके जवाब':'Answers across six areas')}</h2>
+ <div class="map-views" role="group" aria-labelledby="six-area-title">${['map','list'].map((view,i)=>`<button type="button" data-map-view="${view}" aria-current="${i===0}">${esc(modes[i])}</button>`).join('')}</div></div>
+ ${hint?`<p class="report-chart-instructions"><span class="map-instruction">${esc(hint)}</span><span class="list-instruction">${hi?'हर पंक्ति एक पहलू के जवाबों की गिनती दिखाती है। छह जवाब देखने के लिए पंक्ति चुनें।':'Compare the counts in each row. Select an area to open its six answers.'}</span></p>`:''}
+ <div class="reflection-map-layout">${reflectionMapMarkup(snapshot,{names,labels,language,answersLabel:localized?t.questions:hi?'जवाब':'answers',mapLabel:localized?t.areas:hi?'छह पहलुओं में आपके जवाब':'Your answers across six areas'})}
+ ${areaRows(snapshot,names,labels,number)}
+ <div class="reflection-map-overview">
+  ${localized?'':`<p class="reflection-map-eyebrow">${hi?'समूह के अनुसार जवाब':'Answers by group'}</p>
+  <p class="reflection-map-note">${hi?'सभी पहलुओं के मिलते-जुलते जवाब देखने के लिए एक समूह चुनें।':'Select a group to see matching answers from all six areas.'}</p>`}
+  <ul class="reflection-map-legend">${groups.map(group=>`<li class="${group}"><button type="button" data-report-group="${group}" aria-pressed="false" aria-controls="report-answer-lab" ${snapshot.counts[group]?'':'disabled'}>
+   ${mapKey(group)}<strong>${number.format(snapshot.counts[group])}</strong>
+   <span>${esc(labels[group])}${editorialLanguage(language)?`<small>${esc(descriptions[group])}</small>`:''}</span>
+   <b aria-hidden="true">→</b></button></li>`).join('')}</ul>
+ </div></div>
+ <p class="major-graph-hint">${esc(localized?narrative(language).limits:hi?'आत्मचिंतन के लिए · चिकित्सकीय स्कोर नहीं':'A reflection of your answers · not a health score')}</p>
  </section>`;
 }
 
 export function reflectionProfileMarkup(snapshot,version,language='en'){
  const t=siteCopy(language),n=narrative(language);
  const localized=editorialLanguage(language);
- const complete=snapshot.items.every(item=>item.category!=='unanswered');
- const profile=complete?currentProfile(snapshot):null;
- const priority=profile?.priority||snapshot.areas.find(area=>area.next)?.next;
- const copy=localized&&profile?profileReading(profile,language):null;
+ const priority=storyPriority(snapshot);
+ const pair=localized&&priority?[...new Set(storyPair(snapshot,priority))]:[];
+ const choices=workbookChoices(language);
  const practice=localized&&priority?answerInterpretation(priority,language).practice:n.step;
  const strongest=Math.max(...snapshot.areas.map(area=>area.supports.length));
  const anchorAreas=snapshot.areas.map((area,index)=>area.supports.length===strongest?index:-1).filter(index=>index!==-1);
@@ -41,8 +76,10 @@ export function reflectionProfileMarkup(snapshot,version,language='en'){
  const strengths=!localized&&strongest>=4&&anchorAreas.length<=2
   ?`<p><strong>${esc(t.strengths)}</strong> · ${anchorAreas.map(index=>esc(names[index])).join(' · ')}</p>`:'';
  return `<section class="six-report-profile" data-report-profile>
- ${copy?`<h2>${esc(copy.title)}</h2><p>${esc(copy.reading)}</p>`:strengths}
+ ${priority?`<div class="export-comic" aria-hidden="true">${[0,1,2,3].map(page=>sproutScene(page,flightFor(priority))).join('')}</div>`:''}
+ ${pair.length?`<h2>${language==='hi'?'जवाबों से एक झलक':'Your story so far'}</h2>${pair.map(item=>`<p><strong>${item.id} · ${esc(choices[item.value])}</strong> — ${esc(storyLine(item,language))}</p>`).join('')}`:strengths}
  <p class="six-report-step"><strong>${esc(t.nextStep)}</strong><span ${priority?`data-localized-next-step="${priority.index}"`:""}>${esc(practice)}</span></p>
+ ${pair.length?`<p>${language==='hi'?'कुछ हफ़्तों बाद फिर देखें। क्या आपका जवाब वही होगा?':'In a few weeks, revisit this answer. What still feels true?'}</p>`:''}
  <p class="six-report-limit">${esc(n.limits)}</p>
  </section>`;
 }
@@ -104,35 +141,38 @@ export function consolidatedReportMarkup(report,language='en',{original=report.a
  const originalSnapshot=reportSnapshot(original,language,{allowSkips:true});
  const changed=report.answers.filter((value,index)=>value!==original[index]).length;
  const evidence=items=>items.length?items.map(item=>`<a href="#source-question-${item.index}" data-source-question="${item.index}"><b>${esc(item.id)}</b> ${esc(questions[item.index].texts[language])}<strong>${esc(choices[item.value]??'–')}</strong></a>`).join(''):`<p>${t('No answers in this group.','इस समूह में कोई जवाब नहीं।')}</p>`;
- const profile=snapshot.items.every(item=>item.category!=='unanswered')?currentProfile(snapshot):null;
- const nextStep=profile?.priority||snapshot.areas.find(area=>area.next)?.next;
- const nextPractice=nextStep?(editorialLanguage(language)?answerInterpretation(nextStep,language).practice:narrative(language).step):'';
- const nextAction=nextStep?nextStepAction(nextStep.index,language):null;
+ const nextStep=storyPriority(snapshot);
  return `<div data-consolidated-report data-report-answers="${esc(JSON.stringify(report.answers))}" data-report-original="${esc(JSON.stringify(original))}" data-report-version="${esc(report.version)}" data-report-language="${esc(language)}">
+ ${reflectionStory(snapshot,report.version,language,nextStep,changed)}
  <div class="report-workspace"><div id="consolidated-summary" class="major-report-graph">${sixAreaChartMarkup(snapshot,report.version,language)}
  ${snapshot.items.every(item=>item.category!=='unanswered')?`<section class="report-strength-gauge" aria-labelledby="report-strength-gauge-title"><div class="report-strength-gauge-copy"><p>${t('YOUR ANSWERS AT A GLANCE','आपके जवाब एक नज़र में')}</p><h2 id="report-strength-gauge-title">${t('Strengths in your answers','आपके जवाबों में मजबूतियाँ')}</h2><span>${t('A count of answers in the strengths group, alongside your complete picture above.','ऊपर दी गई पूरी तस्वीर के साथ, मजबूतियों के समूह में आपके जवाबों की गिनती।')}</span><small>${t('A reflection of your answers · not a health score','आपके जवाबों की झलक · स्वास्थ्य स्कोर नहीं')}</small></div>${responseGaugeMarkup(snapshot.counts,language)}</section>`:''}
- ${nextStep?`<section class="report-next-step report-action-card" data-next-step-source="${nextStep.index}" aria-labelledby="report-next-step-title"><header><span class="report-next-step-icon">${actionIcon('leaf')}</span><div><p class="report-next-step-eyebrow">${t('YOUR NEXT SMALL STEP','आपका छोटा अगला कदम')}</p><h2 id="report-next-step-title">${esc(nextAction?.title||siteCopy(language).nextStep)}</h2></div></header>${nextAction?`<ol class="report-action-steps">${nextAction.steps.map((step,i)=>`<li><span>${actionIcon(i?'step':'note')}</span><p>${esc(step)}</p></li>`).join('')}</ol>`:`<p data-localized-next-step="${nextStep.index}">${esc(nextPractice)}</p>`}<button type="button" data-source-question="${nextStep.index}" aria-label="${t('See the answer behind this step','इस कदम का आधार देखें')}">${t('Why this step?','यह कदम क्यों?')} <span aria-hidden="true">↗</span></button></section>`:''}
  ${changed?`<div class="major-preview-status"><span>${t('Exploration preview','प्रयोग का प्रीव्यू')} · ${changed} ${t('changed','बदले')}</span><button type="button" data-report-reset>${t('Reset','रीसेट')}</button></div>`:''}</div>
  <aside class="report-side-panel" aria-label="${t('Related questions','संबंधित सवाल')}" hidden><section id="report-findings" class="major-report-panel" hidden><button type="button" class="report-panel-close" data-report-close>${t('Close ×','बंद करें ×')}</button><div class="summary-findings">${groups.map(group=>`<details class="summary-finding ${group}" data-finding-group="${group}"><summary><strong>${snapshot.counts[group]}</strong><span>${esc(labels[group])}</span></summary><div class="summary-evidence">${evidence(snapshot.items.filter(item=>item.category===group))}</div></details>`).join('')}</div></section>
  ${areaNotesMarkup(snapshot,report.version,language).replace('class="six-report-notes"','class="six-report-notes" hidden').replace('<h2 id="six-notes-title">','<button type="button" class="report-panel-close" data-report-close>'+t('Close ×','बंद करें ×')+'</button><h2 id="six-notes-title">')}
 
  <section class="report-answer-lab" id="report-answer-lab" hidden>
- <header class="report-inspector-heading"><div><p class="report-inspector-eyebrow">${t('INTERACTIVE PREVIEW','इंटरैक्टिव प्रीव्यू')}</p><h2 data-question-panel-title>${t('Related questions','संबंधित सवाल')}</h2></div><button type="button" class="report-panel-close" data-report-close>${t('Close ×','बंद करें ×')}</button></header>
- <p class="report-lab-notice">${t('Change an answer. Watch your summary update.','जवाब बदलें। अपना सारांश बदलते देखें।')}</p>
+ <header class="report-inspector-heading"><div><p class="report-inspector-eyebrow">${editorialLanguage(language)?t('ANSWER DETAILS','जवाबों का विवरण'):esc(siteCopy(language).history)}</p><h2 data-question-panel-title tabindex="-1" aria-live="polite">${t('Related questions','संबंधित सवाल')}</h2></div><button type="button" class="report-panel-close" data-report-close>${editorialLanguage(language)?t('Back to chart','चार्ट पर लौटें'):esc(siteCopy(language).close)} <span aria-hidden="true">↑</span></button></header>
+ ${nextStep?`<button type="button" class="story-return" data-story-return>↑ ${esc(editorialLanguage(language)?t('Back to story','कहानी पर लौटें'):siteCopy(language).history)}</button>`:''}
+ <p class="report-lab-notice">${t('Try a different answer to update the story and chart. Changes are temporary.','चार्ट में बदलाव देखने के लिए जवाब बदलें। ये बदलाव अस्थायी हैं।')}</p>
  <div class="report-live-totals">${groups.map(group=>`<span><b>${esc(labels[group])}</b><strong>${changed?`${originalSnapshot.counts[group]} → `:''}${snapshot.counts[group]}</strong></span>`).join('')}<a href="#consolidated-summary">${t('View updated summary ↑','अपडेट सारांश देखें ↑')}</a></div>
  <div class="report-inspector-questions">${snapshot.areas.map((area,index)=>{
   const name=language==='en'?['Self-awareness','Thinking patterns','Emotional balance','Decision-making','Relationships','Resilience & growth'][index]:questionnaireLocale(language,report.version).dimensions[index];
   return `<details class="report-source-area" data-source-area="${index}"><summary><span>${esc(name)}</span><span data-source-count>6</span></summary>${area.items.map(item=>{
    const guide=item.category==='unanswered'?null:answerInterpretation(item,hi?'hi':'en'),action=nextStepAction(item.index,language);
+   const previous=originalSnapshot.items[item.index].category;
+   const groupChange=previous!==item.category
+    ? [previous,item.category].filter(group=>labels[group]).map(group=>`<span>${esc(labels[group])} <b>${originalSnapshot.counts[group]} → ${snapshot.counts[group]}</b></span>`).join('')
+    : '';
    return `<article class="report-source-question" id="source-question-${item.index}" data-source-index="${item.index}">
     <div class="report-question-meta"><span class="report-question-number">${esc(item.id)}</span><span class="report-answer-category ${item.category}">${esc(labels[item.category]??t('Not answered','जवाब नहीं दिया'))}</span></div>
     <label id="report-question-label-${item.index}" for="report-answer-${item.index}">${esc(questions[item.index].texts[language])}</label>
     <div class="report-response-field"><span id="report-answer-label-${item.index}" class="report-field-label">${t('Your answer','आपका जवाब')}</span><select id="report-answer-${item.index}" data-report-answer="${item.index}" aria-labelledby="report-question-label-${item.index} report-answer-label-${item.index}">${item.value===null?`<option value="" selected>${t('Not answered','जवाब नहीं दिया')}</option>`:''}${choices.map((choice,value)=>`<option value="${value}" ${value===item.value?'selected':''}>${esc(choice)}</option>`).join('')}</select></div>
     <p class="question-change-note">${report.answers[item.index]!==original[item.index]?esc(t(`Original: ${choices[original[item.index]]??'Not answered'} → Preview: ${choices[item.value]}`,`मूल: ${choices[original[item.index]]??'जवाब नहीं दिया'} → प्रीव्यू: ${choices[item.value]}`)):""}</p>
+    ${groupChange?`<div class="report-count-change" role="status">${groupChange}</div>`:''}
     ${guide&&['en','hi'].includes(language)?`<details class="report-answer-reading report-reading-fold"><summary>${t('What this answer suggests','इस जवाब से क्या समझ आता है')}</summary><p>${esc(guide.meaning)}</p></details><div class="report-question-step report-action-mini"><div class="report-action-mini-heading">${actionIcon('leaf')}<strong>${t('ONE SMALL NEXT STEP','एक छोटा अगला कदम')}</strong></div><p class="report-action-mini-title">${esc(action?.title||siteCopy(language).nextStep)}</p>${action?`<ol>${action.steps.map((step,i)=>`<li>${actionIcon(i?'step':'note')}<span>${esc(step)}</span></li>`).join('')}</ol>`:`<p>${esc(guide.practice)}</p>`}</div>`:''}
    </article>`;
   }).join('')}</details>`;
  }).join('')}</div>
  <div class="report-inspector-footer"><p role="status" class="report-change-status">${esc(changeMessage.split(/[।.]/)[0])}</p><button type="button" data-report-reset ${changed?'':'disabled'}>${t('Reset to original answers','मूल जवाब वापस लाएँ')}</button><p class="report-preview-note">${t('Preview only. Your saved answers stay unchanged.','केवल प्रीव्यू। सेव किए जवाब नहीं बदलेंगे।')}</p></div></section>
- </aside></div><details class="major-report-method"><summary>${t('How this graph works','यह ग्राफ कैसे बनता है')}</summary><p>${t('Each row contains six answers. Colours show supportive responses, room to grow and changing patterns. Tap a segment for its exact questions; change a response to explore the updated graph. These are reflection categories, not clinical scores.','हर पंक्ति में छह जवाब हैं। रंग मददगार आदतें, बेहतरी की जगह और बदलते पैटर्न बताते हैं। सवाल देखने के लिए रंग चुनें; जवाब बदलकर नया ग्राफ देखें। ये चिंतन के समूह हैं, चिकित्सकीय स्कोर नहीं।')}</p>${reflectionProfileMarkup(snapshot,report.version,language)}${answerRecordMarkup(report,language)}</details></div>`;
+ </aside></div><details class="major-report-method"><summary>${t('How this graph works','यह ग्राफ कैसे बनता है')}</summary><p>${t('Each section of the circle contains six answers. The shapes match the three groups beside the chart. How often you do something means different things for different questions. These groups are for reflection and have no clinical score.','गोले के हर हिस्से में छह जवाब हैं। निशान तीन समूहों से मेल खाते हैं। जवाब का अर्थ सवाल पर निर्भर करता है। ये चिंतन के समूह हैं, चिकित्सकीय स्कोर नहीं।')}</p>${reflectionProfileMarkup(snapshot,report.version,language)}${answerRecordMarkup(report,language)}</details></div>`;
 }

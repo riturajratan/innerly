@@ -1,3 +1,4 @@
+import {thoughtLettering} from './thought-lettering.mjs';
 import {thoughtTopics} from './thought-waves-view.mjs?v=all-languages-1';
 import {homeTopicTranslations} from './home-topic-translations.mjs?v=1';
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -52,7 +53,11 @@ export function mindMomentMarkup(topic='relationships',moment=0,language='en'){
  if(translated){const index=Math.max(0,thoughtTopics.findIndex(item=>item.key===topic));return `<div class="in-conversation"><span class="in-person in-person-one" aria-hidden="true"><i></i></span><p>“${esc(translated[10+index])}”</p><span class="in-person in-person-two" aria-hidden="true"><i></i></span></div><div class="in-reflection-path"><div><span>01</span><p><small>${esc(translated[29])}</small>${esc(translated[30])}</p></div><span class="in-path-arrow" aria-hidden="true">→</span><div><span>02</span><p><small>${esc(translated[31])}</small>${esc(translated[32])}</p></div></div>`;}
  if(language==='zh')return `<div class="in-conversation"><span class="in-person in-person-one" aria-hidden="true"><i></i></span><p>“${esc(zhThoughts[topic]||zhThoughts.relationships)}”</p><span class="in-person in-person-two" aria-hidden="true"><i></i></span></div><div class="in-reflection-path"><div><span>01</span><p><small>留意</small>此刻我注意到了什么？</p></div><span class="in-path-arrow" aria-hidden="true">→</span><div><span>02</span><p><small>思考</small>现在有什么小事可以帮助我？</p></div></div>`;
  const n=language==='hi'?1:0,c=mindTopicCopy[topic]||mindTopicCopy.relationships,row=c.moments[moment]||c.moments[0];
- return `<div class="in-conversation"><span class="in-person in-person-one" aria-hidden="true"><i></i></span><p>“${esc(row[2+n])}”</p><span class="in-person in-person-two" aria-hidden="true"><i></i></span></div><div class="in-reflection-path"><div><span>01</span><p><small>${n?'ध्यान दें':'NOTICE'}</small>${esc(row[4+n])}</p></div><span class="in-path-arrow" aria-hidden="true">→</span><div><span>02</span><p><small>${n?'खुद से पूछें':'REFLECT'}</small>${esc(row[6+n])}</p></div></div>`;
+ const quote = `<p>“${esc(row[2+n])}”</p>`;
+ const scene = language==='en'
+   ? `<div class="illustrated-thought">${thoughtLettering(topic)}${quote}</div>`
+   : `<div class="in-conversation"><span class="in-person in-person-one" aria-hidden="true"><i></i></span>${quote}<span class="in-person in-person-two" aria-hidden="true"><i></i></span></div>`;
+ return `${scene}<div class="in-reflection-path"><div><span>01</span><p><small>${n?'ध्यान दें':'NOTICE'}</small>${esc(row[4+n])}</p></div><span class="in-path-arrow" aria-hidden="true">→</span><div><span>02</span><p><small>${n?'खुद से पूछें':'REFLECT'}</small>${esc(row[6+n])}</p></div></div>`;
 }
 export function mindTopicPanelMarkup(topic='relationships',language='en'){
  const translated=homeTopicTranslations[language];
@@ -68,14 +73,42 @@ export function mindTopicExplorerMarkup(language='en',{intro='',visual='',action
 export function bindMindTopicExplorer(root,language){
  const explorer=root.querySelector('[data-mind-explorer]');if(!explorer)return;
  requestAnimationFrame(()=>{if(!explorer.isConnected||!matchMedia('(max-width:700px)').matches)return;const row=explorer.querySelector('.mind-topic-chips'),selected=row?.querySelector('[aria-pressed="true"]');if(row&&selected)row.scrollLeft=Math.max(0,selected.offsetLeft-row.offsetLeft-(row.clientWidth-selected.offsetWidth)/2);});
+ // Play once on first view, including when the initial topic starts below the fold.
+ const panel=explorer.querySelector('#mind-topic-panel');
+ if(language==='en' && 'IntersectionObserver' in window){
+  const observer=new IntersectionObserver(entries=>{
+   if(entries.some(entry=>entry.intersectionRatio>=0.3)){
+    panel.classList.add('tw-ready');
+    observer.disconnect();
+    cleanup.disconnect();
+   }
+  },{threshold:0.3});
+  observer.observe(panel);
+  // The homepage is replaced on navigation or a language change.
+  const cleanup=new MutationObserver(()=>{
+   if(!explorer.isConnected){
+    observer.disconnect();
+    cleanup.disconnect();
+   }
+  });
+  cleanup.observe(root,{childList:true});
+ }else if(language==='en')panel.classList.add('tw-ready');
  explorer.addEventListener('click',event=>{
+  const replay=event.target.closest('.tw-replay');
+  if(replay){
+   replay.closest('.thought-word').getAnimations({subtree:true}).forEach(animation=>{
+    animation.currentTime=0;
+    animation.play();
+   });
+   return;
+  }
   const chip=event.target.closest('[data-mind-topic],[data-wave-select]');
   if(chip){const key=chip.dataset.mindTopic||chip.dataset.waveSelect;if(!Object.hasOwn(mindTopicCopy,key))return;
    const scrollPosition={top:window.scrollY,left:window.scrollX};
    explorer.dataset.activeTopic=key;
    explorer.querySelectorAll('[data-mind-topic]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.mindTopic===key)));
    root.querySelectorAll('[data-wave-topic]').forEach(label=>{const selected=label.dataset.waveTopic===key;label.classList.toggle('is-selected',selected);label.querySelector('[data-wave-select]')?.setAttribute('aria-pressed',String(selected));});
-   const panel=explorer.querySelector('#mind-topic-panel');panel.getAnimations().forEach(animation=>animation.cancel());panel.innerHTML=mindTopicPanelMarkup(key,language);
+   panel.getAnimations().forEach(animation=>animation.cancel());panel.innerHTML=mindTopicPanelMarkup(key,language);
    chip.focus({preventScroll:true});
    window.scrollTo({...scrollPosition,behavior:'instant'});
    return;

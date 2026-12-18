@@ -1,3 +1,7 @@
+import {sproutInvite,bindSproutPreview,topicQuestions} from './sprout-preview.mjs';
+export {topicQuestions};
+import {storyLine} from './reflection-story.mjs';
+import {sproutScene} from './sprout-scene.mjs';
 import {homeGivingMarkup} from './home-giving.mjs?v=3';
 import {createHomeReportDemo} from './home-report-demo.mjs?v=1';
 import {mindTopicExplorerMarkup,bindMindTopicExplorer} from './mind-topic-explorer.mjs?v=all-languages-1';
@@ -44,23 +48,27 @@ export function homeReportPreviewState(answers=previewAnswers,l='en',question){
 function previewQuestionOptions(state){
  return state.groups[state.item.category].map(item=>`<option value="${item.index}"${item.index===state.item.index?' selected':''}>${esc(item.label)}</option>`).join('');
 }
+function previewReading(item,l){
+ const scene={support:0,focus:1,varies:2}[item.category];
+ return `<div class="in-demo-art">${sproutScene(scene)}</div><div><p class="in-summary-label">${say(l,'YOUR NEXT REFLECTION','आपके लिए अगला विचार')}</p><p class="in-demo-meaning">${esc(storyLine(item,l))}</p><p id="in-live-step">${esc(item.step)}</p></div>`;
+}
 function previewInspector(state,l){
  const {item}=state,locale=questionnaireLocale(l);
  return `<div class="in-live-question-nav"><label for="in-live-question">${say(l,'RELATED QUESTIONS','इससे जुड़े सवाल')}</label><select id="in-live-question" data-summary-question>${previewQuestionOptions(state)}</select></div>
  <blockquote class="in-live-question">“${esc(locale.questions[item.index])}”</blockquote>
  <div class="in-live-answer-label"><span>${say(l,'Change this sample answer','उदाहरण का जवाब बदलें')}</span><strong class="in-live-category" data-result="${item.category}">${previewCategories[item.category][l==='hi'?1:0]}</strong></div>
  <div class="in-live-answers" role="group" aria-label="${say(l,'Change the sample answer','उदाहरण का जवाब बदलें')}">${locale.choices.slice(0,5).map((label,value)=>`<button type="button" data-summary-answer="${value}" aria-pressed="${value===item.value}" aria-controls="in-home-gauge in-live-step"><span class="in-demo-bars" aria-hidden="true">${Array.from({length:4},(_,i)=>`<i class="${i<value?'on':''}"></i>`).join('')}</span><span class="in-demo-key" aria-hidden="true">${value+1}</span><span class="in-demo-choice">${esc(label)}</span></button>`).join('')}</div>
- <div class="in-live-step"><span>${homeIcon('compass')}</span><div><p class="in-summary-label">${say(l,'YOUR NEXT REFLECTION','आपके लिए अगला विचार')}</p><p id="in-live-step">${esc(item.step)}</p></div></div>`;
+ <div class="in-live-step">${previewReading(item,l)}</div>`;
 }
 export function homeReportPreview(l='en',{answers=previewAnswers}={}){
  const state=homeReportPreviewState(answers,l);
  return `<div class="in-report-live" data-demo-mode="auto">
-  <div class="in-live-overview"><p class="in-live-eyebrow">${homeIcon('spark')}${say(l,'YOUR BIGGER PICTURE','आपकी पूरी तस्वीर')}</p><h3>${say(l,'One picture.<br>Every answer matters.','एक तस्वीर।<br>हर जवाब मायने रखता है।')}</h3>
+  <div class="in-live-overview"><p class="in-live-eyebrow">${homeIcon('spark')}${say(l,'YOUR BIGGER PICTURE','आपकी पूरी तस्वीर')}</p><h3>${say(l,'How the sample<br>answers fit together','एक तस्वीर।<br>हर जवाब मायने रखता है।')}</h3>
    <div class="in-live-visual"><div class="in-gauge-explore"><button class="in-gauge-hit" type="button" data-summary-gauge aria-label="${say(l,'Explore the answers behind the strengths graph','मजबूतियों के ग्राफ से जुड़े जवाब देखें')}" aria-controls="in-live-inspector"></button><div id="in-home-gauge">${responseGaugeMarkup(state.counts,l,{sample:true})}</div></div>
    <div class="in-summary-groups" role="group" aria-label="${say(l,'Explore the sample summary','उदाहरण का सार देखें')}">${Object.entries(state.groups).map(([key,items])=>`<button type="button" data-summary-group="${key}" aria-pressed="${key===state.item.category}" aria-controls="in-live-inspector"><span class="in-summary-count">${items.length}</span><span>${previewCategories[key][l==='hi'?1:0]}</span></button>`).join('')}</div></div>
    <p class="in-gauge-note">${say(l,'Fictional sample · answer counts, not a health score','काल्पनिक उदाहरण · जवाबों की गिनती, health score नहीं')}</p>
   </div>
-  <div class="in-live-inspector"><div class="in-live-inspector-head"><span class="in-live-badge"><i></i><span data-summary-mode>${say(l,'AUTO DEMO','ऑटो उदाहरण')}</span></span><div class="in-live-tools"><button type="button" class="in-live-playback" data-summary-demo aria-pressed="true">Ⅱ ${say(l,'Pause demo','उदाहरण रोकें')}</button><button type="button" class="in-live-reset" data-summary-reset disabled>${say(l,'Reset example','उदाहरण रीसेट करें')} ↺</button></div></div><div class="in-demo-timing"><span data-summary-autonote>${say(l,'Plays automatically · click anywhere in the report to try','अपने आप चलता है · खुद आज़माने के लिए रिपोर्ट पर क्लिक करें')}</span><i aria-hidden="true"></i></div><h3>${say(l,'Behind the picture.','इस तस्वीर के पीछे।')}</h3><p class="in-live-intro">${say(l,'Choose a group. Change an answer. Watch the graph respond.','समूह चुनें। जवाब बदलें। ग्राफ में बदलाव देखें।')}</p>
+  <div class="in-live-inspector"><div class="in-live-inspector-head"><span class="in-live-badge"><i></i><span data-summary-mode>${say(l,'AUTO DEMO','ऑटो उदाहरण')}</span></span><div class="in-live-tools"><button type="button" class="in-live-playback" data-summary-demo aria-pressed="true">Ⅱ ${say(l,'Pause demo','उदाहरण रोकें')}</button><button type="button" class="in-live-reset" data-summary-reset disabled>${say(l,'Reset example','उदाहरण रीसेट करें')} ↺</button></div></div><div class="in-demo-timing"><span data-summary-autonote>${say(l,'Plays automatically · click anywhere in the report to try','अपने आप चलता है · खुद आज़माने के लिए रिपोर्ट पर क्लिक करें')}</span><i aria-hidden="true"></i></div><h3>${say(l,'Behind the picture.','इस तस्वीर के पीछे।')}</h3><p class="in-live-intro">${say(l,'Pick a question and try a different answer.','समूह चुनें। जवाब बदलें। ग्राफ में बदलाव देखें।')}</p>
    <div id="in-live-inspector">${previewInspector(state,l)}</div>
    <p class="in-live-status" role="status" aria-atomic="true">${say(l,'Sample only. Try a change to see how your report works.','सिर्फ़ उदाहरण। जवाब बदलकर देखें कि रिपोर्ट कैसे काम करती है।')}</p>
   </div>
@@ -69,29 +77,32 @@ export function homeReportPreview(l='en',{answers=previewAnswers}={}){
 
 export function innerlyHome({language='en'}={}){
  const l=language==='hi'?'hi':'en';
+ const tryQuestion=(related=false)=>`<a class="in-try-question" href="#in-live-inspector" data-try-question>${related?say(l,'Try a related question','इससे जुड़ा सवाल आज़माएँ'):say(l,'Change a sample answer','उदाहरण का जवाब बदलें')} ↓</a>`;
+ const sampleLink=`<a href="report-preview.html${l==='hi'?'?lang=hi':''}" class="in-hero-sample">${say(l,'Sample report','उदाहरण रिपोर्ट')} <span aria-hidden="true">↗</span></a>`;
  return `<div class="in-home in-new-home">
- ${mindTopicExplorerMarkup(l,{intro:`<div class="in-hero-copy"><p class="in-eyebrow"><span></span>${say(l,'A LITTLE CHECK-IN. A LITTLE MORE CLARITY.','खुद से कुछ सवाल। थोड़ी और समझ।')}</p><h1 id="in-hero-title">${say(l,'How is your mind,<br><span>really doing?</span>','आपका मन<br><span>कैसा है, सच में?</span>')}</h1><p class="in-lead">${say(l,'A private mental wellbeing check-in. <br>Understand your thoughts, emotions and relationships.','अपने मानसिक स्वास्थ्य को समझने का एक निजी पल। <br>अपने विचारों, भावनाओं और रिश्तों को करीब से जानें।')}</p><div class="in-hero-quick-start"><div class="in-hero-cta-row">${start(l)}<a href="report-preview.html" class="in-hero-sample">${say(l,'Sample report','उदाहरण रिपोर्ट')} <span aria-hidden="true">↗</span></a></div><p>${say(l,'36 questions · 8–12 minutes · Free summary','36 सवाल · 8–12 मिनट · मुफ़्त सारांश')}</p><p class="in-privacy-note">${say(l,'Answers save on this device. Sign in before starting to sync across devices.','जवाब इस device पर सेव होते हैं। दूसरे devices पर sync के लिए शुरू करने से पहले sign in करें।')} <a href="privacy.html">${say(l,'Privacy','प्राइवेसी')} ↗</a></p></div></div>`,visual:`<div class="in-hero-thoughts" id="thought-waves">${thoughtWavesMarkup(l,'in-hero-title')}</div>`,actions:`<div class="in-hero-actions">${start(l)}</div><p class="in-hero-meta"><span>${homeIcon('clock')}${say(l,'8–12 minutes','8–12 मिनट')}</span><span>${homeIcon('shield')}${say(l,'No sign-up needed','बिना account शुरुआत')}</span><span>${homeIcon('check')}${say(l,'Free summary','मुफ़्त सारांश')}</span></p>`})}
+ ${mindTopicExplorerMarkup(l,{intro:`<div class="in-hero-copy"><p class="in-eyebrow"><span></span>${say(l,'A PRIVATE CHECK-IN FOR ADULTS','खुद से कुछ सवाल। थोड़ी और समझ।')}</p><h1 id="in-hero-title">${say(l,'How are you<br><span>really doing?</span>','आपका मन<br><span>कैसा है, सच में?</span>')}</h1><p class="in-lead">${say(l,'Explore how you handle stress, decisions and relationships. Sprout turns your answers into a short story with one small step to try.','तनाव, फ़ैसलों और रिश्तों में अपनी प्रतिक्रियाएँ समझें। स्प्राउट आपके जवाबों से एक छोटी कहानी बनाएगा और एक छोटा कदम सुझाएगा।')}</p><div class="in-hero-quick-start"><div class="in-hero-cta-row">${start(l)}${sampleLink}</div><p>${say(l,'36 questions · 8–12 minutes · Free summary','36 सवाल · 8–12 मिनट · मुफ़्त सारांश')}</p><p class="in-privacy-note">${say(l,'Test answers save in this browser. Sign in first to sync.','टेस्ट के जवाब इस ब्राउज़र में सेव होते हैं। सिंक करने के लिए पहले साइन इन करें।')} <a href="privacy.html">${say(l,'Privacy','प्राइवेसी')} ↗</a></p></div>${sproutInvite(l)}</div>`,visual:`<div class="in-hero-thoughts" id="thought-waves">${thoughtWavesMarkup(l,'in-hero-title')}</div>`,actions:`<div class="in-hero-actions">${start(l)}${tryQuestion(true)}</div><p class="in-hero-meta"><span>${homeIcon('clock')}${say(l,'8–12 minutes','8–12 मिनट')}</span><span>${homeIcon('shield')}${say(l,'No sign-up needed','बिना account शुरुआत')}</span><span>${homeIcon('check')}${say(l,'Free summary','मुफ़्त सारांश')}</span></p>`})}
  ${communityStatsMarkup(l)}
  <section class="in-report-section" id="mh-report-preview" aria-labelledby="in-report-heading">
   <div class="in-section-heading">
-   <h2 id="in-report-heading">${say(l,'Your inner world. <br><span>A little easier to see.</span>','आपके मन की दुनिया। <br><span>अब थोड़ी और साफ़।</span>')}</h2>
-   <p>${say(l,'Understand your strengths, see what you could work on, and get practical next steps to try.','अपनी मजबूतियाँ समझें, जानें कि किस पर काम कर सकते हैं, और आज़माने के लिए व्यावहारिक अगले कदम पाएँ।')}</p>
+   <h2 id="in-report-heading">${say(l,'Try an answer. <br><span>See what it might mean.</span>','एक जवाब चुनें। <br><span>देखें उससे क्या संकेत मिलता है।</span>')}</h2>
+   <p>${say(l,'Change a fictional answer to see a reflection. Your summary is free. The optional paid report connects your answers to small steps you can try.','उदाहरण का जवाब बदलकर उससे जुड़ा विचार देखें। आपका सारांश मुफ़्त है। चाहें तो पूरी रिपोर्ट खरीदकर जवाबों से जुड़े छोटे कदम देख सकते हैं।')}</p>${tryQuestion()}
   </div>
   <div class="in-report-workspace">
-   <div class="in-paper-head"><strong>${homeIcon('chart')} ${say(l,'Wellbeing report','वेलबीइंग रिपोर्ट')}</strong><a class="in-sample-badge" href="report-preview.html">${say(l,'SAMPLE REPORT','उदाहरण रिपोर्ट')} <span aria-hidden="true">↗</span></a></div>
+   <div class="in-paper-head"><strong>${homeIcon('chart')} ${say(l,'Wellbeing report','वेलबीइंग रिपोर्ट')}</strong><a class="in-sample-badge" href="report-preview.html${l==='hi'?'?lang=hi':''}">${say(l,'SAMPLE REPORT','उदाहरण रिपोर्ट')} <span aria-hidden="true">↗</span></a></div>
    <div id="in-report-sample">${homeReportPreview(l)}</div>
-   <div class="in-preview-footer"><a class="in-sample-report-link" href="report-preview.html">${say(l,'Explore the full sample report','पूरी उदाहरण रिपोर्ट देखें')} ↗</a>${start(l)}</div>
+   <div class="in-preview-footer"><a class="in-sample-report-link" href="report-preview.html${l==='hi'?'?lang=hi':''}">${say(l,'Explore the full sample report','पूरी उदाहरण रिपोर्ट देखें')} ↗</a>${start(l)}</div>
   </div>
  </section>
  <div data-home-testimonials></div>
  ${homeGivingMarkup(l)}
- <section class="in-journey"><div><p class="in-eyebrow">${say(l,'JUST A FEW MINUTES FOR YOU','कुछ मिनट, सिर्फ़ आपके लिए')}</p><h2>${say(l,'Small steps. <br><span>Your own pace.</span>','छोटे कदम। <br><span>आपकी अपनी गति।</span>')}</h2><p>${say(l,'Save & take a break whenever you need.','जब चाहें, जवाब सेव करें और विराम लें।')}</p></div><ol class="in-journey-steps">${[['Answer honestly','Choose what feels true in everyday life.','सच्चे मन से जवाब दें','जो रोज़मर्रा की ज़िंदगी में आप पर लागू हो, चुनें।','book'],['Notice your patterns','See your responses across six areas.','अपने तरीकों को पहचानें','छह पहलुओं में अपने जवाब देखें।','chart'],['Take a reflection with you','Choose one thing you’d like to explore.','सोचने के लिए एक बात चुनें','जिस बात को समझना चाहें, उससे शुरू करें।','leaf']].map(([en,text,hi,htext,icon],j)=>`<li><span>${homeIcon(icon)}</span><div><small>0${j+1}</small><h3>${say(l,en,hi)}</h3><p>${say(l,text,htext)}</p></div></li>`).join('')}</ol></section>
- <section class="in-invitation"><span class="in-invite-spark" aria-hidden="true">✳</span><div><p class="in-eyebrow">${say(l,'YOU DON’T HAVE TO HAVE IT ALL FIGURED OUT','सब कुछ समझ लेना ज़रूरी नहीं')}</p><h2>${say(l,'A good place to start?<br><span>Right where you are.</span>','शुरुआत कहाँ से करें?<br><span>जहाँ आप अभी हैं।</span>')}</h2></div><div>${start(l)}<p>${say(l,'36 questions. One moment for you.','36 सवाल। कुछ पल आपके लिए।')}</p></div></section>
+ <section class="in-journey"><div><p class="in-eyebrow">${say(l,'JUST A FEW MINUTES FOR YOU','कुछ मिनट, सिर्फ़ आपके लिए')}</p><h2>${say(l,'Small steps. <br><span>Your own pace.</span>','छोटे कदम। <br><span>आपकी अपनी गति।</span>')}</h2><p>${say(l,'Pause when you like and pick up where you left off.','जब चाहें, जवाब सेव करें और विराम लें।')} <a href="how-it-works.html${l==='hi'?'?lang=hi':''}">${say(l,'How the check-in works','चेक-इन कैसे काम करता है')}</a></p></div><ol class="in-journey-steps">${[['Think about everyday life','Choose how often each statement feels true for you.','सच्चे मन से जवाब दें','जो रोज़मर्रा की ज़िंदगी में आप पर लागू हो, चुनें।','book'],['Notice your patterns','See your responses across six areas.','अपने तरीकों को पहचानें','छह पहलुओं में अपने जवाब देखें।','chart'],['Check back later','Come back in a few weeks. What still feels true?','सोचने के लिए एक बात चुनें','जिस बात को समझना चाहें, उससे शुरू करें।','leaf']].map(([en,text,hi,htext,icon],j)=>`<li><span>${homeIcon(icon)}</span><div><small>0${j+1}</small><h3>${say(l,en,hi)}</h3><p>${say(l,text,htext)}</p></div></li>`).join('')}</ol></section>
+ <section class="in-invitation"><span class="in-invite-spark" aria-hidden="true">✳</span><div><p class="in-eyebrow">${say(l,'YOU DON’T HAVE TO HAVE IT ALL FIGURED OUT','सब कुछ समझ लेना ज़रूरी नहीं')}</p><h2>${say(l,'A good place to start?<br><span>Right where you are.</span>','शुरुआत कहाँ से करें?<br><span>जहाँ आप अभी हैं।</span>')}</h2></div><div>${start(l)}<p>${say(l,'36 questions · Free summary · For reflection only','36 सवाल। कुछ पल आपके लिए।')}</p></div></section>
 </div>`;
 }
 export function bindHomeInteractions(root,language){
  const l=language;
  bindMindTopicExplorer(root,l);
+ bindSproutPreview(root,l);
  const panel=root.querySelector('#in-report-sample');
  if(!panel)return;
  let answers=[...previewAnswers],state=homeReportPreviewState(answers,l);
@@ -126,6 +137,18 @@ export function bindHomeInteractions(root,language){
    }
   }
  });
+ for(const link of root.querySelectorAll('[data-try-question]')){
+  link.addEventListener('click',event=>{
+   event.preventDefault();
+   demo.pause();
+   const key=root.querySelector('[data-mind-explorer]').dataset.activeTopic;
+   state=homeReportPreviewState(answers,l,topicQuestions[key]);
+   sync({questionChanged:true});
+   status.textContent=say(l,'Sample only. Your choice here won’t change your test.','सिर्फ़ उदाहरण। इससे आपके टेस्ट के जवाब नहीं बदलेंगे।');
+   inspector.querySelector('[data-summary-question]').focus({preventScroll:true});
+   inspector.scrollIntoView({block:'start',behavior:'instant'});
+  });
+ }
  function userInteracted(){demoTurns=0;demo.interact();}
  function pointerActivity(event){if(event.target.closest('[data-summary-demo]'))return;if(event.target.matches('[data-summary-question]'))selectOpen=true;userInteracted();}
  panel.addEventListener('pointerdown',pointerActivity);
@@ -148,7 +171,7 @@ export function bindHomeInteractions(root,language){
    panel.querySelector('[data-summary-question]').innerHTML=previewQuestionOptions(state);
    panel.querySelectorAll('[data-summary-answer]').forEach(button=>button.setAttribute('aria-pressed',String(Number(button.dataset.summaryAnswer)===state.item.value)));
    const category=panel.querySelector('.in-live-category');category.textContent=label(state.item.category);category.dataset.result=state.item.category;
-   panel.querySelector('#in-live-step').textContent=state.item.step;
+   panel.querySelector('.in-live-step').innerHTML=previewReading(state.item,l);
   }
   panel.querySelector('[data-summary-reset]').disabled=answers.every((value,index)=>value===previewAnswers[index]);
   const gauge=panel.querySelector('#in-home-gauge');

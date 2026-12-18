@@ -1,3 +1,4 @@
+import {pageSchema} from './page-schema.mjs';
 import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import {mentalHomeMarkup} from '../dist/mental-views.mjs';
 import {languages} from '../dist/languages.mjs';
@@ -10,11 +11,16 @@ import {guideTranslations} from '../dist/guide-translations.mjs';
 import {loadPublicPageMarkup} from '../dist/public-page-view.mjs';
 
 const base='https://knowyourmind.ai/';
-const overrides={hi:{title:'Know Your Mind | अपने मन को समझने के लिए आत्मचिंतन',description:'अपने विचारों, भावनाओं और रिश्तों को समझने के लिए 36 सवालों का निःशुल्क आत्मचिंतन करें और अपनी रिपोर्ट देखें।'},zh:{title:'Know Your Mind | 自我反思与心理健康关怀',description:'通过免费的 36 个问题，回顾你的想法、情绪与人际关系，并查看个人反思报告。'}};
+const overrides={hi:{title:'Know Your Mind | अपने मन को समझने के लिए आत्मचिंतन',description:'अपने विचारों, भावनाओं और रिश्तों को समझने के लिए 36 सवालों का निःशुल्क आत्मचिंतन करें और अपना मुफ़्त सारांश देखें।'},zh:{title:'Know Your Mind | 自我反思与心理健康关怀',description:'通过免费的 36 个问题，回顾你的想法、情绪与人际关系，并查看免费摘要。'}};
 const esc=value=>String(value).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+// Some source pages are edited in place by the build. Remove previous language
+// links before writing the current set so repeated builds stay idempotent.
+const withoutHreflang=html=>html.replace(/<link\b(?=[^>]*\bhreflang\s*=)[^>]*>/gi,'');
+const schemaTag=/<script type="application\/ld\+json">[\s\S]*?<\/script>/;
+const localSchema=page=>`<script type="application/ld+json">${pageSchema(page)}</script>`;
 const urlFor=code=>code==='en'?base:`${base}?lang=${code}`;
 const alternates=languages.map(({code})=>`<link rel="alternate" hreflang="${code}" href="${urlFor(code)}">`).join('')+`<link rel="alternate" hreflang="x-default" href="${base}">`;
-let html=await readFile('dist/index.html','utf8');
+let html=withoutHreflang(await readFile('dist/index.html','utf8'));
 html=html.replace('</head>',`${alternates}</head>`);
 await writeFile('dist/index.html',html);
 await mkdir('dist/seo',{recursive:true});
@@ -22,7 +28,7 @@ for(const {code:language,dir} of languages){
  if(language==='en')continue;
  const text=narrative(language),copy=overrides[language]||{title:`${text.headline} | Know Your Mind`,description:text.intro};
  const url=urlFor(language);
- const localized=html.replace('<html lang="en"',`<html lang="${language}" dir="${dir}"`)
+ const localized=html.replace(schemaTag,()=>localSchema({...copy,url,language,home:true})).replace('<html lang="en"',`<html lang="${language}" dir="${dir}"`)
   .replace(/<title>[^<]*<\/title>/,`<title>${esc(copy.title)}</title>`)
   .replace(/<meta name="description" content="[^"]*">/,`<meta name="description" content="${esc(copy.description)}">`)
   .replace(/<link rel="canonical" href="[^"]*">/,`<link rel="canonical" href="${url}">`)
@@ -51,7 +57,7 @@ const pageEntries=[];
 for(const [path,config] of Object.entries(publicPages)){
  const pageUrl=code=>`${base}${path}${code==='en'?'':`?lang=${code}`}`;
  const links=languages.map(({code})=>`<link rel="alternate" hreflang="${code}" href="${pageUrl(code)}">`).join('')+`<link rel="alternate" hreflang="x-default" href="${pageUrl('en')}">`;
- let original=await readFile(`dist/${path}.html`,'utf8');
+ let original=withoutHreflang(await readFile(`dist/${path}.html`,'utf8'));
  original=original.replace('</head>',links+'</head>');
  await writeFile(`dist/${path}.html`,original);
  for(const {code:language,dir} of languages){
@@ -59,14 +65,19 @@ for(const [path,config] of Object.entries(publicPages)){
   const t=siteCopy(language),n=narrative(language),copy=await loadExtendedCopy(language);
   const guide=guideTranslations[language]?.['/'+path];
   const title=`${guide?.heading||(config.secondary?secondaryCopy(language)[config.secondary]:t[config.label])} | Know Your Mind`;
-  const description=guide?.description||n[config.description];
+  const description=path==='report-preview'
+   ?`${t.sample} · ${t.strengths} · ${t.growth} · ${t.nextStep}. ${n.limits}`
+   :guide?.description||n[config.description];
   let content=await loadPublicPageMarkup('/'+path,language)||localizedPublicMarkup('/'+path,language);
   if(path==='privacy'||path==='terms'){
    const note=`<p><a href="/${path}?lang=en" lang="en">${esc(copy.ui['Read the English version'])}</a></p>`;
    content=content.replace(/(<h1[^>]*>[\s\S]*?<\/h1>)/,`$1${note}`);
   }
   if(!content)throw new Error(`Missing ${language} ${path} content`);
-  const localized=original.replace('<html lang="en"',`<html lang="${language}" dir="${dir}"`)
+  const source=path==='report-preview'
+   ?original.replace(schemaTag,()=>localSchema({url:pageUrl(language),title,description,language})).replace('<main id="report" class="six-report">','<main id="report" class="localized-public-report">')
+   :original;
+  const localized=source.replace('<html lang="en"',`<html lang="${language}" dir="${dir}"`)
    .replace(/<title>[^<]*<\/title>/,`<title>${esc(title)}</title>`)
    .replace(/<meta name="description" content="[^"]*">/,`<meta name="description" content="${esc(description)}">`)
    .replace(/<link rel="canonical" href="[^"]*">/,`<link rel="canonical" href="${pageUrl(language)}">`)
@@ -74,7 +85,7 @@ for(const [path,config] of Object.entries(publicPages)){
    .replace(/<meta property="og:description" content="[^"]*">/,`<meta property="og:description" content="${esc(description)}">`)
    .replace(/<meta property="og:url" content="[^"]*">/,`<meta property="og:url" content="${pageUrl(language)}">`)
    .replace(/(<main\b[^>]*>)[\s\S]*?(<\/main>)/,(_,open,close)=>open+content+close);
-  await writeFile(`dist/seo/${path}-${language}.html`,localized);
+  await writeFile(`dist/seo/${path}-${language}.html`,localized.replace(/[ \t]+$/gm,''));
   pageEntries.push(`  <url><loc>${pageUrl(language)}</loc></url>`);
  }
 }

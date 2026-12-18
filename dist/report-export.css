@@ -107,3 +107,101 @@
 .export-plan-review h3{color:#fff}
 .export-plan-review p{color:#edf8ef}
 .export-followup-dates{color:#fff}
+
+/* A printed chart is a complete key to the answers, independent of the
+   last open filter on screen. Keep the legend readable without colour. */
+.export-paper .sample-screen-hint,.export-paper .report-chart-instructions,.export-paper .reflection-map-note,
+.export-paper .reflection-map-legend button b{display:none}
+.export-paper .reflection-map-legend button{pointer-events:none;transform:none;border:0}
+.export-paper .reflection-map-area .reflection-map-sector{fill:#f2f5ef;stroke:#d4ddd7}
+.export-paper .reflection-map-dot{stroke:#365448;stroke-width:1.35}
+.export-paper .reflection-map-legend button i{border:1px solid currentColor;width:12px;height:12px}
+.export-paper .reflection-map-legend .focus i{border-radius:65% 15% 60% 60%;transform:rotate(-45deg)}
+.export-paper .reflection-map-legend .varies i{height:8px;border-radius:2px 2px 8px 8px}
+.export-paper .reflection-map-legend button span{font-size:14px}
+.export-paper .reflection-map-eyebrow{font-size:15px;margin-bottom:10px}
+.export-paper .export-answer-list li{break-inside:avoid}
+.export-paper .export-answer-list strong{max-width:34%}
+@media screen and (max-width:620px){.export-paper .export-answer-list strong{max-width:none;text-align:start;margin-top:4px}}
+@media print{
+ html body:has(.six-report) :is(.innerly-header,.kym-footer,[data-open-feedback],.report-chart-instructions,.reflection-map-note,.reflection-map-legend button b,.report-action-card>button){display:none!important}
+ .six-report .report-workspace,.report-export-document .export-paper{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ .six-report .six-area-chart,.export-paper .six-area-chart{container-type:normal;box-shadow:none!important;margin:12px 0;padding:14px;break-inside:avoid}
+ .reflection-map-chart .reflection-map-layout{grid-template-columns:1.22fr 1fr;gap:20px}
+ .reflection-map-chart .reflection-map-visual{max-width:325px}
+ .reflection-map-chart .reflection-map-legend{grid-template-columns:1fr;gap:8px}
+ .reflection-map-chart .reflection-map-legend button{display:flex;gap:10px;padding:9px 12px;min-height:50px;text-decoration:none;box-shadow:none!important;transform:none}
+ .reflection-map-chart .reflection-map-legend strong{font-size:22px}
+ .reflection-map-chart .reflection-map-legend small{display:block;font-size:12px}
+ .reflection-map-chart .major-graph-hint{display:block!important;color:#394e44;font-size:12px;margin-top:6px}
+ .reflection-map-chart .major-graph-heading{margin:0 0 6px}
+ .reflection-map-chart .major-graph-heading h2{font-size:20px}
+ .report-strength-gauge,.report-action-card,.export-plan-grid article{break-inside:avoid}
+ .export-first-page .six-report-header>p{font-size:14px;line-height:1.4;margin:5px 0 10px}
+ .export-first-page .six-report-header h1{font-size:25px;margin:0 0 6px}
+ .export-first-page .six-report-profile{padding:12px 16px;margin:10px 0}
+ .export-first-page .six-report-profile h2{font-size:18px;margin-bottom:6px}
+ .export-first-page .six-report-profile p{font-size:15px;line-height:1.5;margin-bottom:9px}
+ .export-first-page .reflection-map-visual{max-width:360px}
+ .export-first-page .reflection-map-area-label{font-size:15px}
+ .export-area-page .export-answer-list li{font-size:16px;line-height:1.55;padding:12px 2px}
+ .export-area-page .export-answer-list span{display:grid;grid-template-columns:4ch 1fr;gap:10px}
+ .export-area-page .export-answer-list b{white-space:nowrap;font-variant-numeric:tabular-nums}
+ .export-area-page .export-area-insight{padding:18px}
+ .export-area-page .export-area-insight p{font-size:15px}
+ .export-area-page .export-area-counts span,.export-area-page .export-plan-note{font-size:14px}
+ .export-area-page .export-area-counts{margin-block:15px 24px}
+ .sample-screen-hint{display:none}
+ .six-report .report-workspace .reflection-map-legend button{border:0}
+ .six-report .reflection-map-area[aria-pressed=true] .reflection-map-sector{fill:#f2f4ed;stroke:#e2e7db;stroke-width:1}
+ .six-report .reflection-map-area[aria-pressed=true] .reflection-map-area-label{font-weight:550;fill:#526653}
+ .six-report .reflection-map-dot{stroke:#365448;stroke-width:1.35}
+ .six-report .reflection-map-legend button i{border:1px solid currentColor;width:12px;height:12px}
+ .six-report .reflection-map-legend .focus i{border-radius:65% 15% 60% 60%;transform:rotate(-45deg)}
+ .six-report .reflection-map-legend .varies i{height:8px;border-radius:2px 2px 8px 8px}
+ html[data-site-theme] body:has(.six-report){background:white!important}
+ html[data-site-theme] body .six-report:has(.report-workspace){width:100%}
+ .six-report .report-strength-gauge{padding:14px 18px;margin:12px 0}
+ .six-report .report-strength-gauge .response-gauge{max-width:210px}
+}
+
+/* Give paper readers both the pattern and exact counts, without live controls. */
+.export-paper .export-comic{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 12px}
+.export-comic .sprout-scene{width:100%;border:1px solid #395548;border-radius:8px;box-sizing:border-box}
+.export-paper .map-views,.export-paper .map-rows button b{display:none}
+.export-paper .map-rows button{pointer-events:none}
+.export-paper .reflection-map-layout{grid-template-columns:1fr 1.2fr;gap:10px 14px}
+.export-paper .reflection-map-overview{grid-column:1/-1}
+.export-paper .reflection-map-eyebrow,.export-paper .reflection-map-legend button small{display:none}
+.export-paper .reflection-map-legend{grid-template-columns:repeat(3,minmax(0,1fr))}
+.export-paper .reflection-map-legend button{display:flex;gap:6px;min-height:42px;padding:7px 9px;align-items:center}
+.export-paper .reflection-map-legend button strong{font-size:20px}
+.export-paper .reflection-map-legend button span{font-size:13px}
+.export-paper .map-rows button{font-size:13px;min-height:40px;padding:6px 2px;grid-template-columns:minmax(0,1fr) repeat(3,2.6em)}
+.export-paper .map-rows small{font-size:11px}
+.export-paper .map-rows .map-key{width:15px}
+@media screen and (max-width:650px){
+ .export-paper .reflection-map-layout,.export-paper .reflection-map-legend{grid-template-columns:1fr}
+}
+@media print{
+ .six-report .map-views,.six-report .map-rows button b,.six-report .reflection-map-eyebrow,.six-report .reflection-map-legend small{display:none!important}
+ .six-report .reflection-map-layout{grid-template-columns:1fr 1.2fr;gap:8px 14px}
+ .six-report .reflection-map-overview{grid-column:1/-1}
+ .six-report .reflection-map-legend{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .six-report .reflection-map-legend button{min-height:40px;padding:6px 9px;gap:6px}
+ .six-report .reflection-map-legend button span{font-size:13px}
+ .six-report .map-rows button{font-size:13px;min-height:40px;padding:6px 2px;grid-template-columns:minmax(0,1fr) repeat(3,2.6em)}
+ .six-report .map-rows .map-key{width:15px}
+ .reflection-map-chart .map-rows button{background:transparent}
+ .reflection-map-chart .reflection-map-legend button{border:1px solid #ccd7ce!important}
+ .reflection-map-chart .reflection-map-area-label{font-size:16px}
+ .export-paper .six-report-profile{background:#fff;border:0;padding:0;margin-bottom:14px}
+ .export-first-page .six-report-profile .six-report-step{padding:10px 14px;background:#eff6ec;border:0;border-inline-start:3px solid #56825b}
+ .export-area-page .export-area-insight{break-inside:avoid}
+ .export-paper .export-plan-review{box-shadow:none}
+ .export-paper .export-plan-grid article{padding:20px}
+ .export-plan-grid article p:last-child{margin-top:20px}
+ .print-notes{break-inside:avoid;margin:20px 0 0;color:#31483c;font-size:14px;font-weight:600}
+ .print-notes::after{content:"";display:block;height:32px;border-bottom:1px solid #8eaaa0}
+}
+@media screen{.print-notes{display:none}}

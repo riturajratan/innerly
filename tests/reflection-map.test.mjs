@@ -1,7 +1,8 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {reflectionMapMarkup} from '../dist/reflection-map-view.mjs';
-import {reportSnapshot,sampleProfiles} from '../dist/report-concept-view.mjs';
+import {consolidatedReportMarkup} from '../dist/six-area-report.mjs';
+import {conceptSampleReport,reportSnapshot,sampleProfiles} from '../dist/report-concept-view.mjs';
 import {nextStepAction} from '../dist/next-step-copy.mjs';
 const options={names:['Self-awareness','Thinking','Emotions','Decisions','Relationships','Resilience'],labels:{support:'Strengths',focus:'Room to grow',varies:'Sometimes'}};
 const dots=html=>[...html.matchAll(/data-map-question="(\d+)" data-map-category="([a-z]+)"/g)].map(([,index,category])=>({index:Number(index),category}));
@@ -34,4 +35,21 @@ test('each question has two brief actions and the reader cannot mutate shared co
   action.steps[0]='changed';assert.notEqual(nextStepAction(i).steps[0],'changed');
  }
  assert.equal(nextStepAction(36),null);
+});
+
+test('each list row links the question range to the same three counts shown on the map',()=>{
+ for(const {answers} of Object.values(sampleProfiles)){
+  const html=consolidatedReportMarkup(conceptSampleReport(answers));
+  const rows=[...html.matchAll(/<button type="button" data-area-row="(\d+)"(.*?)<\/button>/gs)];
+  assert.equal(rows.length,6);
+  const marks=dots(html);
+  for(const [,index,row] of rows){
+   const start=Number(index)*6;
+   const id=n=>'Q'+String(n).padStart(2,'0');
+   assert.ok(row.includes(id(start+1)+'–'+id(start+6)));
+   assert.match(row,/aria-controls="report-answer-lab"/);
+   const expected=['support','focus','varies'].map(key=>marks.slice(start,start+6).filter(mark=>mark.category===key).length);
+   assert.deepEqual([...row.matchAll(/<\/svg>(\d+)<\/strong>/g)].map(m=>Number(m[1])),expected);
+  }
+ }
 });

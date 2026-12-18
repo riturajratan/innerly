@@ -16,6 +16,7 @@ test('all localized homepages provide matching canonical, reciprocal alternates 
   assert.ok(html.includes(`<html lang="${code}"`),code);
   if(code!=='en')assert.ok(html.includes(`dir="${dir}"`),code);
   assert.ok(html.includes(`<link rel="canonical" href="${urlFor(code)}">`),code);
+  assert.equal((html.match(/\bhreflang=/g)||[]).length,languages.length+1,`${code}: duplicate alternates`);
   for(const other of languages)assert.ok(html.includes(`hreflang="${other.code}" href="${urlFor(other.code)}"`),`${code} -> ${other.code}`);
   assert.match(html,/hreflang="x-default"/);
   assert.match(html,/name="robots" content="index,follow"/);
@@ -55,6 +56,7 @@ test('public language variants have reciprocal alternates, canonical URLs and si
   assert.ok(html.includes(`<html lang="${code}"`),file);
   if(code!=='en')assert.ok(html.includes(`dir="${dir}"`),file);
   assert.ok(html.includes(`<link rel="canonical" href="${url}">`),file);
+  assert.equal((html.match(/\bhreflang=/g)||[]).length,languages.length+1,`${file}: duplicate alternates`);
   assert.ok(sitemap.includes(`<loc>${url}</loc>`),file);
   for(const other of languages){
    const alternate=`${base}${path}${other.code==='en'?'':`?lang=${other.code}`}`;

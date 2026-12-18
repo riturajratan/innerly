@@ -34,13 +34,10 @@ if(language!=='en'){
  const localized=await loadPublicPageMarkup(pathname,language)||localizedPublicMarkup(pathname,language);
  if(main&&localized){
   if(pathname==='/report-preview'){
-   const wrapper=document.createElement('div');
-   wrapper.className='localized-public-report';
-   wrapper.innerHTML=localized;
-   main.before(wrapper);
-   main.hidden=true;
-   fillLocalizedSampleGuidance(wrapper,language);
-   wrapper.querySelector('[data-locale-print]')?.addEventListener('click',()=>window.print());
+   main.className='localized-public-report';
+   main.innerHTML=localized;
+   fillLocalizedSampleGuidance(main,language);
+   main.querySelector('[data-locale-print]')?.addEventListener('click',()=>window.print());
   }else{
    main.innerHTML=localized;
    if(pathname==='/privacy'||pathname==='/terms'){

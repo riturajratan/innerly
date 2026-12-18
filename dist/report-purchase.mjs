@@ -1,18 +1,41 @@
 import {accessCopy} from './report-access-copy.mjs';
+import {offerCopy} from './report-offer-copy.mjs';
+import {offerScenes} from './sprout-offer.mjs';
 
 const esc=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 // Checkout links contain no account, report identifier or answers.
-export function purchaseOptions(reportId,language='en',intent='view',createdAt) {
- const hi=language==='hi',copy=accessCopy(language);
+export function purchaseOptions(reportId,language='en',intent='view',createdAt,reference) {
+ const hi=language==='hi',en=language==='en',copy=accessCopy(language),offer=offerCopy(language);
  const date=createdAt&&!Number.isNaN(Date.parse(createdAt))?new Intl.DateTimeFormat(language,{dateStyle:'long',timeStyle:'short'}).format(new Date(createdAt)):null;
  const plans=[['report',copy.once,'$1'],['monthly',copy.monthly,'$2'],['yearly',copy.yearly,'$19']];
- return `<section class="report-offer"><h2>${intent==='pdf'?copy.download:copy.view}</h2>
- <p>${copy.caption}</p>
- ${date?`<div class="report-purchase-target"><span>${hi?'चुनी हुई रिपोर्ट':'Selected check-in'}</span><strong>${esc(date)}</strong><small>${hi?'एक बार का भुगतान केवल इसी रिपोर्ट के लिए है। पिछली रिपोर्ट के लिए My reports में वह रिपोर्ट खोलें।':'A one-time payment unlocks this report only. For an earlier report, open it in My reports.'}</small></div>`:''}
- <div class="report-plans">${plans.map(([plan,label,price])=>`<a data-plan="${plan}" href="/checkout?plan=${plan}"><span>${label}</span><bdi>${price} →</bdi></a>`).join('')}</div>
- <small>${hi?'$1 सिर्फ़ इस रिपोर्ट के लिए एक बार। मासिक और सालाना प्लान में सभी रिपोर्ट शामिल हैं। सदस्यता रद्द करने तक रिन्यू होती है। कीमतें USD में हैं। टैक्स लग सकता है।':'Pay once for this report or subscribe for all reports. Subscriptions renew until cancelled. Prices in USD. Taxes may apply.'}</small>
- <small><a href="/refund">${hi?'रिफ़ंड और रद्द करना':'Refunds and cancellation'}</a> · <a href="https://paddle.net/" target="_blank" rel="noopener noreferrer">${hi?'खरीद प्रबंधित करें':'Manage a purchase'}</a></small></section>`;
+ const title=intent==='pdf'?copy.download:en?'Where does your story go next?':hi?'आपकी कहानी में आगे क्या है?':copy.view;
+ const scope=hi?'एक बार का भुगतान सिर्फ़ इसी रिपोर्ट के लिए है। पिछली रिपोर्ट के लिए उसे “मेरी रिपोर्ट” में खोलें।':en?'Pay once for this report only. For an earlier report, open it in My reports.':'';
+ const number=new Intl.NumberFormat(language);
+ const source=reference?.glimpseSource;
+ const area=reference?.glimpseArea;
+ const clue=area&&/^Q(?:0[1-9]|[12][0-9]|3[0-6])$/.test(source)
+  ?`<strong class="offer-source"><bdi>${source}</bdi> · ${esc(area)}</strong>`:'';
+ if(clue){
+  if(en)offer.chapters[0][1]='Find this question on your six-area map. What stands out when you see the other five answers in the same area?';
+  if(hi)offer.chapters[0][1]='छह पहलुओं के नक्शे पर यह सवाल ढूँढें। उसी पहलू के बाकी पाँच जवाबों के साथ पढ़ने पर क्या दिखता है?';
+ }
+ return `<section class="report-offer" dir="${['ar','ur'].includes(language)?'rtl':'ltr'}">
+ <h2 id="offer-title">${esc(title)}</h2><p class="offer-intro">${esc(copy.caption)}</p>
+ <div class="offer-discover">
+  <div class="offer-illustrations">${offerScenes(language,source)}</div>
+  <div class="offer-questions">${offer.chapters.map(([question,description],i)=>`<div class="offer-question">
+   <button type="button" data-discovery="${i}" aria-expanded="${i===0}" aria-disabled="${i===0}" aria-controls="offer-detail-${i}"><span aria-hidden="true">${number.format(i+1)}</span>${esc(question)}<i aria-hidden="true"></i></button>
+   <p id="offer-detail-${i}" ${i?'hidden':''}>${i===0?clue:''}${esc(description)}</p>
+  </div>`).join('')}</div>
+ </div>
+ ${date?`<div class="report-purchase-target"><span>${esc(offer.selected)}</span> <strong>${esc(date)}</strong></div>`:''}
+ <div class="report-plans">${plans.map(([plan,label,price],i)=>`<a data-plan="${plan}" href="/checkout?plan=${plan}">
+  <span>${esc(label)}</span><bdi>${price}</bdi><small>${esc(i===0?offer.once:offer.all)}</small><i aria-hidden="true">→</i>
+ </a>`).join('')}</div>
+ <footer>${scope&&date?`<p>${esc(scope)}</p>`:''}<p>${esc(offer.terms)}</p>
+ <div><a href="/refund">${esc(offer.refund)}</a> · <a href="https://paddle.net/" target="_blank" rel="noopener noreferrer">${esc(offer.manage)}</a></div></footer>
+ </section>`;
 }
 
 // Navigation hints only. Both the view and PDF endpoints recheck the receipt.
