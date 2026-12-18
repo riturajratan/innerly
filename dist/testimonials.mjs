@@ -1,3 +1,4 @@
+import {testimonialCopy} from './testimonial-copy.mjs';
 import {siteCopy} from './site-copy.mjs';
 
 const owner={
@@ -17,6 +18,12 @@ function portrait(item){
     message.startsWith('What I like most about Know Your Mind')&&
     message.includes('discover practical ways to improve'))return '/assets/sanjay-profile.png';
  return '';
+}
+
+export function translatedQuote(item,language){
+ const index=[owner,localPreviewReview].findIndex(source=>
+  source.name===item.name.trim()&&source.message===item.message.trim().replace(/\s+/g,' '));
+ return testimonialCopy[language]?.[index]||item.message;
 }
 
 export async function mountTestimonials(root,language='en'){
@@ -44,8 +51,8 @@ export async function mountTestimonials(root,language='en'){
   const card=document.createElement('figure');
   card.className='kym-testimonial-card';
   const quote=document.createElement('blockquote');
-  quote.textContent=item.message;
-  if(item===owner){quote.lang='en';quote.dir='ltr';}else quote.dir='auto';
+  quote.textContent=translatedQuote(item,language);
+  quote.dir='auto';
   const caption=document.createElement('figcaption');
   const avatar=document.createElement('span');
   avatar.className='kym-testimonial-avatar';

@@ -1,7 +1,9 @@
+import {interfaceCopy} from './interface-copy.mjs';
+import {siteCopy} from './site-copy.mjs';
 const normalize=value=>value.normalize('NFKD').replace(/\p{M}/gu,'').toLocaleLowerCase();
 export function filterLanguageOptions(options,query){
  const needle=normalize(query.trim());
- return options.filter(option=>normalize(`${option.label} ${option.name} ${option.value}`).includes(needle));
+ return options.filter(option=>normalize(`${option.label} ${option.name} ${option.value} ${option.english||''}`).includes(needle));
 }
 export function languageOptionIndex(length,current,key){
  if(!length)return -1;
@@ -22,14 +24,29 @@ function enhance(select,document){
  const wrapper=document.createElement('div');wrapper.className='language-picker';select.before(wrapper);wrapper.append(select);select.hidden=true;
  const trigger=document.createElement('button');trigger.type='button';trigger.className='language-picker-trigger';trigger.setAttribute('aria-haspopup','dialog');trigger.setAttribute('aria-expanded','false');
  trigger.innerHTML=globe+'<span class="language-picker-current"></span>'+chevron;wrapper.append(trigger);
- const panel=document.createElement('div');panel.id=`language-picker-${++nextId}`;panel.className='language-picker-panel';panel.hidden=true;panel.setAttribute('role','dialog');panel.setAttribute('aria-label','Choose a language');panel.dir='ltr';trigger.setAttribute('aria-controls',panel.id);
- panel.innerHTML='<div class="language-picker-heading">Choose a language</div><label class="language-picker-search">'+svg('M21 21l-5-5M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0Z')+'<input type="search" placeholder="Search languages…" aria-label="Search languages" autocomplete="off" spellcheck="false"></label><div class="language-picker-list" role="listbox" aria-label="Languages"></div><p class="language-picker-empty" hidden>No matching languages.</p>';
+ const panel=document.createElement('div');panel.id=`language-picker-${++nextId}`;panel.className='language-picker-panel';panel.hidden=true;panel.setAttribute('role','dialog');trigger.setAttribute('aria-controls',panel.id);
+ panel.innerHTML='<div class="language-picker-heading"></div><label class="language-picker-search">'+svg('M21 21l-5-5M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0Z')+'<input type="search"   autocomplete="off" spellcheck="false"></label><div class="language-picker-list" role="listbox" ></div><p class="language-picker-empty" hidden></p>';
  document.body.append(panel);
  const input=panel.querySelector('input'),list=panel.querySelector('[role=listbox]');let opened=false,filtered=options;
+ let locale;
  function sync(){
+  if(locale!==select.value){
+   locale=select.value;
+   const ui=interfaceCopy(locale),labels=siteCopy(locale);
+   const localNames=new Intl.DisplayNames([locale],{type:'language'});
+   for(const option of options)option.name=localNames.of(option.value)||option.label;
+   panel.lang=locale;
+   panel.dir=['ar','ur'].includes(locale)?'rtl':'ltr';
+   panel.setAttribute('aria-label',ui.choose);
+   panel.querySelector('.language-picker-heading').textContent=ui.choose;
+   panel.querySelector('.language-picker-empty').textContent=ui.empty;
+   input.placeholder=ui.search+'…';
+   input.setAttribute('aria-label',ui.search);
+   list.setAttribute('aria-label',labels.languages);
+  }
   const item=options.find(option=>option.value===select.value)||options[0];if(!item)return;
   const current=trigger.querySelector('.language-picker-current');if(current.textContent!==item.label)current.textContent=item.label;
-  trigger.setAttribute('aria-label',`Language: ${item.name}`);if(trigger.disabled!==select.disabled)trigger.disabled=select.disabled;
+  trigger.setAttribute('aria-label',siteCopy(locale).language+' · '+item.name);if(trigger.disabled!==select.disabled)trigger.disabled=select.disabled;
   for(const button of list.children){const selected=button.dataset.language===select.value;button.setAttribute('aria-selected',String(selected));button.tabIndex=selected?0:-1;}
   if(list.firstElementChild&&!list.querySelector('[tabindex="0"]'))list.firstElementChild.tabIndex=0;
  }
@@ -52,6 +69,7 @@ function enhance(select,document){
   panel.querySelector('.language-picker-empty').hidden=filtered.length!==0;sync();position();
  }
  function open(focusOption=false){
+  sync();
   opened=true;input.value='';render();panel.hidden=false;trigger.setAttribute('aria-expanded','true');position();
   const selected=list.querySelector('[aria-selected=true]');selected?.scrollIntoView({block:'nearest'});
   if(focusOption)(selected||list.firstElementChild)?.focus({preventScroll:true});else input.focus({preventScroll:true});

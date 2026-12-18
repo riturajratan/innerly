@@ -1,3 +1,5 @@
+import {paymentCopy} from './payment-copy.mjs';
+import {journeyCopy} from './journey-copy.mjs';
 import {accessCopy} from './report-access-copy.mjs';
 const labels={
  en:'Choose',
@@ -31,7 +33,7 @@ export function enablePricing(doc,language,config,origin,preview=false) {
  const choose=labels[language]||labels.en,{caption}=accessCopy(language);
  doc.querySelector('.intro p:last-child')?.remove();
  doc.querySelector('.notice').textContent=demo?
-   (language==='hi'?'सिर्फ़ प्रीव्यू। कोई भुगतान या सदस्यता शुरू नहीं होगी।':'Checkout preview only. No payment or subscription will start.') : caption;
+   (language!=='en'?paymentCopy(language).preview:'Checkout preview only. No payment or subscription will start.') : caption;
  doc.querySelector('.plans').setAttribute('aria-label',doc.querySelector('.intro .eyebrow').textContent);
  doc.querySelector('.details p:first-child')?.remove();
  cards.forEach((card,index)=>{
@@ -40,7 +42,9 @@ export function enablePricing(doc,language,config,origin,preview=false) {
    const link=doc.createElement('a');
    link.className='buy-plan';
    link.href=(demo?'/checkout?preview=':'/checkout?plan=')+plan;
-   link.textContent=(demo?(language==='hi'?'प्रीव्यू':'Preview'):choose)+' · '+card.querySelector('h2').textContent;
+   link.textContent=(demo?journeyCopy(language).preview:choose)+' · '+card.querySelector('h2').textContent;
+   // Checkout accepts only its plan parameter. Pass the site language via the existing preference.
+   link.addEventListener?.('click',()=>{try{localStorage.setItem('innerly-language',language);}catch{}});
    card.append(link);
  });
 }

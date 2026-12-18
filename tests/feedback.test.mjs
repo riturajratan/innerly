@@ -32,9 +32,9 @@ test('feedback has a mind trigger, labelled fields and an honest server submissi
  for(const l of ['en','hi']){
   const html=feedbackMarkup(l);
   assert.match(html,/aria-haspopup="dialog"/);assert.match(html,/aria-labelledby="ifb-title"/);
-  assert.match(html,/class="ifb-mind"/);assert.match(html,/class="ifb-energy"/);
+  assert.match(html,/class="ifb-mind"/);assert.match(html,/class="ifb-sprout"/);
   for(const name of ['name','email','message'])assert.match(html,new RegExp(`name="${name}"[^>]*required`));
-  assert.match(html,/Submit feedback|Feedback जमा करें/);assert.match(html,/has reached our team|टीम तक पहुँच गया/);
+  assert.match(html,/Submit feedback|राय भेजें/);assert.match(html,/has reached our team|टीम तक पहुँच गई/);
   assert.doesNotMatch(html,/mailto:|Open email draft|ifb-fold/);
  }
 });

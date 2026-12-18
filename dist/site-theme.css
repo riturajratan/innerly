@@ -88,14 +88,7 @@ html[data-site-theme="sage"] :is(.analytics-choice button,.cloud-report-banner b
 html[data-site-theme="sage"]:has(link[href^="cloud-account.css"]) :is(section,article),html[data-site-theme="sage"]:has(link[href^="admin.css"]) :is(article,.notice){background:var(--palette-surface);border-color:var(--palette-line)}
 html[data-site-theme="sage"]:has(link[href^="cloud-account.css"]) button:not(.secondary),html[data-site-theme="sage"]:has(link[href^="admin.css"]) #auth{background:var(--palette-accent);color:#fff;border-color:#a84130}
 html[data-site-theme="sage"]:has(link[href^="cloud-account.css"]) button.secondary{background:#e7ede3;color:#3f6046}
-html[data-site-theme="sage"] #innerly-feedback-widget :is(.ifb-launcher,.ifb-dialog,.ifb-paper,.ifb-surface){background:var(--palette-surface);border-color:#d5dfcd;color:var(--palette-ink)}
-html[data-site-theme="sage"] #innerly-feedback-widget :is(.ifb-note,.ifb-field label,.ifb-heading,.ifb-copy){color:#526756}
-html[data-site-theme="sage"] #innerly-feedback-widget :is(.ifb-close,.ifb-another){background:#e7ede3;color:#354f3e;border-color:#c8d4c0}
-html[data-site-theme="sage"] #innerly-feedback-widget .ifb-submit{background:var(--palette-accent);border-color:#a84130;color:#fff}
-html[data-site-theme="sage"] #innerly-feedback-widget .ifb-submit:hover{background:var(--palette-accent-hover)}
-html[data-site-theme="sage"] #innerly-feedback-widget .ifb-cover-front{background:#29483c}
-html[data-site-theme="sage"] #innerly-feedback-widget .ifb-cover-back{background:#e7ede3}
-html[data-site-theme="sage"] #innerly-feedback-widget .ifb-field :is(textarea,input){background:var(--palette-surface);border-color:#c8d4c0;color:#354f3e}
+html[data-site-theme="sage"] #innerly-feedback-widget .ifb-launcher{background:var(--palette-surface);border-color:#d5dfcd;color:var(--palette-ink)}
 @media print{html[data-site-theme="sage"],html[data-site-theme="sage"] body{background:#fff}html[data-site-theme="sage"] .export-paper{background:#fff}}
 
 /* Shared site palette and homepage components: warm paper, forest ink, sage surfaces and one action accent.
@@ -247,21 +240,6 @@ html[data-site-theme="sage"] .six-preview-controls>:is(a,button){box-sizing:bord
  html[data-site-theme="sage"] .six-preview-controls #sample-profile{width:100%}
  html[data-site-theme="sage"] .six-preview-controls>:is(a,button){flex:1 1 auto;font-size:14px;padding:12px 14px}
 }
-/* The animated cover stays light so its title is readable throughout opening. */
-html[data-site-theme="sage"] #innerly-feedback-widget .ifb-cover-front{background:#dfe7d7;border-color:#b8c7ad}
-html[data-site-theme="sage"] #innerly-feedback-widget .ifb-cover-back{background:#e7ede3}
-html[data-site-theme="sage"] #innerly-feedback-widget .ifb-note{background:#e7ede3;border-color:#d5dfcd;color:#526756}
-html[data-site-theme="sage"] #innerly-feedback-widget .ifb-cover-front .ifb-note{background:transparent}
-html[data-site-theme="sage"] #innerly-feedback-widget :is(.ifb-brand,.ifb-note .ifb-note-title,#ifb-title,.ifb-success h3){color:#233e35}
-html[data-site-theme="sage"] #innerly-feedback-widget :is(.ifb-note-title em,.ifb-note>p:not(.ifb-note-title),.ifb-note-foot,.ifb-eyebrow,.ifb-form legend,.ifb-field>span:first-child,.ifb-photo-field>span:first-child,.ifb-photo-field>small,.ifb-privacy,.ifb-delivery,.ifb-character-count){color:#526756}
-html[data-site-theme="sage"] #innerly-feedback-widget .ifb-note .ifb-orbits i{border-color:#8da47e}
-html[data-site-theme="sage"] #innerly-feedback-widget .ifb-note .ifb-orbits i:nth-child(2){border-color:#a5b59b}
-html[data-site-theme="sage"] #innerly-feedback-widget .ifb-note .ifb-orbits i:nth-child(3){border-color:#c77962}
-html[data-site-theme="sage"] #innerly-feedback-widget .ifb-note .ifb-orbits b{color:#718d62}
-html[data-site-theme="sage"] #innerly-feedback-widget .ifb-cover-mind{background:#fffefa;border-color:#c8d4c0}
-html[data-site-theme="sage"] #innerly-feedback-widget .ifb-photo-field input{background:#fffefa;border-color:#c8d4c0;color:#526756}
-html[data-site-theme="sage"] #innerly-feedback-widget .ifb-field :is(input,textarea)::placeholder{color:#6c7b6e;opacity:1}
-html[data-site-theme="sage"] #innerly-feedback-widget .ifb-error{color:#a33428}
 
 html[data-site-theme="sage"] [dir="rtl"] .six-preview-controls #sample-profile{padding:13px 16px 13px 42px;background-position:left 14px center}
 
@@ -501,9 +479,8 @@ html[data-site-theme="sage"] body.mh-home-page .in-new-home .mind-explorer .mind
  html[data-site-theme="sage"] :is(.history-art-orbit,.history-art-back){background:#dfe9ed;border-color:#d2dce0}
  html[data-site-theme="sage"] :is(.history-source button,.history-toolbar button,.report-panel-close,.questions-nav a){background:#fffdf8;border-color:#d0d7d9;color:#434750}
  html[data-site-theme="sage"] :is(.mh-dialog,.report-export-dialog,.analytics-choice){background:#fffdf8;border-color:#d4d9da;color:#242326}
- html[data-site-theme="sage"] :is(.mh-dialog-close,.export-close,#innerly-feedback-widget .ifb-close){background:#eaf0f2;color:#42444c}
- html[data-site-theme="sage"] #innerly-feedback-widget .ifb-cover-front{background:#3a4758}
- html[data-site-theme="sage"] #innerly-feedback-widget .ifb-submit,html[data-site-theme="sage"]:has(link[href^="cloud-account.css"]) button:not(.secondary),html[data-site-theme="sage"]:has(link[href^="admin.css"]) #auth{background:#efb45f;border-color:#dca34e;color:#28231d}
+ html[data-site-theme="sage"] :is(.mh-dialog-close,.export-close){background:#eaf0f2;color:#42444c}
+ html[data-site-theme="sage"]:has(link[href^="cloud-account.css"]) button:not(.secondary),html[data-site-theme="sage"]:has(link[href^="admin.css"]) #auth{background:#efb45f;border-color:#dca34e;color:#28231d}
 }
 /* The same quiet brain texture that closes the v2 homepage. */
 @media screen {
@@ -628,28 +605,6 @@ html[data-site-theme="sage"] body.mh-home-page .in-new-home .mind-explorer .mind
  html[data-site-theme="sage"] .mh-question-stage .mh-form-message{grid-row:4;margin:0}
  html[data-site-theme="sage"] .mh-question-stage .mh-quiz-actions{grid-row:5;margin-top:0}
  @media(max-width:700px){html[data-site-theme="sage"] .mh-question-stage{gap:16px;min-height:0}html[data-site-theme="sage"] .mh-question-stage .mh-question-list{order:1}html[data-site-theme="sage"] .mh-question-stage .mh-flow-help{order:2}html[data-site-theme="sage"] .mh-question-stage .mh-form-message{order:3}html[data-site-theme="sage"] .mh-question-stage .mh-quiz-actions{order:4}.mh-question-art{order:-1}}
-}
-/* Feedback booklet: readable ink on the same light surfaces as the v2 theme. */
-@media screen {
- html[data-site-theme="sage"] #innerly-feedback-widget{color:#242326;font-family:'Red Hat Text',system-ui,sans-serif}
- html[data-site-theme="sage"] #innerly-feedback-widget :is(.ifb-dialog,.ifb-surface,.ifb-paper){background:#fffdf8;color:#242326;border-color:#d4d9da}
- html[data-site-theme="sage"] #innerly-feedback-widget :is(.ifb-note,.ifb-cover-front,.ifb-cover-back){background:#e8eff1;border-color:#ccd7da;color:#343941}
- html[data-site-theme="sage"] #innerly-feedback-widget .ifb-cover-front .ifb-note{background:transparent}
- html[data-site-theme="sage"] #innerly-feedback-widget :is(.ifb-brand,.ifb-note .ifb-note-title,#ifb-title,.ifb-success h3){color:#242326}
- html[data-site-theme="sage"] #innerly-feedback-widget :is(.ifb-note-title em,.ifb-note>p:not(.ifb-note-title),.ifb-note-foot,.ifb-eyebrow,.ifb-form legend,.ifb-field,.ifb-field>span:first-child,.ifb-photo-field>span:first-child,.ifb-photo-field>small,.ifb-privacy,.ifb-delivery,.ifb-character-count,.ifb-testimonial,.ifb-success>p){color:#4c5059}
- html[data-site-theme="sage"] #innerly-feedback-widget .ifb-paper>p{color:#4c5059}
- html[data-site-theme="sage"] #innerly-feedback-widget .ifb-types span{background:#fffdf8;border-color:#c7cfd1;color:#353a42}
- html[data-site-theme="sage"] #innerly-feedback-widget .ifb-types input:checked+span{background:#f7e7c9;border-color:#af813d;color:#3b2d1b}
- html[data-site-theme="sage"] #innerly-feedback-widget .ifb-types label:nth-child(2) input:checked+span{background:#f9e8e6;border-color:#b67971;color:#603c39}
- html[data-site-theme="sage"] #innerly-feedback-widget .ifb-types label:nth-child(3) input:checked+span{background:#e8ecf8;border-color:#7976a8;color:#403e65}
- html[data-site-theme="sage"] #innerly-feedback-widget .ifb-field :is(input,textarea),html[data-site-theme="sage"] #innerly-feedback-widget .ifb-photo-field input{background:#fff;border-color:#bfc9cc;color:#242326}
- html[data-site-theme="sage"] #innerly-feedback-widget .ifb-field :is(input,textarea)::placeholder{color:#62666e;opacity:1}
- html[data-site-theme="sage"] #innerly-feedback-widget .ifb-field [aria-invalid=true]{background:#fff8f6;border-color:#ad6059}
- html[data-site-theme="sage"] #innerly-feedback-widget .ifb-error{color:#a33428}
- html[data-site-theme="sage"] #innerly-feedback-widget :is(.ifb-close,.ifb-another){background:#eaf0f2;border-color:#c8d1d3;color:#30363e}
- html[data-site-theme="sage"] #innerly-feedback-widget .ifb-submit{background:#efb45f;border-color:#c58c39;color:#24201b}
- html[data-site-theme="sage"] #innerly-feedback-widget .ifb-submit:hover{background:#e2a044;color:#24201b}
- html[data-site-theme="sage"] #innerly-feedback-widget :is(button,input,textarea,a):focus-visible,html[data-site-theme="sage"] #innerly-feedback-widget .ifb-types input:focus-visible+span{outline:3px solid #625b9d;outline-offset:3px}
 }
 /* An airy hero and quieter topic controls, keeping the existing thought waves. */
 @media screen {

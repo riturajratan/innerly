@@ -1,3 +1,4 @@
+import {interfaceCopy,localizeCredit} from './interface-copy.mjs';
 import {offerCopy} from './report-offer-copy.mjs';
 import {preferredSiteLanguage,siteCopy,languageHref} from './site-copy.mjs';
 import {secondaryCopy} from './site-secondary-copy.mjs';
@@ -11,6 +12,10 @@ if(language!=='en'){
  document.documentElement.dir=languages.find(item=>item.code===language)?.dir||'ltr';
  const t=siteCopy(language),content=await loadPublicPageMarkup('/pricing',language);
  if(content){document.querySelector('main').innerHTML=content;document.title=document.querySelector('main h1').textContent+' | Know Your Mind';}
+ localizeCredit(document,language);
+ const ui=interfaceCopy(language);
+ document.querySelector('.pricing-footer nav')?.setAttribute('aria-label',ui.footer);
+ document.querySelector('.plans')?.setAttribute('aria-label',ui.pricing);
  const back=document.querySelector('.home-link');if(back)back.textContent=t.home;
  const skip=document.querySelector('.skip');if(skip)skip.textContent=secondaryCopy(language).skip;
  for(const link of document.querySelectorAll('.pricing-header a,.pricing-footer a')){

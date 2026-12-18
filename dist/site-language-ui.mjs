@@ -1,3 +1,4 @@
+import {interfaceCopy,localizeCredit} from './interface-copy.mjs';
 import {offerCopy} from './report-offer-copy.mjs';
 import {secondaryCopy} from './site-secondary-copy.mjs';
 import {narrative} from './site-narrative.mjs';
@@ -11,8 +12,6 @@ function setLabel(node,text,restore){
  if(restore)node.innerHTML=originalLabels.get(node);
  else node.textContent=text;
 }
-const pricingLabels={en:'Pricing',hi:'मूल्य निर्धारण',zh:'价格',es:'Precios',fr:'Tarifs',ar:'الأسعار',bn:'মূল্য তালিকা',pt:'Preços',ru:'Цены',ur:'قیمتیں',id:'Harga',de:'Preise',ja:'料金',mr:'किंमत',te:'ధరలు',tr:'Fiyatlandırma',ta:'விலைகள்',vi:'Giá',ko:'요금',it:'Prezzi'};
-
 const labelsByPath={
  '/how-it-works':'how','/report-preview':'sample','/faq':'faq','/privacy':'privacy','/terms':'terms',
 };
@@ -21,6 +20,13 @@ export function localizeSiteChrome(document,language){
  const t=siteCopy(language),c=secondaryCopy(language),n=narrative(language),footer=document.querySelector('.kym-footer');
  document.documentElement.lang=language;
  document.documentElement.dir=languages.find(item=>item.code===language)?.dir||'ltr';
+ const ui=interfaceCopy(language);
+ localizeCredit(document,language);
+ document.querySelector('.innerly-header nav')?.setAttribute('aria-label',ui.nav);
+ document.querySelectorAll('.innerly-brand,.kym-footer-logo').forEach(link=>link.setAttribute('aria-label','Know Your Mind · '+t.home));
+ const label=document.querySelector('.innerly-header .ih-sr');
+ if(label)label.textContent=t.language;
+ document.querySelector('#mh-dialog')?.setAttribute('aria-label',ui.info);
  if(footer)footer.lang=language;
  for(const link of document.querySelectorAll('.kym-footer a,.innerly-header nav a')){
   const url=new URL(link.href);
@@ -30,7 +36,7 @@ export function localizeSiteChrome(document,language){
   const key=labelsByPath[path]||(path==='/'?(url.searchParams.has('start')?'start':url.searchParams.has('view')?'reports':url.searchParams.has('account')?'account':link.closest('.innerly-header nav')?'home':null):null);
   if(key)setLabel(link,t[key],language==='en');
   if(path==='/refund')setLabel(link,offerCopy(language).refund,language==='en');
-  if(path==='/pricing')setLabel(link,pricingLabels[language]||pricingLabels.en,language==='en');
+  if(path==='/pricing')setLabel(link,ui.pricing,language==='en');
   if(path==='/self-reflection-check-in')setLabel(link,c.reflect,language==='en');
   if(path==='/journaling-prompts-for-overthinking')setLabel(link,c.journal,language==='en');
   if(language!=='en')link.href=languageHref(path+url.search+url.hash,language);
@@ -43,6 +49,7 @@ export function localizeSiteChrome(document,language){
   setLabel(footer.querySelector('.kym-footer-signature'),n.guest,language==='en');
   const groups=footer.querySelectorAll('nav h2');
   [t.guides,t.account,t.privacy].forEach((value,index)=>{setLabel(groups[index],value,language==='en');});
+  footer.querySelectorAll('nav').forEach((nav,i)=>nav.setAttribute('aria-label',groups[i]?.textContent||ui.footer));
   const analytics=footer.querySelector('[data-analytics-preferences]');
   setLabel(analytics,t.analytics,language==='en');
  }
