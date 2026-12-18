@@ -1,3 +1,4 @@
+import {journeyCopy} from './journey-copy.mjs';
 import {checkinPanel,updateCompanion} from './sprout-checkin.mjs';
 import {parseAppRoute,appRoutePath} from './app-routes.mjs';
 import {bindReportExploration} from './report-exploration.mjs?v=reflection-map-4';
@@ -46,6 +47,14 @@ import {createClerkAuth} from './clerk-auth.mjs?v=site-theme-1';
 import {rememberAuthReturn,takeAuthReturn,AUTH_RETURN_STORAGE} from './auth-continuation.mjs?v=auth-1';
 const app=document.querySelector('#app'),dialog=document.querySelector('#mh-dialog');
 const reportDemo=document.body.dataset.reportDemo==='true';
+// Resolve static navigation before pushState can move the page under /report/:id.
+// Keep in-page anchors relative to the currently displayed report.
+for(const link of document.querySelectorAll('.mh-footer a[href^="./"]')){
+ link.href=new URL(link.getAttribute('href'),import.meta.url).href;
+}
+for(const img of document.querySelectorAll('.mh-header img[src^="assets/"],.mh-footer img[src^="assets/"]')){
+ img.src=new URL(img.getAttribute('src'),import.meta.url).href;
+}
 let samplePreset='mixed';
 let preferredLanguage='';try{preferredLanguage=localStorage.getItem(LANGUAGE_STORAGE)||'';}catch{}
 let language=resolveQuestionLanguage({url:new URL(location.href).searchParams.get('lang'),saved:preferredLanguage,browserLanguages:navigator.languages||[],deviceLanguage:navigator.language});
@@ -128,7 +137,7 @@ function render(focus=true){
  document.querySelector('#mh-home').textContent=siteCopy(language).home;document.querySelector('#mh-history').textContent=siteCopy(language).reports;const feedbackLink=document.querySelector('[data-open-feedback]');if(feedbackLink)feedbackLink.textContent=siteCopy(language).feedback;document.querySelector('.mh-footer [data-footer-tagline],.mh-footer>span').textContent=usesLocalizedView(language)?narrative(language).headline:say(language,'A moment for your mind.','कुछ पल, अपने मन के लिए।');document.querySelector('#mh-motion').textContent=secondaryCopy(language)[paused?'resume':'pause'];
  document.body.classList.toggle('mh-in-checkin',view==='quiz');document.body.classList.toggle('mh-home-page',view==='home');
  document.querySelector('#mh-home').setAttribute('aria-current',view==='home'?'page':'false');document.querySelector('#mh-history').setAttribute('aria-current',view==='history'||view==='report'?'page':'false');
- if(view==='home'){app.innerHTML=mentalHomeMarkup({language});bindHomeInteractions(app,language,localizeStartButtons);thoughtWaves=mountThoughtWaves(app.querySelector('[data-thought-waves]'),{pagePaused:paused,strongerStrokes:true});if(answers.some(v=>v!==null)&&!report)app.insertAdjacentHTML('afterbegin',`<div class="mh-resume-banner"><span><strong>${completedCount(answers)} / ${QUESTION_TOTAL}</strong> · ${say(language,'Ready when you are. Continue where you left off.','जब चाहें वहीं से जारी रखें जहाँ छोड़ा था।')}</span><div><button class="mh-secondary" data-action="resume" lang="${language}" dir="${languageDirection(language)}">${qt('Continue test','Continue my check-in','अपना check-in जारी रखें')} →</button><button class="mh-link" data-action="discard" lang="${language}" dir="${languageDirection(language)}">${qt('removeDraft','Remove draft','Draft हटाएँ')}</button></div></div>`);}
+ if(view==='home'){app.innerHTML=mentalHomeMarkup({language});bindHomeInteractions(app,language,localizeStartButtons);thoughtWaves=mountThoughtWaves(app.querySelector('[data-thought-waves]'),{pagePaused:paused,strongerStrokes:true});if(answers.some(v=>v!==null)&&!report)app.insertAdjacentHTML('afterbegin',`<div class="mh-resume-banner"><span><strong>${completedCount(answers)} / ${QUESTION_TOTAL}</strong> · ${usesLocalizedView(language)?qt('completed','Questions completed'):say(language,'Ready when you are. Continue where you left off.','जब चाहें वहीं से जारी रखें जहाँ छोड़ा था।')}</span><div><button class="mh-secondary" data-action="resume" lang="${language}" dir="${languageDirection(language)}">${qt('Continue test','Continue my check-in','अपना check-in जारी रखें')} →</button><button class="mh-link" data-action="discard" lang="${language}" dir="${languageDirection(language)}">${qt('removeDraft','Remove draft','Draft हटाएँ')}</button></div></div>`);}
  if(view==='home'){
   mountTestimonials(app,language);
   stopCommunityStats=mountCommunityStats(app,language);
@@ -244,7 +253,16 @@ function nextQuizQuestion(i){
 function persistDraft(){
  checkinSync.update(answers,answerLanguage,questionnaireVersion);draftEnabled=true;draftSynced=checkinSync.locallySaved;return draftSynced;
 }
-function draftStatus(){const el=app.querySelector('#mh-draft-status');if(el){el.textContent=syncStatus||'Your progress saves automatically.';if(syncStatus.includes('another tab')){const b=document.createElement('button');b.textContent='Keep this draft';b.onclick=()=>checkinSync.keepCurrent().catch(()=>{});el.append(' ',b);}}}
+function statusLabel(status){
+ if(language==='en')return status;
+ const copy=journeyCopy(language);
+ if(status==='Progress kept here. Sign in to sync across devices.')return qt('saved','Saved in this browser','इस ब्राउज़र में सेव किया गया');
+ if(status==='Could not save on this device. Keep this page open.')return qt('saveFailed',status,'सेव नहीं हुआ। यह पेज खुला रखें।');
+ if(['Saving…','Saving your report…','Saving your report to your account…'].includes(status))return copy.saving;
+ if(status==='Saved to your account'||status==='Saved to your account.')return copy.saved;
+ return status;
+}
+function draftStatus(){const el=app.querySelector('#mh-draft-status');if(el){el.textContent=statusLabel(syncStatus)||(language==='en'?'Your progress saves automatically.':narrative(language).saved);if(syncStatus.includes('another tab')){const b=document.createElement('button');b.textContent='Keep this draft';b.onclick=()=>checkinSync.keepCurrent().catch(()=>{});el.append(' ',b);}}}
 function takeBreak(){cancelGuide();persistDraft();view='home';render();}
 function discardDraft(){
  cancelGuide();showDialog(`<h2>${say(language,'Remove this unfinished check-in?','यह अधूरा check-in हटाएँ?')}</h2><p>${say(language,'This removes your unfinished check-in from this browser and, when signed in, your account. Your completed saved reports stay as they are.','इस पेज और browser से अधूरा draft हटेगा। पूरी की गई सेव reports रहेंगी।')}</p><button class="mh-primary" id="mh-discard-confirm">${qt('removeDraft','Remove draft','Draft हटाएँ')}</button>`);
@@ -357,9 +375,10 @@ async function resumePlanAfterSignIn(){
 function renderCloudBanner(){
  app.querySelector('.cloud-report-banner')?.remove();
  if(reportDemo||view!=='report'||!report||!isWorkbookVersion(report.version))return;
- const text=cloudStatus||(report.cloudId?'Saved to your account. Available when you sign in on another device.':autoSaveEnabled()?'This report is not saved to your account yet.':'Sign in to save your report and see it on any device.');
+ const copy=journeyCopy(language),t=siteCopy(language);
+ const text=statusLabel(cloudStatus)||(language!=='en'?(report.cloudId?copy.saved:autoSaveEnabled()?narrative(language).saved:copy.signIn):report.cloudId?'Saved to your account. Available when you sign in on another device.':autoSaveEnabled()?'This report is not saved to your account yet.':'Sign in to save your report and see it on any device.');
  const afterSummary=!cloudStatus&&app.querySelector('[data-free-summary]');
- app.insertAdjacentHTML(afterSummary?'beforeend':'afterbegin',`<aside class="cloud-report-banner"><p role="status">${esc(text)}</p>${report.cloudId?'<button data-cloud-action="history">My reports &amp; comparison</button>':autoSaveEnabled()&&checkinSync.isPending(report.id)?(/^Saving/.test(cloudStatus)?'':'<button data-cloud-action="retry-sync">Retry sync</button>'):`<button data-cloud-save="current" ${cloudSaving?'disabled':''}>${cloudSaving?'Saving…':autoSaveEnabled()?'Save to account':'Sign in to save'}</button>`}</aside>`);
+ app.insertAdjacentHTML(afterSummary?'beforeend':'afterbegin',`<aside class="cloud-report-banner"><p role="status">${esc(text)}</p>${report.cloudId?`<button data-cloud-action="history">${language==='en'?'My reports &amp; comparison':esc(t.reports+' · '+t.compare)}</button>`:autoSaveEnabled()&&checkinSync.isPending(report.id)?(/^Saving/.test(cloudStatus)?'':'<button data-cloud-action="retry-sync">Retry sync</button>'):`<button data-cloud-save="current" ${cloudSaving?'disabled':''}>${cloudSaving?esc(copy.saving):language!=='en'?esc(autoSaveEnabled()?t.save:t.signIn):autoSaveEnabled()?'Save to account':'Sign in to save'}</button>`}</aside>`);
 }
 async function saveAccountReport(target){
  if(cloudSaving)throw new Error('A report is still saving. Please wait for it to finish.');const owner=accountReports.state.userId;

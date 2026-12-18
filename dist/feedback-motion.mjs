@@ -1,3 +1,4 @@
+export const feedbackMark=new URL('./assets/innerly-mark.svg?v=5',import.meta.url).href;
 // A thought becomes a cover, then opens into a two-page feedback note.
 export function createFeedbackMotion({dialog,launcher,surface,energy}){
  const reduce=matchMedia('(prefers-reduced-motion: reduce)'),abort=new AbortController();
@@ -23,7 +24,7 @@ export function createFeedbackMotion({dialog,launcher,surface,energy}){
   energy.innerHTML=`<g fill="none">${colors.map((color,i)=>{
    const d=`M${o.x} ${o.y-6} C${control1.x-i*12} ${control1.y-i*6},${control2.x} ${control2.y+i*22},${target.x} ${target.y}`;
    return `<path class="ifb-energy-trail" d="${d}" stroke="${color}" stroke-width="1"/><path class="ifb-energy-path" pathLength="1" d="${d}" stroke="${color}" stroke-width="1.7"/>`;
-  }).join('')}</g><g transform="translate(${o.x} ${o.y})"><g class="ifb-rising-thoughts" fill="none">${colors.map((color,i)=>`<ellipse rx="34" ry="16" transform="rotate(${i*60-35})" stroke="${color}" stroke-width="1.1"/>`).join('')}</g></g><g class="ifb-energy-source" transform="translate(${o.x} ${o.y})"><circle r="23" fill="#f3f8ff"/><image href="assets/innerly-mark.svg?v=5" x="-19" y="-19" width="38" height="38"/></g>`;
+  }).join('')}</g><g transform="translate(${o.x} ${o.y})"><g class="ifb-rising-thoughts" fill="none">${colors.map((color,i)=>`<ellipse rx="34" ry="16" transform="rotate(${i*60-35})" stroke="${color}" stroke-width="1.1"/>`).join('')}</g></g><g class="ifb-energy-source" transform="translate(${o.x} ${o.y})"><circle r="23" fill="#f3f8ff"/><image href="${feedbackMark}" x="-19" y="-19" width="38" height="38"/></g>`;
   energy.querySelectorAll('.ifb-energy-trail').forEach(path=>animations.push(path.animate([
    {opacity:0},{opacity:.2,offset:.18},{opacity:.2,offset:.72},{opacity:0}
   ],{duration:duration*.64,easing:'linear',fill:'both'})));
@@ -59,7 +60,7 @@ export function createFeedbackMotion({dialog,launcher,surface,energy}){
   Object.assign(thought.style,{width:`${width}px`,height:`${height}px`,left:`${spine}px`,top:'0'});
   const front=document.createElement('div');front.className='ifb-cover-front';
   front.append(note.cloneNode(true));
-  const emblem=document.createElement('img');emblem.className='ifb-cover-mind';emblem.src='assets/innerly-mark.svg?v=5';emblem.alt='';
+  const emblem=document.createElement('img');emblem.className='ifb-cover-mind';emblem.src=feedbackMark;emblem.alt='';
   front.querySelector('.ifb-orbits').append(emblem);
   thought.append(front);
   if(!mobile){const back=document.createElement('div');back.className='ifb-cover-back';back.append(note.cloneNode(true));thought.append(back);}

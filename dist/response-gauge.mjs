@@ -1,3 +1,4 @@
+import {siteCopy} from './site-copy.mjs';
 const escapeHTML=value=>String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 
 // A count of the existing supportive-answer group, never a new wellbeing score.
@@ -14,9 +15,11 @@ export function responseGaugeMarkup(counts,language='en',{sample=false}={}){
  const color=`rgb(${channels.join(',')})`,ink=`rgb(${channels.map(channel=>Math.round(channel*.62)).join(',')})`;
  const gradientId=`rg-spectrum-${sample?'sample':'personal'}-${language==='hi'?'hi':'en'}-${support}`;
  const point=(degrees,radius)=>`${(160+radius*Math.cos(degrees*Math.PI/180)).toFixed(2)},${(150+radius*Math.sin(degrees*Math.PI/180)).toFixed(2)}`;
- const label=t(`${support} of 36 answers show strengths. ${focus} show room to grow; ${varies} are Sometimes.`,`${36} में से ${support} जवाब मजबूतियाँ दिखाते हैं। ${focus} में बेहतरी की गुंजाइश; ${varies} कभी-कभी हैं।`);
- return `<figure class="response-gauge" data-strength-count="${support}" style="--gauge-color:${color};--gauge-ink:${ink}" role="img" aria-label="${escapeHTML((sample?t('Fictional sample. ','काल्पनिक उदाहरण। '):'')+label)}">
-  <div class="rg-kicker">${t('STRENGTHS IN YOUR ANSWERS','आपके जवाबों में मजबूतियाँ')}</div>
+ const local=!['en','hi'].includes(language),ui=siteCopy(language);
+ const number=new Intl.NumberFormat(language);
+ const label=local?[[ui.strengths,support],[ui.growth,focus],[ui.sometimes,varies]].map(([name,value])=>name+' '+number.format(value)).join(' · '):t(`${support} of 36 answers show strengths. ${focus} show room to grow; ${varies} are Sometimes.`,`${36} में से ${support} जवाब मजबूतियाँ दिखाते हैं। ${focus} में बेहतरी की गुंजाइश; ${varies} कभी-कभी हैं।`);
+ return `<figure class="response-gauge" data-strength-count="${support}" style="--gauge-color:${color};--gauge-ink:${ink}" role="img" aria-label="${escapeHTML((sample?(local?ui.sample+' · ':t('Fictional sample. ','काल्पनिक उदाहरण। ')):'')+label)}">
+  <div class="rg-kicker">${local?escapeHTML(ui.history):t('STRENGTHS IN YOUR ANSWERS','आपके जवाबों में मजबूतियाँ')}</div>
   <svg viewBox="0 0 320 180" aria-hidden="true" focusable="false">
    <defs><linearGradient id="${gradientId}" gradientUnits="userSpaceOnUse" x1="40" y1="150" x2="280" y2="150">${stops.map((channels,i)=>`<stop offset="${offsets[i]}" stop-color="rgb(${channels.join(',')})"/>`).join('')}</linearGradient></defs>
    <path class="rg-track" d="M40 150 A120 120 0 0 1 280 150"/>
@@ -26,6 +29,6 @@ export function responseGaugeMarkup(counts,language='en',{sample=false}={}){
    <g class="rg-needle" transform="rotate(${angle} 160 150)"><path d="M148 144 L252 150 L148 156 Z"/></g>
    <circle class="rg-hub" cx="160" cy="150" r="11"/><circle class="rg-hub-center" cx="160" cy="150" r="4"/>
   </svg>
-  <figcaption><strong>${support}<span> / 36</span></strong><span>${t('answers show strengths','जवाब मजबूतियाँ दिखाते हैं')}</span></figcaption>
+  <figcaption><strong>${number.format(support)}<span> / ${number.format(36)}</span></strong><span>${local?escapeHTML(ui.strengths):t('answers show strengths','जवाब मजबूतियाँ दिखाते हैं')}</span></figcaption>
  </figure>`;
 }

@@ -1,6 +1,6 @@
 import {siteCopy} from './site-copy.mjs';
 import {interactions} from './locale-interaction.mjs';
-import {createFeedbackMotion} from './feedback-motion.mjs?v=4';
+import {createFeedbackMotion,feedbackMark} from './feedback-motion.mjs?v=5';
 import {extendedText as say,loadExtendedCopy} from './extended-copy.mjs';
 const attribute=value=>value.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 export const FEEDBACK_STORAGE='innerly.feedback.pending.v1';
@@ -22,10 +22,10 @@ export function saveFeedback(storage,entry){
 }
 export function feedbackMarkup(l='en'){
  const t=siteCopy(l),c=interactions(l);
- return `<button class="ifb-launcher" type="button" aria-label="${t.feedback}" aria-haspopup="dialog" aria-controls="innerly-feedback" aria-expanded="false"><span class="ifb-mind"><img src="assets/innerly-mark.svg?v=5" width="38" height="38" alt=""><svg class="ifb-idle-waves" viewBox="0 0 64 48" fill="none" aria-hidden="true"><path d="M31 18C43 22 46 6 61 9M31 18C43 27 50 12 63 18M31 18C21 10 13 14 2 7M31 18C20 17 15 27 2 22"/></svg></span><span>${say(l,'Feedback','आपकी राय')}</span></button>
+ return `<button class="ifb-launcher" type="button" aria-label="${t.feedback}" aria-haspopup="dialog" aria-controls="innerly-feedback" aria-expanded="false"><span class="ifb-mind"><img src="${feedbackMark}" width="38" height="38" alt=""><svg class="ifb-idle-waves" viewBox="0 0 64 48" fill="none" aria-hidden="true"><path d="M31 18C43 22 46 6 61 9M31 18C43 27 50 12 63 18M31 18C21 10 13 14 2 7M31 18C20 17 15 27 2 22"/></svg></span><span>${say(l,'Feedback','आपकी राय')}</span></button>
  <dialog class="ifb-dialog" id="innerly-feedback" lang="${l}" dir="${l==='ar'||l==='ur'?'rtl':'ltr'}" aria-labelledby="ifb-title" aria-describedby="ifb-description">
   <button type="button" class="ifb-close" aria-label="${t.close}">×</button><svg class="ifb-energy" aria-hidden="true" focusable="false" hidden></svg><div class="ifb-surface"><div class="ifb-book">
-   <aside class="ifb-note"><span class="ifb-brand"><img src="assets/innerly-mark.svg?v=5" alt="" width="33" height="33">Know Your Mind</span><p class="ifb-note-title">${say(l,'A little feedback.<br><em>A better Know Your Mind.</em>','आपकी थोड़ी-सी राय।<br><em>एक बेहतर Know Your Mind।</em>')}</p><div class="ifb-orbits" aria-hidden="true"><i></i><i></i><i></i><b>✦</b></div><p>${say(l,'You help shape this space.<br>We’re listening.','इस जगह को बेहतर बनाने में<br>आपकी बात मायने रखती है।')}</p><span class="ifb-note-foot">${say(l,'MADE TO GROW WITH YOU','आपके साथ बेहतर होता हुआ')}</span></aside>
+   <aside class="ifb-note"><span class="ifb-brand"><img src="${feedbackMark}" alt="" width="33" height="33">Know Your Mind</span><p class="ifb-note-title">${say(l,'A little feedback.<br><em>A better Know Your Mind.</em>','आपकी थोड़ी-सी राय।<br><em>एक बेहतर Know Your Mind।</em>')}</p><div class="ifb-orbits" aria-hidden="true"><i></i><i></i><i></i><b>✦</b></div><p>${say(l,'You help shape this space.<br>We’re listening.','इस जगह को बेहतर बनाने में<br>आपकी बात मायने रखती है।')}</p><span class="ifb-note-foot">${say(l,'MADE TO GROW WITH YOU','आपके साथ बेहतर होता हुआ')}</span></aside>
    <div class="ifb-paper">
     <span class="ifb-eyebrow">${say(l,'A NOTE TO KNOW YOUR MIND','KNOW YOUR MIND के नाम एक नोट')}</span><h2 id="ifb-title">${say(l,'What’s on your mind?','क्या कहना चाहेंगे?')}</h2><p id="ifb-description">${say(l,'An idea, a little love, or something we can improve.','कोई सुझाव, कुछ अच्छा लगा हो, या कुछ बेहतर हो सकता हो।')}</p>
     <form class="ifb-form" novalidate><fieldset><legend>${say(l,'I’d like to share…','मैं साझा करना चाहूँगा/चाहूँगी…')}</legend><div class="ifb-types">${[['idea','✦','An idea','एक सुझाव'],['problem','↗','An issue','एक समस्या'],['love','♡','Some love','कुछ अच्छा लगा']].map(([value,symbol,en,hi])=>`<label><input type="radio" name="feedback-kind" value="${value}"${value==='idea'?' checked':''}><span><b aria-hidden="true">${symbol}</b>${say(l,en,hi)}</span></label>`).join('')}</div></fieldset>

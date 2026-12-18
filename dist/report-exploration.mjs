@@ -1,3 +1,5 @@
+import {journeyCopy} from './journey-copy.mjs';
+import {responseState} from './mental-language.mjs';
 import {consolidatedReportMarkup,fillAreaGuidance} from './six-area-report.mjs?v=reflection-map-5';
 import {reportSnapshot} from './report-concept-view.mjs';
 import {siteCopy} from './site-copy.mjs';
@@ -6,9 +8,9 @@ export function exploreReportAnswer(answers,index,value,language='en'){
  if(!Number.isInteger(index)||index<0||index>=36||!Number.isInteger(value)||value<0||value>4)throw new Error('Invalid question response.');
  const next=answers.slice();next[index]=value;
  const before=reportSnapshot(answers,language,{allowSkips:true}),after=reportSnapshot(next,language,{allowSkips:true});
- const labels=siteCopy(language),names={support:labels.strengths,focus:labels.growth,varies:labels.sometimes,unanswered:language==='hi'?'जवाब नहीं दिया':'Not answered'};
+ const labels=siteCopy(language),names={support:labels.strengths,focus:labels.growth,varies:labels.sometimes,unanswered:language==='en'?'Not answered':language==='hi'?'जवाब नहीं दिया':responseState(language,false)};
  const oldGroup=before.items[index].category,newGroup=after.items[index].category;
- const message=language==='hi'
+ const message=!['en','hi'].includes(language)?`Q${String(index+1).padStart(2,'0')} · ${names[oldGroup]} ${journeyCopy(language).arrow} ${names[newGroup]}`:language==='hi'
   ?`Q${String(index+1).padStart(2,'0')}: ${names[oldGroup]} → ${names[newGroup]}। ${oldGroup===newGroup?'आवृत्ति बदली; सारांश की गिनती समान है।':'सारांश की गिनती और इस पहलू का विवरण फिर से तैयार हुआ।'}`
   :`Q${String(index+1).padStart(2,'0')}: ${names[oldGroup]} → ${names[newGroup]}. ${oldGroup===newGroup?'Frequency updated; summary counts are unchanged.':'Summary counts and this area’s reading were recalculated.'}`;
  return {answers:next,before,after,message};
@@ -80,7 +82,7 @@ export function bindReportExploration(root){
   const areaName=container.querySelector('[data-report-area][aria-pressed="true"]')?.dataset.areaName;
   const title=container.querySelector('[data-question-panel-title]');
   const count=new Intl.NumberFormat(language).format(indices.length);
-  const label=areaName||groups[selection]||(hi?'संबंधित सवाल':'Related questions');
+  const label=areaName||groups[selection]||(language==='en'?'Related questions':hi?'संबंधित सवाल':labels.questions);
   title.textContent=indices.length===1&&areaName
    ? label+' · '+container.querySelector('[data-source-index]:not([hidden]) .report-question-number').textContent
    : label+' · '+count;
@@ -99,7 +101,7 @@ export function bindReportExploration(root){
   notice.textContent=notice.dataset.initialText;
   if(moved){
    title.textContent=label;
-   notice.textContent=hi
+   notice.textContent=!['en','hi'].includes(language)?journeyCopy(language).refresh:hi
     ? 'मूल चयन में बदलाव दिख रहे हैं। नई सूची के लिए समूह फिर चुनें।'
     : 'You’re editing the original selection. Select the group again to see its updated list.';
   }
@@ -184,7 +186,7 @@ export function bindReportExploration(root){
   const source=event.target.closest('[data-source-question]');
   if(source){const container=source.closest('[data-consolidated-report]');if(container){event.preventDefault();const index=Number(source.dataset.sourceQuestion);showQuestions(container,[index],{selection:`area-${Math.floor(index/6)}`,focusIndex:index});}return;}
   const reset=event.target.closest('[data-report-reset]');
-  if(reset){const container=reset.closest('[data-consolidated-report]');replace(container,JSON.parse(container.dataset.reportOriginal),container.dataset.reportLanguage==='hi'?'मूल जवाब वापस आ गए।':'Original answers restored.');}
+  if(reset){const container=reset.closest('[data-consolidated-report]');replace(container,JSON.parse(container.dataset.reportOriginal),container.dataset.reportLanguage==='hi'?'मूल जवाब वापस आ गए।':container.dataset.reportLanguage==='en'?'Original answers restored.':journeyCopy(container.dataset.reportLanguage).original);}
  });
  root.addEventListener('change',event=>{
   if(event.target.matches('.story-practice input')){
