@@ -40,8 +40,6 @@ body:has(#innerly-feedback-widget){padding-bottom:76px}
 .ifb-launcher:hover .ifb-idle-waves{stroke:#618fb6}
 .kym-testimonial-avatar{overflow:hidden}.kym-testimonial-avatar img{width:100%;height:100%;object-fit:cover;border-radius:inherit}
 
-.kym-footer .kym-quiz-feedback{display:none}
-
 /* Feedback dialog */
 html:has(#innerly-feedback[open]){overflow:hidden}
 #innerly-feedback-widget{font-family:'Red Hat Text','DM Sans',system-ui,sans-serif}

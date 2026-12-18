@@ -1,4 +1,5 @@
 import {test} from 'node:test';
+import {siteFooterMarkup} from '../scripts/site-footer.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync,readdirSync} from 'node:fs';
 import {feedbackMarkup,validateFeedback,saveFeedback,FEEDBACK_STORAGE} from '../dist/feedback.mjs';
@@ -37,4 +38,12 @@ test('feedback has a mind trigger, labelled fields and an honest server submissi
   assert.match(html,/Submit feedback|राय भेजें/);assert.match(html,/has reached our team|टीम तक पहुँच गई/);
   assert.doesNotMatch(html,/mailto:|Open email draft|ifb-fold/);
  }
+});
+
+test('the floating launcher is the only feedback control on check-in pages',()=>{
+ const html=siteFooterMarkup({app:true})+feedbackMarkup();
+ assert.equal((html.match(/aria-controls="innerly-feedback"/g)||[]).length,1);
+ assert.doesNotMatch(siteFooterMarkup({app:true}),/data-open-feedback/);
+ assert.match(html,/class="ifb-chat"/);
+ assert.match(html,/id="mh-motion"/);
 });
