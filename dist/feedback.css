@@ -7,9 +7,27 @@
 #innerly-feedback-widget .ifb-launcher:hover{box-shadow:0 9px 25px #25487530}
 .ifb-mind{display:grid;place-items:center;width:38px;height:38px;flex-shrink:0}
 .ifb-mind img{display:block;width:38px;height:38px}
-@media(max-width:600px){
- #innerly-feedback-widget .ifb-launcher{right:16px;bottom:max(16px,env(safe-area-inset-bottom));width:56px;height:56px;min-height:56px;padding:8px;justify-content:center}
- .ifb-launcher>span:not(.ifb-mind){display:none}
+#innerly-feedback-widget .ifb-chat{display:none}
+#innerly-feedback-widget .ifb-launcher:focus-visible{outline:3px solid #675aa7;outline-offset:3px}
+@media screen and (max-width:760px){
+ #innerly-feedback-widget .ifb-launcher{
+  right:max(10px,env(safe-area-inset-right));
+  bottom:max(14px,env(safe-area-inset-bottom));
+  width:48px;height:48px;min-height:48px;padding:0;justify-content:center;
+  border:2px solid #fffefa;border-radius:50%;background:#165e4b;color:#fffefa;
+  box-shadow:0 3px 12px #173e3838;
+ }
+ #innerly-feedback-widget .ifb-launcher>span{display:none}
+ #innerly-feedback-widget .ifb-chat{display:block}
+ /* Leave a clear tap target for Next and the summary navigation. */
+ .mh-in-checkin .mh-quiz-actions{padding-right:44px}
+ .report-snapshot .snapshot-turn{padding-right:24px}
+ html{scroll-padding-bottom:calc(62px + max(14px,env(safe-area-inset-bottom)))}
+}
+@media screen and (max-width:700px) and (max-height:740px){
+ .mh-in-checkin .mh-flow-help{padding-right:44px}
+ .mh-in-checkin .mh-reflection-options label:last-child{margin-right:44px}
+ .mind-wave-stage .sprout-invite[data-meet-sprout]{max-width:calc(100% - 44px);margin-right:44px}
 }
 @media print{#innerly-feedback-widget{display:none!important}}
 
@@ -23,17 +41,6 @@ body:has(#innerly-feedback-widget){padding-bottom:76px}
 .kym-testimonial-avatar{overflow:hidden}.kym-testimonial-avatar img{width:100%;height:100%;object-fit:cover;border-radius:inherit}
 
 .kym-footer .kym-quiz-feedback{display:none}
-@media(max-width:760px){
- .mh-in-checkin #innerly-feedback-widget .ifb-launcher{display:none}
- body.mh-in-checkin:has(#innerly-feedback-widget){padding-bottom:0}
- .mh-in-checkin .kym-footer .kym-quiz-feedback{display:inline-block}
-}
-
-/* Keep feedback reachable without covering topic labels or report controls. */
-@media screen and (max-width:760px){
- body:has(#six-areas,[data-meet-sprout],[data-free-summary]) #innerly-feedback-widget .ifb-launcher{position:static;width:fit-content;padding-inline:10px 18px;margin:18px auto}
- body:has(#six-areas,[data-meet-sprout],[data-free-summary]) #innerly-feedback-widget .ifb-launcher>span:not(.ifb-mind){display:inline}
-}
 
 /* Feedback dialog */
 html:has(#innerly-feedback[open]){overflow:hidden}

@@ -88,7 +88,7 @@ html[data-site-theme="sage"] :is(.analytics-choice button,.cloud-report-banner b
 html[data-site-theme="sage"]:has(link[href^="cloud-account.css"]) :is(section,article),html[data-site-theme="sage"]:has(link[href^="admin.css"]) :is(article,.notice){background:var(--palette-surface);border-color:var(--palette-line)}
 html[data-site-theme="sage"]:has(link[href^="cloud-account.css"]) button:not(.secondary),html[data-site-theme="sage"]:has(link[href^="admin.css"]) #auth{background:var(--palette-accent);color:#fff;border-color:#a84130}
 html[data-site-theme="sage"]:has(link[href^="cloud-account.css"]) button.secondary{background:#e7ede3;color:#3f6046}
-html[data-site-theme="sage"] #innerly-feedback-widget .ifb-launcher{background:var(--palette-surface);border-color:#d5dfcd;color:var(--palette-ink)}
+@media(min-width:761px){html[data-site-theme="sage"] #innerly-feedback-widget .ifb-launcher{background:var(--palette-surface);border-color:#d5dfcd;color:var(--palette-ink)}}
 @media print{html[data-site-theme="sage"],html[data-site-theme="sage"] body{background:#fff}html[data-site-theme="sage"] .export-paper{background:#fff}}
 
 /* Shared site palette and homepage components: warm paper, forest ink, sage surfaces and one action accent.
@@ -664,8 +664,6 @@ html[data-site-theme="sage"] body.mh-home-page .in-hero-quick-start .in-privacy-
 /* The activity figure already has a card; avoid a second overlay on phones. */
 @media(max-width:600px){
  .kym-activity-notice{display:none!important}
- #innerly-feedback-widget .ifb-launcher{right:10px;bottom:max(10px,env(safe-area-inset-bottom));width:48px;height:48px;min-height:48px;padding:5px;box-shadow:0 4px 14px #253d4b20}
- html{scroll-padding-bottom:72px}
 }
 /* Fade the opening backdrop independently so the travelling mark stays visible. */
 .home-opening{background:transparent;transition:opacity .3s ease}
@@ -890,4 +888,9 @@ html[data-site-theme="sage"] .history-welcome-benefits :is(h2,p){font-family:'Re
  html[data-site-theme="sage"] body.mh-home-page .in-hero-copy .in-hero-quick-start .in-hero-cta-row .mh-primary{padding-inline:12px;gap:6px;font-size:15px;min-height:50px}
  html[data-site-theme="sage"] body.mh-home-page .in-hero-quick-start p{font-size:13px;text-wrap:balance}
  .mind-wave-stage .sprout-invite>svg{width:68px}
+}
+
+/* Leave the mobile feedback button accessible below the privacy notice. */
+@media screen and (max-width:760px){
+ html[data-site-theme] .analytics-choice{bottom:calc(62px + max(14px,env(safe-area-inset-bottom)))}
 }

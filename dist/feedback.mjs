@@ -1,7 +1,7 @@
 import {siteCopy} from './site-copy.mjs';
 import {interactions} from './locale-interaction.mjs';
 import {icon,sproutMail} from './feedback-art.mjs';
-import {createFeedbackMotion,feedbackMark} from './feedback-motion.mjs?v=7';
+import {createFeedbackMotion,feedbackMark} from './feedback-motion.mjs?v=8';
 import {extendedText as say,loadExtendedCopy} from './extended-copy.mjs';
 const attribute=value=>value.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 export const FEEDBACK_STORAGE='innerly.feedback.pending.v1';
@@ -23,7 +23,10 @@ export function saveFeedback(storage,entry){
 }
 export function feedbackMarkup(l='en'){
  const t=siteCopy(l),c=interactions(l);
- return `<button class="ifb-launcher" type="button" aria-label="${t.feedback}" aria-haspopup="dialog" aria-controls="innerly-feedback" aria-expanded="false"><span class="ifb-mind"><img src="${feedbackMark}" width="38" height="38" alt=""><svg class="ifb-idle-waves" viewBox="0 0 64 48" fill="none" aria-hidden="true"><path d="M31 18C43 22 46 6 61 9M31 18C43 27 50 12 63 18M31 18C21 10 13 14 2 7M31 18C20 17 15 27 2 22"/></svg></span><span>${t.feedback}</span></button>
+ return `<button class="ifb-launcher" type="button" aria-label="${t.feedback}" title="${t.feedback}" aria-haspopup="dialog" aria-controls="innerly-feedback" aria-expanded="false"><svg class="ifb-chat" width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+  <path d="M14 3C7.3 3 2.5 7.3 2.5 13c0 3.1 1.6 6 4.3 7.9L6 25l6-2.3 2 .2c6.7 0 11.5-4.3 11.5-9.9S20.7 3 14 3Z" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/>
+  <path d="M8.5 13h.1m5.4 0h.1m5.4 0h.1" stroke="#ffda78" stroke-width="3.2" stroke-linecap="round"/>
+ </svg><span class="ifb-mind"><img src="${feedbackMark}" width="38" height="38" alt=""><svg class="ifb-idle-waves" viewBox="0 0 64 48" fill="none" aria-hidden="true"><path d="M31 18C43 22 46 6 61 9M31 18C43 27 50 12 63 18M31 18C21 10 13 14 2 7M31 18C20 17 15 27 2 22"/></svg></span><span>${t.feedback}</span></button>
  <dialog autofocus class="ifb-dialog" id="innerly-feedback" lang="${l}" dir="${l==='ar'||l==='ur'?'rtl':'ltr'}" aria-labelledby="ifb-title" aria-describedby="ifb-description">
   <div class="ifb-surface">
    <div class="ifb-heading">
@@ -55,7 +58,7 @@ export function feedbackMarkup(l='en'){
 }
 export async function mountFeedback(){
  if(document.querySelector('#innerly-feedback-widget'))return;
- const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('./feedback.css?v=10',import.meta.url).href;document.head.append(css);
+ const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('./feedback.css?v=11',import.meta.url).href;document.head.append(css);
  const root=document.createElement('div');root.id='innerly-feedback-widget';document.body.append(root);
  let locale,launcher,dialog,form,motion,returnFocus,submitted=false,pendingSubmission=null,sending=false;
  function render(l=document.documentElement.lang||'en'){

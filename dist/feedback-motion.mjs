@@ -2,7 +2,8 @@ export const feedbackMark=new URL('./assets/innerly-mark.svg?v=5',import.meta.ur
 
 // Draw the curl in local coordinates so it can start at either feedback button.
 function thoughtTrail(trigger,box){
- const start=(trigger.querySelector('.ifb-mind')||trigger).getBoundingClientRect();
+ const mark=trigger.querySelector('.ifb-mind');
+ const start=(mark?.getClientRects().length?mark:trigger).getBoundingClientRect();
  const x=Math.min(innerWidth-26,Math.max(26,start.left+start.width/2));
  const y=Math.min(innerHeight-26,Math.max(26,start.top+start.height/2));
  const dx=box.left+box.width/2-x,dy=box.top+box.height/2-y;
