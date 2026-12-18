@@ -1,3 +1,4 @@
+import {languageHref} from './site-copy.mjs';
 import {accessCopy} from './report-access-copy.mjs';
 import {offerCopy} from './report-offer-copy.mjs';
 import {offerScenes} from './sprout-offer.mjs';
@@ -34,7 +35,7 @@ export function purchaseOptions(reportId,language='en',intent='view',createdAt,r
   <span>${esc(label)}</span><bdi>${price}</bdi><small>${esc(i===0?offer.once:offer.all)}</small><i aria-hidden="true">→</i>
  </a>`).join('')}</div>
  <footer>${scope&&date?`<p>${esc(scope)}</p>`:''}<p>${esc(offer.terms)}</p>
- <div><a href="/refund">${esc(offer.refund)}</a> · <a href="https://paddle.net/" target="_blank" rel="noopener noreferrer">${esc(offer.manage)}</a></div></footer>
+ <div><a href="${languageHref('/refund',language)}">${esc(offer.refund)}</a> · <a href="https://paddle.net/" target="_blank" rel="noopener noreferrer">${esc(offer.manage)}</a></div></footer>
  </section>`;
 }
 

@@ -47,7 +47,7 @@ test('worker serves all supported translated homepage URLs while preserving priv
 
 
 test('public language variants have reciprocal alternates, canonical URLs and sitemap entries',async()=>{
- const paths=['faq','how-it-works','report-preview','privacy','terms','self-reflection-check-in','journaling-prompts-for-overthinking'];
+ const paths=['faq','how-it-works','report-preview','privacy','terms','refund','self-reflection-check-in','journaling-prompts-for-overthinking'];
  const sitemap=await readFile(new URL('../dist/sitemap.xml',import.meta.url),'utf8');
  for(const path of paths)for(const {code,dir} of languages){
   const url=`${base}${path}${code==='en'?'':`?lang=${code}`}`;
@@ -56,13 +56,14 @@ test('public language variants have reciprocal alternates, canonical URLs and si
   assert.ok(html.includes(`<html lang="${code}"`),file);
   if(code!=='en')assert.ok(html.includes(`dir="${dir}"`),file);
   assert.ok(html.includes(`<link rel="canonical" href="${url}">`),file);
-  assert.equal((html.match(/\bhreflang=/g)||[]).length,languages.length+1,`${file}: duplicate alternates`);
+  const head=html.split('</head>')[0];
+  assert.equal((head.match(/\bhreflang=/g)||[]).length,languages.length+1,`${file}: duplicate alternates`);
   assert.ok(sitemap.includes(`<loc>${url}</loc>`),file);
   for(const other of languages){
    const alternate=`${base}${path}${other.code==='en'?'':`?lang=${other.code}`}`;
-   assert.ok(html.includes(`hreflang="${other.code}" href="${alternate}"`),`${file}: ${other.code}`);
+   assert.ok(head.includes(`hreflang="${other.code}" href="${alternate}"`),`${file}: ${other.code}`);
   }
-  assert.ok(html.includes(`hreflang="x-default" href="${base}${path}"`),file);
+  assert.ok(head.includes(`hreflang="x-default" href="${base}${path}"`),file);
  }
 });
 
@@ -87,7 +88,7 @@ test('full translated guides retain every source section and work before JavaScr
 });
 
 test('every translated public page retains the original sections and links',async()=>{
- const pages=['faq','how-it-works','pricing','privacy','terms'];
+ const pages=['faq','how-it-works','pricing','privacy','terms','refund'];
  for(const page of pages){
   const source=await readFile(new URL(`../dist/${page}.html`,import.meta.url),'utf8');
   const sourceMain=source.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)[1];
@@ -99,7 +100,7 @@ test('every translated public page retains the original sections and links',asyn
    assert.ok(html.includes(`<html lang="${code}"`),`${page} ${code}`);
    for(const tag of ['section','details','summary','h1','h2','h3','li','strong'])
     assert.equal(count(main,tag),count(sourceMain,tag),`${page} ${code} ${tag}`);
-   assert.equal(count(main,'a'),count(sourceMain,'a')+(['privacy','terms'].includes(page)?1:0),`${page} ${code} links`);
+   assert.equal(count(main,'a'),count(sourceMain,'a')+(['privacy','terms','refund'].includes(page)?1:0),`${page} ${code} links`);
    if(page==='pricing'){
     assert.deepEqual([...main.matchAll(/<p class="price">(.*?)<\/p>/g)].map(m=>m[1]),['$2','$19','$1'],code);
     assert.match(html,/name="robots" content="noindex,follow"/);

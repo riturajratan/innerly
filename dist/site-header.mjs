@@ -4,7 +4,7 @@ import {createLanguagePicker,localizeSiteChrome} from './site-language-ui.mjs?v=
 import {preferredSiteLanguage} from './site-copy.mjs';
 import {fillLocalizedSampleGuidance,localizedPublicMarkup} from './localized-views.mjs?v=full-guides-1';
 import {loadExtendedCopy} from './extended-copy.mjs';
-import {loadPublicPageMarkup} from './public-page-view.mjs?v=1';
+import {loadPublicPageMarkup} from './public-page-view.mjs?v=4';
 
 document.querySelector('[data-site-large]')?.addEventListener('click',event=>{
  const large=document.body.classList.toggle('mh-large');
@@ -40,10 +40,11 @@ if(language!=='en'){
    main.querySelector('[data-locale-print]')?.addEventListener('click',()=>window.print());
   }else{
    main.innerHTML=localized;
-   if(pathname==='/privacy'||pathname==='/terms'){
+   if(['/privacy','/terms','/refund'].includes(pathname)){
+    if(pathname==='/refund')document.title=main.querySelector('h1').textContent+' | Know Your Mind';
     const copy=await loadExtendedCopy(language);
     const note=document.createElement('p'),english=document.createElement('a');
-    english.href=pathname+'?lang=en'; english.lang='en'; english.textContent=copy?.ui['Read the English version']||'Automated translation. Read the English version.';
+    english.href=pathname+'?lang=en'; english.hreflang='en'; english.textContent=copy?.ui['Read the English version']||'Automated translation. Read the English version.';
     note.append(english);main.querySelector('h1')?.after(note);
    }
   }

@@ -16,7 +16,7 @@ if(language!=='en'){
  for(const link of document.querySelectorAll('.pricing-header a,.pricing-footer a')){
   const dest=new URL(link.href,location.href);
   if(dest.origin!==location.origin)continue;
-  const labels={'/':t.home,'/report-preview':t.sample,'/privacy':t.privacy,'/terms':t.terms,'/refund':offerCopy(language).refund+' (English)'};
+  const labels={'/':t.home,'/report-preview':t.sample,'/privacy':t.privacy,'/terms':t.terms,'/refund':offerCopy(language).refund};
   if(!link.classList.contains('brand')&&labels[dest.pathname])link.textContent=labels[dest.pathname];
   link.href=languageHref(dest.pathname+dest.search+dest.hash,language);
  }

@@ -48,6 +48,7 @@ const publicPages={
  faq:{label:'faq',description:'limits'},
  'report-preview':{label:'sample',description:'intro'},
  privacy:{label:'privacy',description:'saved'},
+ refund:{metadataFromContent:true},
  terms:{label:'terms',description:'limits'},
  'self-reflection-check-in':{secondary:'reflect',description:'step'},
  'journaling-prompts-for-overthinking':{secondary:'journal',description:'step'},
@@ -64,13 +65,17 @@ for(const [path,config] of Object.entries(publicPages)){
   if(language==='en')continue;
   const t=siteCopy(language),n=narrative(language),copy=await loadExtendedCopy(language);
   const guide=guideTranslations[language]?.['/'+path];
-  const title=`${guide?.heading||(config.secondary?secondaryCopy(language)[config.secondary]:t[config.label])} | Know Your Mind`;
-  const description=path==='report-preview'
-   ?`${t.sample} · ${t.strengths} · ${t.growth} · ${t.nextStep}. ${n.limits}`
-   :guide?.description||n[config.description];
   let content=await loadPublicPageMarkup('/'+path,language)||localizedPublicMarkup('/'+path,language);
-  if(path==='privacy'||path==='terms'){
-   const note=`<p><a href="/${path}?lang=en" lang="en">${esc(copy.ui['Read the English version'])}</a></p>`;
+  const heading=config.metadataFromContent ? content.match(/<h1>([^<]+)<\/h1>/)?.[1]
+   : guide?.heading||(config.secondary?secondaryCopy(language)[config.secondary]:t[config.label]);
+  const title=`${heading} | Know Your Mind`;
+  const description=config.metadataFromContent ? content.match(/<p class="public-intro">([^<]+)<\/p>/)?.[1]
+   :path==='report-preview'
+    ?`${t.sample} · ${t.strengths} · ${t.growth} · ${t.nextStep}. ${n.limits}`
+    :guide?.description||n[config.description];
+  if(!heading||!description)throw new Error(`Missing ${language} ${path} metadata`);
+  if(['privacy','terms','refund'].includes(path)){
+   const note=`<p><a href="/${path}?lang=en" hreflang="en">${esc(copy.ui['Read the English version'])}</a></p>`;
    content=content.replace(/(<h1[^>]*>[\s\S]*?<\/h1>)/,`$1${note}`);
   }
   if(!content)throw new Error(`Missing ${language} ${path} content`);

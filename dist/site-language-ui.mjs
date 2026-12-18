@@ -29,7 +29,7 @@ export function localizeSiteChrome(document,language){
   const path=url.pathname.replace(/\.html$/,'').replace(/\/$/,'')||'/';
   const key=labelsByPath[path]||(path==='/'?(url.searchParams.has('start')?'start':url.searchParams.has('view')?'reports':url.searchParams.has('account')?'account':link.closest('.innerly-header nav')?'home':null):null);
   if(key)setLabel(link,t[key],language==='en');
-  if(path==='/refund')setLabel(link,offerCopy(language).refund+' (English)',language==='en');
+  if(path==='/refund')setLabel(link,offerCopy(language).refund,language==='en');
   if(path==='/pricing')setLabel(link,pricingLabels[language]||pricingLabels.en,language==='en');
   if(path==='/self-reflection-check-in')setLabel(link,c.reflect,language==='en');
   if(path==='/journaling-prompts-for-overthinking')setLabel(link,c.journal,language==='en');
