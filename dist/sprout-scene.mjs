@@ -45,10 +45,10 @@ const words={
  te:['రేపటి నాకు లేఖ!','ఎంత గాలి!','మళ్లీ అదే చుట్టు!','ఆకాశం ఎక్కడ?','ఏ దారి?','భలే ఎగురుతోంది!','ఒక రెక్క మడత పెడతా.','కొత్త మడత?','ఒక్కో మడత.','ఇటు చూద్దాం.','ఇలాగే ఉంచుదాం.','ఎలా జరిగింది?','మళ్లీ చూడండి']
 };
 
-export function comicPanel(page,item,language){
+export function comicPanel(page,item,language,caption=null){
  const route=flightFor(item),copy=words[language]||words.en;
  const branch=['wind','loop','cloud','fork','glide'].indexOf(route);
- const line=copy[[0,1+branch,6+branch,11][page]];
+ const line=caption??copy[[0,1+branch,6+branch,11][page]];
  return `<div class="story-art" data-flight="${route}" data-scene="${page}">
  ${sproutScene(page,route)}
  <span class="sprout-bubble">${line}</span>

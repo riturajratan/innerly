@@ -15,8 +15,7 @@ import {mountTestimonials} from './testimonials.mjs?v=local-preview-1';
 import './header-layout.mjs?v=1';
 import {createCheckinSync} from './checkin-sync.mjs';
 import {countCheckin} from './analytics.mjs?v=languages-1';
-import {mountCommunityStats,pulseCheckinActivity} from './community-stats.mjs?v=compact-2';
-import {mountActivityNotice} from './activity-notice.mjs?v=12';
+import {pulseCheckinActivity} from './community-stats.mjs?v=compact-2';
 import {createCloudApi} from './cloud-api.mjs?v=3';
 import {createAccountReportStore} from './account-report-store.mjs?v=1';
 import {accountHistoryMarkup,bindHistoryStory} from './report-history-view.mjs?v=story-1';
@@ -100,7 +99,6 @@ function autoSaveEnabled(){return auth.state.status==='signed-in';}
 const reduce=window.matchMedia('(prefers-reduced-motion: reduce)');
 let thoughtWaves=null;
 let activeQuizQuestion=0, activeChapter=0;
-let stopCommunityStats=null;
 let paused=false;const motion=()=>paused||reduce.matches?'instant':'smooth';
 function cancelGuide(){clearTimeout(guideTimer);guideTimer=null;}
 function focusHeading(){const heading=app.querySelector('h1');if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});}window.scrollTo({top:0,behavior:'instant'});}
@@ -180,7 +178,6 @@ function render(focus=true,intent='view'){
  window.dispatchEvent(new CustomEvent('knowyourmind:view',{detail:view}));
  document.querySelector('meta[name=robots]')?.setAttribute('content',view==='home'?'index,follow':'noindex,nofollow');
  thoughtWaves?.destroy();thoughtWaves=null;
- stopCommunityStats?.();stopCommunityStats=null;
  const showLocalizedReport=view==='report'&&!reportDemo&&usesLocalizedView(language)&&usesPersonalReport(report);
  const showPersonalReport=view==='report'&&!reportDemo&&!showLocalizedReport&&usesPersonalReport(report);
  clearAuthReturn();hideGraphTooltip();updateAuthHeader(auth.state);
@@ -189,10 +186,7 @@ function render(focus=true,intent='view'){
  document.body.classList.toggle('mh-in-checkin',view==='quiz');document.body.classList.toggle('mh-home-page',view==='home');
  document.querySelector('#mh-home').setAttribute('aria-current',view==='home'?'page':'false');document.querySelector('#mh-history').setAttribute('aria-current',view==='history'||view==='report'?'page':'false');
  if(view==='home'){app.innerHTML=mentalHomeMarkup({language});bindHomeInteractions(app,language,localizeStartButtons);thoughtWaves=mountThoughtWaves(app.querySelector('[data-thought-waves]'),{pagePaused:paused,strongerStrokes:true});if(answers.some(v=>v!==null)&&!report)app.insertAdjacentHTML('afterbegin',`<div class="mh-resume-banner"><span><strong>${completedCount(answers)} / ${QUESTION_TOTAL}</strong> · ${usesLocalizedView(language)?qt('completed','Questions completed'):say(language,'Ready when you are. Continue where you left off.','जब चाहें वहीं से जारी रखें जहाँ छोड़ा था।')}</span><div><button class="mh-secondary" data-action="resume" lang="${language}" dir="${languageDirection(language)}">${qt('Continue test','Continue my check-in','अपने जवाब देना जारी रखें')} →</button><button class="mh-link" data-action="discard" lang="${language}" dir="${languageDirection(language)}">${qt('removeDraft','Remove draft','अधूरा परीक्षण हटाएँ')}</button></div></div>`);}
- if(view==='home'){
-  mountTestimonials(app,language);
-  stopCommunityStats=mountCommunityStats(app,language);
- }
+ if(view==='home')mountTestimonials(app,language);
  if(view==='quiz'){app.innerHTML=quizMarkup(answers,language,draftSynced,questionnaireVersion);draftStatus();const first=resumeQuestion(answers)??0;if(completedCount(answers)===0)showChapter(0,false);else setActiveQuestion(first);}
  if(view!=='report'||fullView?.target!==report||fullView?.owner!==auth.state.user?.id||fullView?.locale!==language)fullView=null;
  const locked=view==='report'&&!reportDemo&&isWorkbookVersion(report?.version)&&!fullView;
@@ -674,7 +668,6 @@ render(false);
 if(!reportDemo&&!authReturn&&new URL(location.href).searchParams.get('start')==='1'){const next=new URL(location.href);next.searchParams.delete('start');history.replaceState(null,'',next);begin();}
 if(view==='quiz')goToQuestion(resumeQuestion(answers),'instant');
 auth.ready().catch(()=>{}); // A provider outage must never block the guest check-in.
-mountActivityNotice();
 
 // Standalone pages use these public routes into the same report/account controls.
 if(!reportDemo&&!authReturn){

@@ -1,7 +1,7 @@
 // Cover, invitation to return, one report, two reports, open, retake.
 const lines={
- en:['Your story, one check‑in at a time.','What would you say today?','Look back at one question from each area with Sprout. Which answer still feels like you?','Revisit one question from each area with Sprout. See what changed between two check-ins and what stayed the same.','Open my story','Take the test again'],
- hi:['हर बार, आपकी कहानी का एक नया पन्ना।','आज आप क्या जवाब देंगे?','स्प्राउट के साथ हर पहलू का एक सवाल फिर देखें। कौन सा जवाब आज भी सही लगता है?','स्प्राउट के साथ छह सवाल पलटकर देखें। दोनों बार आपने क्या कहा और आज भी क्या सही लगता है?','मेरी कहानी खोलें','फिर से टेस्ट दें'],
+ en:['Your check-ins, in one place','What do your answers tell you?','Explore six of your answers with Sprout. Pick one small thing to try today.','See how you answered six questions across two check-ins. Pick one idea to try next.','Explore my answers','Take the test again'],
+ hi:['आपकी सभी रिपोर्ट एक जगह','आपके जवाब क्या कहते हैं?','स्प्राउट के साथ अपने छह जवाब समझें। आज़माने के लिए एक छोटा कदम चुनें।','छह सवालों पर अपने दोनों जवाब साथ देखें। फिर एक छोटी सी चीज़ चुनें जो आप आज़माना चाहें।','अपने जवाब समझें','फिर से टेस्ट दें'],
  es:['Tu historia, una reflexión a la vez.','¿Qué responderías hoy?','Repasa con Sprout una pregunta de cada área. ¿Qué respuesta aún te representa?','Recorre seis preguntas con Sprout. ¿Qué respondiste cada vez y qué sigue siendo cierto para ti?','Abrir mi historia','Repetir el test'],
  fr:['Votre histoire au fil des bilans.','Que répondriez-vous aujourd’hui ?','Reprenez une question par thème avec Sprout. Quelle réponse vous ressemble encore ?','Retrouvez six questions avec Sprout. Comparez vos deux réponses et voyez ce qui vous ressemble encore.','Ouvrir mon histoire','Refaire le test'],
  de:['Deine Geschichte mit jedem Check-in.','Was würdest du heute sagen?','Schau mit Sprout auf eine Frage pro Bereich zurück. Welche Antwort passt noch zu dir?','Sieh dir mit Sprout sechs Fragen an. Wie hast du beide Male geantwortet und was trifft noch zu?','Meine Geschichte öffnen','Test wiederholen'],
@@ -27,30 +27,53 @@ export function historyCopy(locale){
  return {cover,returning,one,two,open,again};
 }
 
-// Invite reflection without assigning a direction to a change in frequency.
-const prompts={
- en:['Same answer both times. Does it still fit today?','Two different answers. What feels different today?'],
- hi:['दोनों बार वही जवाब। क्या आज भी यही सही लगता है?','दो अलग जवाब। आज क्या अलग लगता है?'],
- es:['La misma respuesta ambas veces. ¿Aún te representa?','Dos respuestas distintas. ¿Qué sientes diferente hoy?'],
- fr:['Même réponse les deux fois. Vous correspond-elle encore ?','Deux réponses différentes. Que ressentez-vous de différent aujourd’hui ?'],
- de:['Zweimal dieselbe Antwort. Passt sie heute noch?','Zwei verschiedene Antworten. Was fühlt sich heute anders an?'],
- pt:['A mesma resposta nas duas vezes. Ainda combina com você?','Duas respostas diferentes. O que parece diferente hoje?'],
- it:['La stessa risposta entrambe le volte. Ti rispecchia ancora?','Due risposte diverse. Cosa senti di diverso oggi?'],
- ru:['Оба раза один ответ. Он вам всё ещё близок?','Два разных ответа. Что ощущается иначе сегодня?'],
- ar:['الإجابة نفسها في المرتين. هل تناسبك اليوم؟','إجابتان مختلفتان. ما الذي يبدو مختلفًا اليوم؟'],
- ur:['دونوں بار ایک ہی جواب۔ کیا یہ اب بھی درست لگتا ہے؟','دو مختلف جواب۔ آج کیا مختلف لگتا ہے؟'],
- zh:['两次的答案相同。今天还符合你的情况吗？','两次的答案不同。今天感觉有什么不一样？'],
- bn:['দুবারই একই উত্তর। আজও কি তা মেলে?','দুটি আলাদা উত্তর। আজ কী আলাদা লাগছে?'],
- id:['Dua kali menjawab sama. Masih sesuai hari ini?','Dua jawaban berbeda. Apa yang terasa berbeda hari ini?'],
- ja:['二回とも同じ答えです。今も当てはまりますか？','二回の答えが違います。今日は何が違うと感じますか？'],
- mr:['दोन्ही वेळा एकच उत्तर. आजही ते पटतं का?','दोन वेगळी उत्तरं. आज काय वेगळं वाटतं?'],
- te:['రెండుసార్లూ ఒకే జవాబు. ఈ రోజూ సరిపోతుందా?','రెండు వేర్వేరు జవాబులు. ఈ రోజు ఏది భిన్నంగా అనిపిస్తోంది?'],
- tr:['İki yanıt da aynı. Bugün hâlâ sana uyuyor mu?','İki farklı yanıt. Bugün ne farklı geliyor?'],
- ta:['இரு முறையும் ஒரே பதில். இன்றும் அது பொருந்துகிறதா?','இரண்டு வெவ்வேறு பதில்கள். இன்று எது வித்தியாசமாக உணரப்படுகிறது?'],
- vi:['Hai lần cùng một câu trả lời. Hôm nay còn đúng không?','Hai câu trả lời khác nhau. Hôm nay bạn thấy gì khác?'],
- ko:['두 답이 같아요. 지금도 맞나요?','두 답이 달라요. 오늘은 어떤 점이 다르게 느껴지나요?']
+// These six prompts stay tied to the first question in each area. They invite
+// the reader to try something, without assuming why their response changed.
+const moments={
+ en:[
+  ['When your mood shifts','Think of the last time your mood changed. Finish this sentence. “Just before that, I noticed…”'],
+  ['When a mistake comes back','Imagine a friend made that mistake. What would you tell them? Try saying it to yourself, too.'],
+  ['The pause before a reply','Try saying this out loud. “I need a moment to think before I answer.”'],
+  ['A choice in front of you','Pick one decision. What could it mean for you? What could it mean for someone else?'],
+  ['Two sides of a conversation','Next time you disagree, try asking “What matters most to you here?” before explaining your side.'],
+  ['One way forward','Think of a problem you’d like to work on. What’s one part you could start in five minutes?']
+ ],
+ hi:[
+  ['जब मन बदलता है','पिछली बार जब मन बदला था, उस पल को याद करें। इस वाक्य को पूरा करें। “उससे ठीक पहले मैंने गौर किया कि…”'],
+  ['जब कोई गलती फिर याद आए','अगर किसी दोस्त से वही गलती होती, तो आप उससे क्या कहते? खुद से भी वही बात कहकर देखें।'],
+  ['जवाब देने से पहले एक पल','बोलकर देखें, “जवाब देने से पहले मुझे थोड़ा सोचने का समय चाहिए।”'],
+  ['एक फ़ैसला, किस पर क्या असर?','कोई एक फ़ैसला सोचें। उसका आप पर क्या असर पड़ सकता है? और किसी दूसरे पर?'],
+  ['एक बात, दो नज़रिए','अगली बार असहमति हो तो अपनी बात कहने से पहले पूछकर देखें, “इसमें तुम्हारे लिए सबसे ज़रूरी क्या है?”'],
+  ['आगे बढ़ने का एक रास्ता','एक मुश्किल के बारे में सोचें। उसके किस छोटे हिस्से पर आप पाँच मिनट में काम शुरू कर सकते हैं?']
+ ]
 };
-export function historyPrompt(locale,from,to){
- if(to===undefined)return historyCopy(locale).returning;
- return (prompts[locale]||prompts.en)[Number(from!==to)];
+export function historyMoment(locale,page){
+ return moments[locale]?.[page];
+}
+
+// Compare the frequency itself. More frequent does not always mean better.
+const changes={
+ en:[
+  'you could tell what changed your mood',
+  'you found yourself replaying past mistakes',
+  'you tried to pause before reacting in anger',
+  'you considered who a decision might affect',
+  'you tried to see the other side of a disagreement',
+  'you could see a way forward with a difficult problem'
+ ],
+ hi:[
+  'मन बदलने की वजह समझ में आई',
+  'पुरानी गलतियाँ बार-बार मन में आईं',
+  'गुस्से में कुछ कहने से पहले रुकने की कोशिश की',
+  'सोचा कि फ़ैसले का असर किस पर पड़ेगा',
+  'असहमति के समय दूसरे का नज़रिया समझने की कोशिश की',
+  'मुश्किल में आगे का रास्ता दिखाई दिया'
+ ]
+};
+export function frequencyChange(locale,page,previous,current){
+ const phrase=changes[locale]?.[page];
+ if(!phrase||previous===current)return null;
+ const more=current>previous;
+ if(locale==='hi')return `इस बार आपके जवाब के मुताबिक पहले से ${more?'ज़्यादा':'कम'} बार ${phrase}।`;
+ return `This time, you said ${phrase} ${more?'more':'less'} often.`;
 }

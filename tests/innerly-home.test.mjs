@@ -56,31 +56,37 @@ test('sample answer changes reconcile the graph and groups for every question in
   }
  }
 });
-test('mental wellbeing homepage has a clear start path, honest scope and independent controls',()=>{
- for(const language of ['en','hi']){
-  const html=innerlyHome({language,mission:'Innerly mission'});
-  assert.equal((html.match(/data-action="begin"/g)||[]).length,4);
-  assert.match(html,/class="in-hero-quick-start"[\s\S]*?data-action="begin"/);
-  assert.match(html,/id="thought-waves"[\s\S]+data-thought-waves/);
-  assert.doesNotMatch(html,/data-home-topic=|data-preview-answer=|Let’s start with|id="in-explore"/);
-  assert.equal((html.match(/data-summary-group=/g)||[]).length,3);
-  assert.ok(html.includes(`href="report-preview.html${language==='hi'?'?lang=hi':''}"`));
-  assert.ok(html.indexOf('mh-report-preview') < html.indexOf('data-home-testimonials'));
-  assert.ok(html.indexOf('id="thought-waves"') < html.indexOf('mh-report-preview'));
-  assert.equal((html.match(/data-thought-waves/g)||[]).length,1);
-  assert.match(html,/data-community-stats/);
-  assert.ok(html.includes(`>${new Intl.NumberFormat(language,{notation:'compact',maximumFractionDigits:1}).format(1_000_000)}<small>+</small></strong>`));
-  assert.doesNotMatch(html,/data-total-completed|in-community-note|92,000,000,000|Test data ·|undefined/);
-  assert.match(html,/mh-report-preview/);assert.match(html,/SAMPLE REPORT|उदाहरण रिपोर्ट/);
-  assert.match(html,/20/);assert.doesNotMatch(html,/class="in-faq"|Before you begin/);
-  assert.doesNotMatch(html,/country-select|data-country|accuracy rate|million|data-skip=/);
+test('the interactive mind waves, test and Sprout lead every homepage, with topics and sample still visible',()=>{
+ for(const {code:language} of languages){
+  const html=mentalHomeMarkup({language});
+  const hero=html.slice(0,html.indexOf('id="mind-topic-chips"'));
+  const starts=[...html.matchAll(/data-action="begin">([^<]+)/g)];
+  assert.equal(starts.length,4);
+  assert.equal(new Set(starts.map(match=>match[1])).size,1);
+  assert.match(html,/class="mind-wave-actions mind-content-actions"><button class="mh-primary" data-action="begin"/);
+  assert.match(html,/class="in-preview-footer">\s*<button class="mh-primary" data-action="begin"/);
+  assert.match(html,/class="guide-start"><button class="mh-primary" data-action="begin"/);
+  assert.match(hero,/data-action="begin"/);
+  assert.match(hero,/data-meet-sprout/);
+  assert.match(hero,/report-preview/);
+  assert.match(hero,/36/);
+  assert.doesNotMatch(hero,/<details|data-mind-topic|data-summary-group/);
+  assert.equal((hero.match(/data-thought-waves/g)||[]).length,1);
+  assert.equal((hero.match(/data-wave-select=/g)||[]).length,10);
+  assert.match(hero,/aria-labelledby="in-hero-title"/);
+  assert.match(html,/id="mind-topic-panel"[\s\S]+id="mh-report-preview"/);
+  assert.match(html,/class="welcome-areas"/);
+  assert.match(html,/data-topic-preview/);
+  assert.match(html,/data-home-testimonials/);
+  assert.doesNotMatch(html,/data-community-stats|data-activity-example|undefined|NaN/);
  }
 });
 
-test('both entry points lead into the demo with an answer-specific reading',()=>{
+test('the inline report demo still gives answer-specific readings',()=>{
  for(const language of ['en','hi']){
   const html=innerlyHome({language});
-  assert.equal((html.match(/href="#in-live-inspector" data-try-question/g)||[]).length,2);
+  assert.equal((html.match(/data-summary-group=/g)||[]).length,3);
+  assert.match(html,/id="mh-report-preview"[\s\S]*id="in-live-inspector"/);
   const reading=value=>homeReportPreview(language,{answers:Array(36).fill(value)}).match(/class="in-demo-meaning">([^<]+)/)[1];
   assert.notEqual(reading(4),reading(2));
   assert.match(html,/class="in-demo-art"/);
@@ -98,5 +104,18 @@ test('Sprout offers an actual localized question for every topic on every homepa
    assert.equal(workbookQuestions[index].id,'Q'+String(index+1).padStart(2,'0'));
    assert.ok(questionnaireLocale(language).questions[index]?.trim());
   }
+ }
+});
+
+test('all ten topics are visible without expanding a menu and the answer comes before the chart',()=>{
+ for(const {code} of languages){
+  const html=innerlyHome({language:code});
+  const topics=html.slice(html.indexOf('id="mind-topic-chips"'),html.indexOf('id="mind-topic-panel"'));
+  assert.doesNotMatch(topics,/<details|<summary|topic-picker/);
+  assert.match(topics,/role="group" aria-labelledby="mind-topic-heading"/);
+  assert.deepEqual([...topics.matchAll(/data-mind-topic="([^"]+)"/g)].map(m=>m[1]),
+   [...html.matchAll(/data-wave-select="([^"]+)"/g)].map(m=>m[1]));
+  assert.equal((topics.match(/aria-pressed="true"/g)||[]).length,1);
+  if(['en','hi'].includes(code))assert.match(html,/data-summary-answer="0"[\s\S]+data-summary-gauge/);
  }
 });

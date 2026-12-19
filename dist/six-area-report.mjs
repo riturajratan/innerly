@@ -128,7 +128,7 @@ export function answerRecordMarkup(report,language='en'){
 export async function fillAreaGuidance(root,snapshot,language){
  if(!root||editorialLanguage(language)||!await loadExtendedCopy(language)||!root.isConnected)return;
  const guide=index=>localizedGuidance(language,index,snapshot.items[index].category);
- for(const [attribute,key] of [['data-area-meaning','meaning'],['data-area-practice','practice'],['data-localized-next-step','practice']]){
+ for(const [attribute,key] of [['data-area-title','title'],['data-area-meaning','meaning'],['data-area-practice','practice'],['data-localized-next-step','practice']]){
   for(const element of root.querySelectorAll(`[${attribute}]`)){
    const text=guide(Number(element.getAttribute(attribute)))?.[key];
    if(text)element.textContent=text;

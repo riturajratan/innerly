@@ -64,9 +64,10 @@
  <button class="sprout-replay" type="button" aria-label="もう一度見る" title="もう一度見る"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg></button>
  </div>
  <div class="story-copy">
- <h2 tabindex="-1" id="story-title-0">強み</h2>
+ <h2 tabindex="-1" id="story-title-0" data-area-title="30">次のステップを実行できる方法を見つける</h2>
  <p data-area-meaning="30">難しい問題でも、どこかで始めることを認識する傾向があります。</p><button class="story-answer" type="button" data-source-question="30" aria-controls="report-answer-lab">
- <span>“難しい問題に直面しても、たいてい前に進む方法を見つけられる。”</span><strong>Q31 · よくある <span aria-hidden="true">↗</span></strong></button>
+ <strong>Q31 · よくある <span aria-hidden="true">↗</span></strong>
+ <span>“難しい問題に直面しても、たいてい前に進む方法を見つけられる。”</span></button>
  <div class="story-controls">
  <button type="button" data-story-page="1">成長の余地 <span aria-hidden="true">→</span></button></div>
  </div></section><section class="story-page"  id="story-page-1" aria-labelledby="story-title-1" hidden>
@@ -122,9 +123,10 @@
  <button class="sprout-replay" type="button" aria-label="もう一度見る" title="もう一度見る"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg></button>
  </div>
  <div class="story-copy">
- <h2 tabindex="-1" id="story-title-1">成長の余地</h2>
+ <h2 tabindex="-1" id="story-title-1" data-area-title="31">不確実性は頭部を占める</h2>
  <p data-area-meaning="31">あなたのコントロールの外にあるものは、明確な行動を提供せずに注意を引き寄せるかもしれない。</p><button class="story-answer" type="button" data-source-question="31" aria-controls="report-answer-lab">
- <span>“自分ではどうにもできないと分かっていても、そのことを心配し続ける。”</span><strong>Q32 · ほぼいつも <span aria-hidden="true">↗</span></strong></button>
+ <strong>Q32 · ほぼいつも <span aria-hidden="true">↗</span></strong>
+ <span>“自分ではどうにもできないと分かっていても、そのことを心配し続ける。”</span></button>
  <div class="story-controls"><button type="button" data-story-page="0" aria-label="強み">←</button>
  <button type="button" data-story-page="2">次の小さな一歩 <span aria-hidden="true">→</span></button></div>
  </div></section><section class="report-next-step story-page" data-next-step-source="31" id="story-page-2" aria-labelledby="story-title-2" hidden>
@@ -181,7 +183,9 @@
  </div>
  <div class="story-copy">
  <h2 tabindex="-1" id="story-title-2">次の小さな一歩</h2>
- <p data-localized-next-step="31">何が影響するのか、何ができないのか、まず第一部分で行動を選ぶ。</p><button class="story-source" type="button" data-source-question="31" aria-controls="report-answer-lab">レポートを見る · Q32 ↗</button>
+ <div class="story-practice">
+ <small>次の小さな一歩</small>
+ <label><input type="checkbox"><span><span data-localized-next-step="31">何が影響するのか、何ができないのか、まず第一部分で行動を選ぶ。</span></span></label></div><button class="story-source" type="button" data-source-question="31" aria-controls="report-answer-lab">レポートを見る · Q32 ↗</button>
  <div class="story-controls"><button type="button" data-story-page="1" aria-label="成長の余地">←</button>
  <button type="button" data-story-page="3">振り返りを比較 <span aria-hidden="true">→</span></button></div>
  </div></section><section class="story-page"  id="story-page-3" aria-labelledby="story-title-3" hidden>
@@ -238,8 +242,10 @@
  </div>
  <div class="story-copy">
  <h2 tabindex="-1" id="story-title-3">振り返りを比較</h2>
- <p>同じ質問と言語で行った振り返りを比較できます。</p><button class="story-answer" type="button" data-source-question="31" aria-controls="report-answer-lab">
- <span>“自分ではどうにもできないと分かっていても、そのことを心配し続ける。”</span><strong>Q32 · ほぼいつも <span aria-hidden="true">↗</span></strong></button>
+ <div class="story-reminder" hidden><strong>次の小さな一歩</strong><ul><li hidden><span data-localized-next-step="31">何が影響するのか、何ができないのか、まず第一部分で行動を選ぶ。</span></li></ul></div>
+ <button class="story-source story-choose" type="button" data-story-page="2">次の小さな一歩 ↗</button><p>同じ質問と言語で行った振り返りを比較できます。</p><button class="story-answer" type="button" data-source-question="31" aria-controls="report-answer-lab">
+ <strong>Q32 · ほぼいつも <span aria-hidden="true">↗</span></strong>
+ <span>“自分ではどうにもできないと分かっていても、そのことを心配し続ける。”</span></button>
  <div class="story-controls"><button type="button" data-story-page="2" aria-label="次の小さな一歩">←</button>
  <button type="button" data-story-page="0">↺ 強み</button></div>
  </div></section>
@@ -311,8 +317,8 @@
  </div></div>
  <p class="major-graph-hint">成人向けの自己振り返りツールです。診断や治療は行いません。</p>
  </section>
- <section class="report-strength-gauge" aria-labelledby="report-strength-gauge-title"><div class="report-strength-gauge-copy"><p>YOUR ANSWERS AT A GLANCE</p><h2 id="report-strength-gauge-title">Strengths in your answers</h2><span>A count of answers in the strengths group, alongside your complete picture above.</span><small>A reflection of your answers · not a health score</small></div><figure class="response-gauge" data-strength-count="24" style="--gauge-color:rgb(168,194,148);--gauge-ink:rgb(104,120,92)" role="img" aria-label="24 of 36 answers show strengths. 7 show room to grow; 5 are Sometimes.">
-  <div class="rg-kicker">STRENGTHS IN YOUR ANSWERS</div>
+ <section class="report-strength-gauge" aria-labelledby="report-strength-gauge-title"><div class="report-strength-gauge-copy"><p>あなたの回答</p><h2 id="report-strength-gauge-title">強み</h2><span>各分野に六つの回答があります。記号は各回答のグループを示します。</span><small>成人向けの自己振り返りツールです。診断や治療は行いません。</small></div><figure class="response-gauge" data-strength-count="24" style="--gauge-color:rgb(168,194,148);--gauge-ink:rgb(104,120,92)" role="img" aria-label="強み 24 · 成長の余地 7 · ときどき 5">
+  <div class="rg-kicker">あなたの回答</div>
   <svg viewBox="0 0 320 180" aria-hidden="true" focusable="false">
    <defs><linearGradient id="rg-spectrum-personal-en-24" gradientUnits="userSpaceOnUse" x1="40" y1="150" x2="280" y2="150"><stop offset="0" stop-color="rgb(217,137,123)"/><stop offset="0.1464466094067262" stop-color="rgb(237,178,123)"/><stop offset="0.49999999999999994" stop-color="rgb(230,205,131)"/><stop offset="0.8535533905932737" stop-color="rgb(143,190,155)"/><stop offset="1" stop-color="rgb(81,154,118)"/></linearGradient></defs>
    <path class="rg-track" d="M40 150 A120 120 0 0 1 280 150"/>
@@ -322,12 +328,12 @@
    <g class="rg-needle" transform="rotate(300 160 150)"><path d="M148 144 L252 150 L148 156 Z"/></g>
    <circle class="rg-hub" cx="160" cy="150" r="11"/><circle class="rg-hub-center" cx="160" cy="150" r="4"/>
   </svg>
-  <figcaption><strong>24<span> / 36</span></strong><span>answers show strengths</span></figcaption>
+  <figcaption><strong>24<span> / 36</span></strong><span>強み</span></figcaption>
  </figure></section>
  </div>
- <aside class="report-side-panel" aria-label="Related questions" hidden><section id="report-findings" class="major-report-panel" hidden><button type="button" class="report-panel-close" data-report-close>Close ×</button><div class="summary-findings"><details class="summary-finding support" data-finding-group="support"><summary><strong>24</strong><span>強み</span></summary><div class="summary-evidence"><a href="#source-question-0" data-source-question="0"><b>Q01</b> 気持ちが変わったとき、たいていは何がその変化のきっかけだったか分かる。<strong>よくある</strong></a><a href="#source-question-1" data-source-question="1"><b>Q02</b> 何かを決めるとき、自分の気持ちと事実のどちらにより影響されているか分かる。<strong>よくある</strong></a><a href="#source-question-2" data-source-question="2"><b>Q03</b> 何かに強く反応したとき、なぜそう反応したのか分からないことがよくある。<strong>めったにない</strong></a><a href="#source-question-4" data-source-question="4"><b>Q05</b> 言い争った後、自分に何か別のやり方ができたか考える。<strong>ほぼいつも</strong></a><a href="#source-question-5" data-source-question="5"><b>Q06</b> 早まって結論を出す前に、実際に何が起きたのかを理解しようとする。<strong>よくある</strong></a><a href="#source-question-7" data-source-question="7"><b>Q08</b> 物事が予想どおりに進まないとき、違った見方ができないか考える。<strong>よくある</strong></a><a href="#source-question-9" data-source-question="9"><b>Q10</b> 新しいことを知ったら、自分の意見を変えることもいとわない。<strong>ほぼいつも</strong></a><a href="#source-question-11" data-source-question="11"><b>Q12</b> 問題を解決する最初の試みがうまくいかなければ、別の方法を試す。<strong>よくある</strong></a><a href="#source-question-13" data-source-question="13"><b>Q14</b> 気持ちが乱れているとき、後で後悔することを言ったりしたりすることがある。<strong>めったにない</strong></a><a href="#source-question-16" data-source-question="16"><b>Q17</b> ストレスを感じたり動揺したりしたときは、気持ちが落ち着くことをする。<strong>よくある</strong></a><a href="#source-question-17" data-source-question="17"><b>Q18</b> 誰かに嫌な思いをさせられたときも、怒鳴ったり相手を責めたりせずに気持ちを伝えられる。<strong>よくある</strong></a><a href="#source-question-18" data-source-question="18"><b>Q19</b> 大事な決断をする前に、それが自分と他の人にどう影響するかを考える。<strong>ほぼいつも</strong></a><a href="#source-question-19" data-source-question="19"><b>Q20</b> すぐに決断して、後で後悔することがある。<strong>めったにない</strong></a><a href="#source-question-21" data-source-question="21"><b>Q22</b> 結果がどうなるか分からなくても、自分の目標に向かって取り組み続ける。<strong>よくある</strong></a><a href="#source-question-22" data-source-question="22"><b>Q23</b> 間違っているかもしれないと思っても、自分の決断を変えるのは難しい。<strong>めったにない</strong></a><a href="#source-question-23" data-source-question="23"><b>Q24</b> 日々の決断には、たいてい自分が最も大切にしていることが表れている。<strong>よくある</strong></a><a href="#source-question-24" data-source-question="24"><b>Q25</b> 意見が合わない相手に対しても、その人の見方を理解しようとする。<strong>よくある</strong></a><a href="#source-question-25" data-source-question="25"><b>Q26</b> 間違いを指摘されると、相手の話を聞く前に自分を弁護しようとする。<strong>めったにない</strong></a><a href="#source-question-27" data-source-question="27"><b>Q28</b> 相手に尋ねずに、なぜそう行動したのかを推測することがよくある。<strong>めったにない</strong></a><a href="#source-question-28" data-source-question="28"><b>Q29</b> 誰かを傷つけたと気づいたとき、自分の間違いを認められる。<strong>ほぼいつも</strong></a><a href="#source-question-30" data-source-question="30"><b>Q31</b> 難しい問題に直面しても、たいてい前に進む方法を見つけられる。<strong>よくある</strong></a><a href="#source-question-32" data-source-question="32"><b>Q33</b> 予定どおりに進まないときも、状況に合わせて前に進める。<strong>よくある</strong></a><a href="#source-question-34" data-source-question="34"><b>Q35</b> 難しい状況に直面したとき、気兼ねせずに助けを求められる。<strong>よくある</strong></a><a href="#source-question-35" data-source-question="35"><b>Q36</b> 何かがうまくいかなかったとき、そこから学ぼうとする。<strong>ほぼいつも</strong></a></div></details><details class="summary-finding focus" data-finding-group="focus"><summary><strong>7</strong><span>成長の余地</span></summary><div class="summary-evidence"><a href="#source-question-6" data-source-question="6"><b>Q07</b> 変えられないと分かっていても、過去の失敗について考え続ける。<strong>よくある</strong></a><a href="#source-question-8" data-source-question="8"><b>Q09</b> 失敗すると、自分を責め続け、そのことを否定的に考え続ける。<strong>よくある</strong></a><a href="#source-question-10" data-source-question="10"><b>Q11</b> 何が起こるか分からないとき、最悪の結果を予想することがよくある。<strong>よくある</strong></a><a href="#source-question-15" data-source-question="15"><b>Q16</b> 何かで気持ちが乱れると、日常の活動に集中することが難しくなる。<strong>よくある</strong></a><a href="#source-question-20" data-source-question="20"><b>Q21</b> 間違った選択をするのが怖くて、大事な決断を先送りにする。<strong>よくある</strong></a><a href="#source-question-31" data-source-question="31"><b>Q32</b> 自分ではどうにもできないと分かっていても、そのことを心配し続ける。<strong>ほぼいつも</strong></a><a href="#source-question-33" data-source-question="33"><b>Q34</b> ストレスがあると、自分のことをいたわるのが難しくなる。<strong>よくある</strong></a></div></details><details class="summary-finding varies" data-finding-group="varies"><summary><strong>5</strong><span>ときどき</span></summary><div class="summary-evidence"><a href="#source-question-3" data-source-question="3"><b>Q04</b> 過去の経験が今の自分の反応に影響しているとき、それに気づける。<strong>ときどき</strong></a><a href="#source-question-12" data-source-question="12"><b>Q13</b> 腹が立ったときは、反応する前に落ち着こうとする。<strong>ときどき</strong></a><a href="#source-question-14" data-source-question="14"><b>Q15</b> 不安になったり動揺したりしても、すぐにすべてを解決しなければとは感じない。<strong>ときどき</strong></a><a href="#source-question-26" data-source-question="26"><b>Q27</b> 気まずく感じるときでも、自分に必要なことを人に伝えられる。<strong>ときどき</strong></a><a href="#source-question-29" data-source-question="29"><b>Q30</b> 気が進まないことを頼まれたとき、断ることができる。<strong>ときどき</strong></a></div></details></div></section>
+ <aside class="report-side-panel" aria-label="質問" hidden><section id="report-findings" class="major-report-panel" hidden><button type="button" class="report-panel-close" data-report-close>閉じる ×</button><div class="summary-findings"><details class="summary-finding support" data-finding-group="support"><summary><strong>24</strong><span>強み</span></summary><div class="summary-evidence"><a href="#source-question-0" data-source-question="0"><b>Q01</b> 気持ちが変わったとき、たいていは何がその変化のきっかけだったか分かる。<strong>よくある</strong></a><a href="#source-question-1" data-source-question="1"><b>Q02</b> 何かを決めるとき、自分の気持ちと事実のどちらにより影響されているか分かる。<strong>よくある</strong></a><a href="#source-question-2" data-source-question="2"><b>Q03</b> 何かに強く反応したとき、なぜそう反応したのか分からないことがよくある。<strong>めったにない</strong></a><a href="#source-question-4" data-source-question="4"><b>Q05</b> 言い争った後、自分に何か別のやり方ができたか考える。<strong>ほぼいつも</strong></a><a href="#source-question-5" data-source-question="5"><b>Q06</b> 早まって結論を出す前に、実際に何が起きたのかを理解しようとする。<strong>よくある</strong></a><a href="#source-question-7" data-source-question="7"><b>Q08</b> 物事が予想どおりに進まないとき、違った見方ができないか考える。<strong>よくある</strong></a><a href="#source-question-9" data-source-question="9"><b>Q10</b> 新しいことを知ったら、自分の意見を変えることもいとわない。<strong>ほぼいつも</strong></a><a href="#source-question-11" data-source-question="11"><b>Q12</b> 問題を解決する最初の試みがうまくいかなければ、別の方法を試す。<strong>よくある</strong></a><a href="#source-question-13" data-source-question="13"><b>Q14</b> 気持ちが乱れているとき、後で後悔することを言ったりしたりすることがある。<strong>めったにない</strong></a><a href="#source-question-16" data-source-question="16"><b>Q17</b> ストレスを感じたり動揺したりしたときは、気持ちが落ち着くことをする。<strong>よくある</strong></a><a href="#source-question-17" data-source-question="17"><b>Q18</b> 誰かに嫌な思いをさせられたときも、怒鳴ったり相手を責めたりせずに気持ちを伝えられる。<strong>よくある</strong></a><a href="#source-question-18" data-source-question="18"><b>Q19</b> 大事な決断をする前に、それが自分と他の人にどう影響するかを考える。<strong>ほぼいつも</strong></a><a href="#source-question-19" data-source-question="19"><b>Q20</b> すぐに決断して、後で後悔することがある。<strong>めったにない</strong></a><a href="#source-question-21" data-source-question="21"><b>Q22</b> 結果がどうなるか分からなくても、自分の目標に向かって取り組み続ける。<strong>よくある</strong></a><a href="#source-question-22" data-source-question="22"><b>Q23</b> 間違っているかもしれないと思っても、自分の決断を変えるのは難しい。<strong>めったにない</strong></a><a href="#source-question-23" data-source-question="23"><b>Q24</b> 日々の決断には、たいてい自分が最も大切にしていることが表れている。<strong>よくある</strong></a><a href="#source-question-24" data-source-question="24"><b>Q25</b> 意見が合わない相手に対しても、その人の見方を理解しようとする。<strong>よくある</strong></a><a href="#source-question-25" data-source-question="25"><b>Q26</b> 間違いを指摘されると、相手の話を聞く前に自分を弁護しようとする。<strong>めったにない</strong></a><a href="#source-question-27" data-source-question="27"><b>Q28</b> 相手に尋ねずに、なぜそう行動したのかを推測することがよくある。<strong>めったにない</strong></a><a href="#source-question-28" data-source-question="28"><b>Q29</b> 誰かを傷つけたと気づいたとき、自分の間違いを認められる。<strong>ほぼいつも</strong></a><a href="#source-question-30" data-source-question="30"><b>Q31</b> 難しい問題に直面しても、たいてい前に進む方法を見つけられる。<strong>よくある</strong></a><a href="#source-question-32" data-source-question="32"><b>Q33</b> 予定どおりに進まないときも、状況に合わせて前に進める。<strong>よくある</strong></a><a href="#source-question-34" data-source-question="34"><b>Q35</b> 難しい状況に直面したとき、気兼ねせずに助けを求められる。<strong>よくある</strong></a><a href="#source-question-35" data-source-question="35"><b>Q36</b> 何かがうまくいかなかったとき、そこから学ぼうとする。<strong>ほぼいつも</strong></a></div></details><details class="summary-finding focus" data-finding-group="focus"><summary><strong>7</strong><span>成長の余地</span></summary><div class="summary-evidence"><a href="#source-question-6" data-source-question="6"><b>Q07</b> 変えられないと分かっていても、過去の失敗について考え続ける。<strong>よくある</strong></a><a href="#source-question-8" data-source-question="8"><b>Q09</b> 失敗すると、自分を責め続け、そのことを否定的に考え続ける。<strong>よくある</strong></a><a href="#source-question-10" data-source-question="10"><b>Q11</b> 何が起こるか分からないとき、最悪の結果を予想することがよくある。<strong>よくある</strong></a><a href="#source-question-15" data-source-question="15"><b>Q16</b> 何かで気持ちが乱れると、日常の活動に集中することが難しくなる。<strong>よくある</strong></a><a href="#source-question-20" data-source-question="20"><b>Q21</b> 間違った選択をするのが怖くて、大事な決断を先送りにする。<strong>よくある</strong></a><a href="#source-question-31" data-source-question="31"><b>Q32</b> 自分ではどうにもできないと分かっていても、そのことを心配し続ける。<strong>ほぼいつも</strong></a><a href="#source-question-33" data-source-question="33"><b>Q34</b> ストレスがあると、自分のことをいたわるのが難しくなる。<strong>よくある</strong></a></div></details><details class="summary-finding varies" data-finding-group="varies"><summary><strong>5</strong><span>ときどき</span></summary><div class="summary-evidence"><a href="#source-question-3" data-source-question="3"><b>Q04</b> 過去の経験が今の自分の反応に影響しているとき、それに気づける。<strong>ときどき</strong></a><a href="#source-question-12" data-source-question="12"><b>Q13</b> 腹が立ったときは、反応する前に落ち着こうとする。<strong>ときどき</strong></a><a href="#source-question-14" data-source-question="14"><b>Q15</b> 不安になったり動揺したりしても、すぐにすべてを解決しなければとは感じない。<strong>ときどき</strong></a><a href="#source-question-26" data-source-question="26"><b>Q27</b> 気まずく感じるときでも、自分に必要なことを人に伝えられる。<strong>ときどき</strong></a><a href="#source-question-29" data-source-question="29"><b>Q30</b> 気が進まないことを頼まれたとき、断ることができる。<strong>ときどき</strong></a></div></details></div></section>
  <section class="six-report-notes" hidden id="report-details" aria-labelledby="six-notes-title">
- <button type="button" class="report-panel-close" data-report-close>Close ×</button><h2 id="six-notes-title">分野</h2>
+ <button type="button" class="report-panel-close" data-report-close>閉じる ×</button><h2 id="six-notes-title">分野</h2>
  <div class="six-report-note-grid"><article class="six-report-note" data-report-area-note id="area-0">
   <h3>自己への気づきと自己理解</h3><div class="category-graph" style="--category-color:#6284d7">
  <div class="category-graph-modes"><input type="radio" name="category-graph-0" id="category-graph-0-bars" checked><label for="category-graph-0-bars">Bars</label><input type="radio" name="category-graph-0" id="category-graph-0-lines"><label for="category-graph-0-lines">Lines</label>
@@ -391,265 +397,301 @@
   </article></div></section>
 
  <section class="report-answer-lab" id="report-answer-lab" hidden>
- <header class="report-inspector-heading"><div><p class="report-inspector-eyebrow">あなたの回答</p><h2 data-question-panel-title tabindex="-1" aria-live="polite">Related questions</h2></div><button type="button" class="report-panel-close" data-report-close>閉じる <span aria-hidden="true">↑</span></button></header>
- <button type="button" class="story-return" data-story-return>↑ あなたの回答</button>
- <p class="report-lab-notice">Try a different answer to update the story and chart. Changes are temporary.</p>
- <div class="report-live-totals"><span><b>強み</b><strong>24</strong></span><span><b>成長の余地</b><strong>7</strong></span><span><b>ときどき</b><strong>5</strong></span><a href="#consolidated-summary">View updated summary ↑</a></div>
+ <header class="report-inspector-heading"><div><p class="report-inspector-eyebrow">あなたの回答</p><h2 data-question-panel-title tabindex="-1" aria-live="polite">質問</h2></div><button type="button" class="report-panel-close" data-report-close>閉じる <span aria-hidden="true">↑</span></button></header>
+ <button type="button" class="story-return" data-story-return>↑ 物語に戻る</button>
+ <p class="report-lab-notice">別の回答で物語とグラフの変化を確認できます。変更は保存されません。</p>
+ <div class="report-live-totals"><span><b>強み</b><strong>24</strong></span><span><b>成長の余地</b><strong>7</strong></span><span><b>ときどき</b><strong>5</strong></span><a href="#consolidated-summary">あなたの回答 ↑</a></div>
  <div class="report-inspector-questions"><details class="report-source-area" data-source-area="0"><summary><span>自己への気づきと自己理解</span><span data-source-count>6</span></summary><article class="report-source-question" id="source-question-0" data-source-index="0">
     <div class="report-question-meta"><span class="report-question-number">Q01</span><span class="report-answer-category support">強み</span></div>
     <label id="report-question-label-0" for="report-answer-0">気持ちが変わったとき、たいていは何がその変化のきっかけだったか分かる。</label>
-    <div class="report-response-field"><span id="report-answer-label-0" class="report-field-label">Your answer</span><select id="report-answer-0" data-report-answer="0" aria-labelledby="report-question-label-0 report-answer-label-0"><option value="0" >まったくない</option><option value="1" >めったにない</option><option value="2" >ときどき</option><option value="3" selected>よくある</option><option value="4" >ほぼいつも</option></select></div>
+    <div class="report-response-field"><span id="report-answer-label-0" class="report-field-label">あなたの回答</span><select id="report-answer-0" data-report-answer="0" aria-labelledby="report-question-label-0 report-answer-label-0"><option value="0" >まったくない</option><option value="1" >めったにない</option><option value="2" >ときどき</option><option value="3" selected>よくある</option><option value="4" >ほぼいつも</option></select></div>
     <p class="question-change-note"></p>
 
+    <details class="report-answer-reading report-reading-fold"><summary>この回答から考えられること</summary><p data-area-meaning="0">強み</p></details><div class="report-question-step report-action-mini"><strong>次の小さな一歩</strong><p data-area-practice="0">回答を一つ選び、最近の出来事と、次に試せる小さな一歩を考えてみましょう。</p></div>
 
    </article><article class="report-source-question" id="source-question-1" data-source-index="1">
     <div class="report-question-meta"><span class="report-question-number">Q02</span><span class="report-answer-category support">強み</span></div>
     <label id="report-question-label-1" for="report-answer-1">何かを決めるとき、自分の気持ちと事実のどちらにより影響されているか分かる。</label>
-    <div class="report-response-field"><span id="report-answer-label-1" class="report-field-label">Your answer</span><select id="report-answer-1" data-report-answer="1" aria-labelledby="report-question-label-1 report-answer-label-1"><option value="0" >まったくない</option><option value="1" >めったにない</option><option value="2" >ときどき</option><option value="3" selected>よくある</option><option value="4" >ほぼいつも</option></select></div>
+    <div class="report-response-field"><span id="report-answer-label-1" class="report-field-label">あなたの回答</span><select id="report-answer-1" data-report-answer="1" aria-labelledby="report-question-label-1 report-answer-label-1"><option value="0" >まったくない</option><option value="1" >めったにない</option><option value="2" >ときどき</option><option value="3" selected>よくある</option><option value="4" >ほぼいつも</option></select></div>
     <p class="question-change-note"></p>
 
+    <details class="report-answer-reading report-reading-fold"><summary>この回答から考えられること</summary><p data-area-meaning="1">強み</p></details><div class="report-question-step report-action-mini"><strong>次の小さな一歩</strong><p data-area-practice="1">回答を一つ選び、最近の出来事と、次に試せる小さな一歩を考えてみましょう。</p></div>
 
    </article><article class="report-source-question" id="source-question-2" data-source-index="2">
     <div class="report-question-meta"><span class="report-question-number">Q03</span><span class="report-answer-category support">強み</span></div>
     <label id="report-question-label-2" for="report-answer-2">何かに強く反応したとき、なぜそう反応したのか分からないことがよくある。</label>
-    <div class="report-response-field"><span id="report-answer-label-2" class="report-field-label">Your answer</span><select id="report-answer-2" data-report-answer="2" aria-labelledby="report-question-label-2 report-answer-label-2"><option value="0" >まったくない</option><option value="1" selected>めったにない</option><option value="2" >ときどき</option><option value="3" >よくある</option><option value="4" >ほぼいつも</option></select></div>
+    <div class="report-response-field"><span id="report-answer-label-2" class="report-field-label">あなたの回答</span><select id="report-answer-2" data-report-answer="2" aria-labelledby="report-question-label-2 report-answer-label-2"><option value="0" >まったくない</option><option value="1" selected>めったにない</option><option value="2" >ときどき</option><option value="3" >よくある</option><option value="4" >ほぼいつも</option></select></div>
     <p class="question-change-note"></p>
 
+    <details class="report-answer-reading report-reading-fold"><summary>この回答から考えられること</summary><p data-area-meaning="2">強み</p></details><div class="report-question-step report-action-mini"><strong>次の小さな一歩</strong><p data-area-practice="2">回答を一つ選び、最近の出来事と、次に試せる小さな一歩を考えてみましょう。</p></div>
 
    </article><article class="report-source-question" id="source-question-3" data-source-index="3">
     <div class="report-question-meta"><span class="report-question-number">Q04</span><span class="report-answer-category varies">ときどき</span></div>
     <label id="report-question-label-3" for="report-answer-3">過去の経験が今の自分の反応に影響しているとき、それに気づける。</label>
-    <div class="report-response-field"><span id="report-answer-label-3" class="report-field-label">Your answer</span><select id="report-answer-3" data-report-answer="3" aria-labelledby="report-question-label-3 report-answer-label-3"><option value="0" >まったくない</option><option value="1" >めったにない</option><option value="2" selected>ときどき</option><option value="3" >よくある</option><option value="4" >ほぼいつも</option></select></div>
+    <div class="report-response-field"><span id="report-answer-label-3" class="report-field-label">あなたの回答</span><select id="report-answer-3" data-report-answer="3" aria-labelledby="report-question-label-3 report-answer-label-3"><option value="0" >まったくない</option><option value="1" >めったにない</option><option value="2" selected>ときどき</option><option value="3" >よくある</option><option value="4" >ほぼいつも</option></select></div>
     <p class="question-change-note"></p>
 
+    <details class="report-answer-reading report-reading-fold"><summary>この回答から考えられること</summary><p data-area-meaning="3">ときどき</p></details><div class="report-question-step report-action-mini"><strong>次の小さな一歩</strong><p data-area-practice="3">回答を一つ選び、最近の出来事と、次に試せる小さな一歩を考えてみましょう。</p></div>
 
    </article><article class="report-source-question" id="source-question-4" data-source-index="4">
     <div class="report-question-meta"><span class="report-question-number">Q05</span><span class="report-answer-category support">強み</span></div>
     <label id="report-question-label-4" for="report-answer-4">言い争った後、自分に何か別のやり方ができたか考える。</label>
-    <div class="report-response-field"><span id="report-answer-label-4" class="report-field-label">Your answer</span><select id="report-answer-4" data-report-answer="4" aria-labelledby="report-question-label-4 report-answer-label-4"><option value="0" >まったくない</option><option value="1" >めったにない</option><option value="2" >ときどき</option><option value="3" >よくある</option><option value="4" selected>ほぼいつも</option></select></div>
+    <div class="report-response-field"><span id="report-answer-label-4" class="report-field-label">あなたの回答</span><select id="report-answer-4" data-report-answer="4" aria-labelledby="report-question-label-4 report-answer-label-4"><option value="0" >まったくない</option><option value="1" >めったにない</option><option value="2" >ときどき</option><option value="3" >よくある</option><option value="4" selected>ほぼいつも</option></select></div>
     <p class="question-change-note"></p>
 
+    <details class="report-answer-reading report-reading-fold"><summary>この回答から考えられること</summary><p data-area-meaning="4">強み</p></details><div class="report-question-step report-action-mini"><strong>次の小さな一歩</strong><p data-area-practice="4">回答を一つ選び、最近の出来事と、次に試せる小さな一歩を考えてみましょう。</p></div>
 
    </article><article class="report-source-question" id="source-question-5" data-source-index="5">
     <div class="report-question-meta"><span class="report-question-number">Q06</span><span class="report-answer-category support">強み</span></div>
     <label id="report-question-label-5" for="report-answer-5">早まって結論を出す前に、実際に何が起きたのかを理解しようとする。</label>
-    <div class="report-response-field"><span id="report-answer-label-5" class="report-field-label">Your answer</span><select id="report-answer-5" data-report-answer="5" aria-labelledby="report-question-label-5 report-answer-label-5"><option value="0" >まったくない</option><option value="1" >めったにない</option><option value="2" >ときどき</option><option value="3" selected>よくある</option><option value="4" >ほぼいつも</option></select></div>
+    <div class="report-response-field"><span id="report-answer-label-5" class="report-field-label">あなたの回答</span><select id="report-answer-5" data-report-answer="5" aria-labelledby="report-question-label-5 report-answer-label-5"><option value="0" >まったくない</option><option value="1" >めったにない</option><option value="2" >ときどき</option><option value="3" selected>よくある</option><option value="4" >ほぼいつも</option></select></div>
     <p class="question-change-note"></p>
 
+    <details class="report-answer-reading report-reading-fold"><summary>この回答から考えられること</summary><p data-area-meaning="5">強み</p></details><div class="report-question-step report-action-mini"><strong>次の小さな一歩</strong><p data-area-practice="5">回答を一つ選び、最近の出来事と、次に試せる小さな一歩を考えてみましょう。</p></div>
 
    </article></details><details class="report-source-area" data-source-area="1"><summary><span>思考パターンと柔軟な考え方</span><span data-source-count>6</span></summary><article class="report-source-question" id="source-question-6" data-source-index="6">
     <div class="report-question-meta"><span class="report-question-number">Q07</span><span class="report-answer-category focus">成長の余地</span></div>
     <label id="report-question-label-6" for="report-answer-6">変えられないと分かっていても、過去の失敗について考え続ける。</label>
-    <div class="report-response-field"><span id="report-answer-label-6" class="report-field-label">Your answer</span><select id="report-answer-6" data-report-answer="6" aria-labelledby="report-question-label-6 report-answer-label-6"><option value="0" >まったくない</option><option value="1" >めったにない</option><option value="2" >ときどき</option><option value="3" selected>よくある</option><option value="4" >ほぼいつも</option></select></div>
+    <div class="report-response-field"><span id="report-answer-label-6" class="report-field-label">あなたの回答</span><select id="report-answer-6" data-report-answer="6" aria-labelledby="report-question-label-6 report-answer-label-6"><option value="0" >まったくない</option><option value="1" >めったにない</option><option value="2" >ときどき</option><option value="3" selected>よくある</option><option value="4" >ほぼいつも</option></select></div>
     <p class="question-change-note"></p>
 
+    <details class="report-answer-reading report-reading-fold"><summary>この回答から考えられること</summary><p data-area-meaning="6">成長の余地</p></details><div class="report-question-step report-action-mini"><strong>次の小さな一歩</strong><p data-area-practice="6">回答を一つ選び、最近の出来事と、次に試せる小さな一歩を考えてみましょう。</p></div>
 
    </article><article class="report-source-question" id="source-question-7" data-source-index="7">
     <div class="report-question-meta"><span class="report-question-number">Q08</span><span class="report-answer-category support">強み</span></div>
     <label id="report-question-label-7" for="report-answer-7">物事が予想どおりに進まないとき、違った見方ができないか考える。</label>
-    <div class="report-response-field"><span id="report-answer-label-7" class="report-field-label">Your answer</span><select id="report-answer-7" data-report-answer="7" aria-labelledby="report-question-label-7 report-answer-label-7"><option value="0" >まったくない</option><option value="1" >めったにない</option><option value="2" >ときどき</option><option value="3" selected>よくある</option><option value="4" >ほぼいつも</option></select></div>
+    <div class="report-response-field"><span id="report-answer-label-7" class="report-field-label">あなたの回答</span><select id="report-answer-7" data-report-answer="7" aria-labelledby="report-question-label-7 report-answer-label-7"><option value="0" >まったくない</option><option value="1" >めったにない</option><option value="2" >ときどき</option><option value="3" selected>よくある</option><option value="4" >ほぼいつも</option></select></div>
     <p class="question-change-note"></p>
 
+    <details class="report-answer-reading report-reading-fold"><summary>この回答から考えられること</summary><p data-area-meaning="7">強み</p></details><div class="report-question-step report-action-mini"><strong>次の小さな一歩</strong><p data-area-practice="7">回答を一つ選び、最近の出来事と、次に試せる小さな一歩を考えてみましょう。</p></div>
 
    </article><article class="report-source-question" id="source-question-8" data-source-index="8">
     <div class="report-question-meta"><span class="report-question-number">Q09</span><span class="report-answer-category focus">成長の余地</span></div>
     <label id="report-question-label-8" for="report-answer-8">失敗すると、自分を責め続け、そのことを否定的に考え続ける。</label>
-    <div class="report-response-field"><span id="report-answer-label-8" class="report-field-label">Your answer</span><select id="report-answer-8" data-report-answer="8" aria-labelledby="report-question-label-8 report-answer-label-8"><option value="0" >まったくない</option><option value="1" >めったにない</option><option value="2" >ときどき</option><option value="3" selected>よくある</option><option value="4" >ほぼいつも</option></select></div>
+    <div class="report-response-field"><span id="report-answer-label-8" class="report-field-label">あなたの回答</span><select id="report-answer-8" data-report-answer="8" aria-labelledby="report-question-label-8 report-answer-label-8"><option value="0" >まったくない</option><option value="1" >めったにない</option><option value="2" >ときどき</option><option value="3" selected>よくある</option><option value="4" >ほぼいつも</option></select></div>
     <p class="question-change-note"></p>
 
+    <details class="report-answer-reading report-reading-fold"><summary>この回答から考えられること</summary><p data-area-meaning="8">成長の余地</p></details><div class="report-question-step report-action-mini"><strong>次の小さな一歩</strong><p data-area-practice="8">回答を一つ選び、最近の出来事と、次に試せる小さな一歩を考えてみましょう。</p></div>
 
    </article><article class="report-source-question" id="source-question-9" data-source-index="9">
     <div class="report-question-meta"><span class="report-question-number">Q10</span><span class="report-answer-category support">強み</span></div>
     <label id="report-question-label-9" for="report-answer-9">新しいことを知ったら、自分の意見を変えることもいとわない。</label>
-    <div class="report-response-field"><span id="report-answer-label-9" class="report-field-label">Your answer</span><select id="report-answer-9" data-report-answer="9" aria-labelledby="report-question-label-9 report-answer-label-9"><option value="0" >まったくない</option><option value="1" >めったにない</option><option value="2" >ときどき</option><option value="3" >よくある</option><option value="4" selected>ほぼいつも</option></select></div>
+    <div class="report-response-field"><span id="report-answer-label-9" class="report-field-label">あなたの回答</span><select id="report-answer-9" data-report-answer="9" aria-labelledby="report-question-label-9 report-answer-label-9"><option value="0" >まったくない</option><option value="1" >めったにない</option><option value="2" >ときどき</option><option value="3" >よくある</option><option value="4" selected>ほぼいつも</option></select></div>
     <p class="question-change-note"></p>
 
+    <details class="report-answer-reading report-reading-fold"><summary>この回答から考えられること</summary><p data-area-meaning="9">強み</p></details><div class="report-question-step report-action-mini"><strong>次の小さな一歩</strong><p data-area-practice="9">回答を一つ選び、最近の出来事と、次に試せる小さな一歩を考えてみましょう。</p></div>
 
    </article><article class="report-source-question" id="source-question-10" data-source-index="10">
     <div class="report-question-meta"><span class="report-question-number">Q11</span><span class="report-answer-category focus">成長の余地</span></div>
     <label id="report-question-label-10" for="report-answer-10">何が起こるか分からないとき、最悪の結果を予想することがよくある。</label>
-    <div class="report-response-field"><span id="report-answer-label-10" class="report-field-label">Your answer</span><select id="report-answer-10" data-report-answer="10" aria-labelledby="report-question-label-10 report-answer-label-10"><option value="0" >まったくない</option><option value="1" >めったにない</option><option value="2" >ときどき</option><option value="3" selected>よくある</option><option value="4" >ほぼいつも</option></select></div>
+    <div class="report-response-field"><span id="report-answer-label-10" class="report-field-label">あなたの回答</span><select id="report-answer-10" data-report-answer="10" aria-labelledby="report-question-label-10 report-answer-label-10"><option value="0" >まったくない</option><option value="1" >めったにない</option><option value="2" >ときどき</option><option value="3" selected>よくある</option><option value="4" >ほぼいつも</option></select></div>
     <p class="question-change-note"></p>
 
+    <details class="report-answer-reading report-reading-fold"><summary>この回答から考えられること</summary><p data-area-meaning="10">成長の余地</p></details><div class="report-question-step report-action-mini"><strong>次の小さな一歩</strong><p data-area-practice="10">回答を一つ選び、最近の出来事と、次に試せる小さな一歩を考えてみましょう。</p></div>
 
    </article><article class="report-source-question" id="source-question-11" data-source-index="11">
     <div class="report-question-meta"><span class="report-question-number">Q12</span><span class="report-answer-category support">強み</span></div>
     <label id="report-question-label-11" for="report-answer-11">問題を解決する最初の試みがうまくいかなければ、別の方法を試す。</label>
-    <div class="report-response-field"><span id="report-answer-label-11" class="report-field-label">Your answer</span><select id="report-answer-11" data-report-answer="11" aria-labelledby="report-question-label-11 report-answer-label-11"><option value="0" >まったくない</option><option value="1" >めったにない</option><option value="2" >ときどき</option><option value="3" selected>よくある</option><option value="4" >ほぼいつも</option></select></div>
+    <div class="report-response-field"><span id="report-answer-label-11" class="report-field-label">あなたの回答</span><select id="report-answer-11" data-report-answer="11" aria-labelledby="report-question-label-11 report-answer-label-11"><option value="0" >まったくない</option><option value="1" >めったにない</option><option value="2" >ときどき</option><option value="3" selected>よくある</option><option value="4" >ほぼいつも</option></select></div>
     <p class="question-change-note"></p>
 
+    <details class="report-answer-reading report-reading-fold"><summary>この回答から考えられること</summary><p data-area-meaning="11">強み</p></details><div class="report-question-step report-action-mini"><strong>次の小さな一歩</strong><p data-area-practice="11">回答を一つ選び、最近の出来事と、次に試せる小さな一歩を考えてみましょう。</p></div>
 
    </article></details><details class="report-source-area" data-source-area="2"><summary><span>感情のバランスと反応の調整</span><span data-source-count>6</span></summary><article class="report-source-question" id="source-question-12" data-source-index="12">
     <div class="report-question-meta"><span class="report-question-number">Q13</span><span class="report-answer-category varies">ときどき</span></div>
     <label id="report-question-label-12" for="report-answer-12">腹が立ったときは、反応する前に落ち着こうとする。</label>
-    <div class="report-response-field"><span id="report-answer-label-12" class="report-field-label">Your answer</span><select id="report-answer-12" data-report-answer="12" aria-labelledby="report-question-label-12 report-answer-label-12"><option value="0" >まったくない</option><option value="1" >めったにない</option><option value="2" selected>ときどき</option><option value="3" >よくある</option><option value="4" >ほぼいつも</option></select></div>
+    <div class="report-response-field"><span id="report-answer-label-12" class="report-field-label">あなたの回答</span><select id="report-answer-12" data-report-answer="12" aria-labelledby="report-question-label-12 report-answer-label-12"><option value="0" >まったくない</option><option value="1" >めったにない</option><option value="2" selected>ときどき</option><option value="3" >よくある</option><option value="4" >ほぼいつも</option></select></div>
     <p class="question-change-note"></p>
 
+    <details class="report-answer-reading report-reading-fold"><summary>この回答から考えられること</summary><p data-area-meaning="12">ときどき</p></details><div class="report-question-step report-action-mini"><strong>次の小さな一歩</strong><p data-area-practice="12">回答を一つ選び、最近の出来事と、次に試せる小さな一歩を考えてみましょう。</p></div>
 
    </article><article class="report-source-question" id="source-question-13" data-source-index="13">
     <div class="report-question-meta"><span class="report-question-number">Q14</span><span class="report-answer-category support">強み</span></div>
     <label id="report-question-label-13" for="report-answer-13">気持ちが乱れているとき、後で後悔することを言ったりしたりすることがある。</label>
-    <div class="report-response-field"><span id="report-answer-label-13" class="report-field-label">Your answer</span><select id="report-answer-13" data-report-answer="13" aria-labelledby="report-question-label-13 report-answer-label-13"><option value="0" >まったくない</option><option value="1" selected>めったにない</option><option value="2" >ときどき</option><option value="3" >よくある</option><option value="4" >ほぼいつも</option></select></div>
+    <div class="report-response-field"><span id="report-answer-label-13" class="report-field-label">あなたの回答</span><select id="report-answer-13" data-report-answer="13" aria-labelledby="report-question-label-13 report-answer-label-13"><option value="0" >まったくない</option><option value="1" selected>めったにない</option><option value="2" >ときどき</option><option value="3" >よくある</option><option value="4" >ほぼいつも</option></select></div>
     <p class="question-change-note"></p>
 
+    <details class="report-answer-reading report-reading-fold"><summary>この回答から考えられること</summary><p data-area-meaning="13">強み</p></details><div class="report-question-step report-action-mini"><strong>次の小さな一歩</strong><p data-area-practice="13">回答を一つ選び、最近の出来事と、次に試せる小さな一歩を考えてみましょう。</p></div>
 
    </article><article class="report-source-question" id="source-question-14" data-source-index="14">
     <div class="report-question-meta"><span class="report-question-number">Q15</span><span class="report-answer-category varies">ときどき</span></div>
     <label id="report-question-label-14" for="report-answer-14">不安になったり動揺したりしても、すぐにすべてを解決しなければとは感じない。</label>
-    <div class="report-response-field"><span id="report-answer-label-14" class="report-field-label">Your answer</span><select id="report-answer-14" data-report-answer="14" aria-labelledby="report-question-label-14 report-answer-label-14"><option value="0" >まったくない</option><option value="1" >めったにない</option><option value="2" selected>ときどき</option><option value="3" >よくある</option><option value="4" >ほぼいつも</option></select></div>
+    <div class="report-response-field"><span id="report-answer-label-14" class="report-field-label">あなたの回答</span><select id="report-answer-14" data-report-answer="14" aria-labelledby="report-question-label-14 report-answer-label-14"><option value="0" >まったくない</option><option value="1" >めったにない</option><option value="2" selected>ときどき</option><option value="3" >よくある</option><option value="4" >ほぼいつも</option></select></div>
     <p class="question-change-note"></p>
 
+    <details class="report-answer-reading report-reading-fold"><summary>この回答から考えられること</summary><p data-area-meaning="14">ときどき</p></details><div class="report-question-step report-action-mini"><strong>次の小さな一歩</strong><p data-area-practice="14">回答を一つ選び、最近の出来事と、次に試せる小さな一歩を考えてみましょう。</p></div>
 
    </article><article class="report-source-question" id="source-question-15" data-source-index="15">
     <div class="report-question-meta"><span class="report-question-number">Q16</span><span class="report-answer-category focus">成長の余地</span></div>
     <label id="report-question-label-15" for="report-answer-15">何かで気持ちが乱れると、日常の活動に集中することが難しくなる。</label>
-    <div class="report-response-field"><span id="report-answer-label-15" class="report-field-label">Your answer</span><select id="report-answer-15" data-report-answer="15" aria-labelledby="report-question-label-15 report-answer-label-15"><option value="0" >まったくない</option><option value="1" >めったにない</option><option value="2" >ときどき</option><option value="3" selected>よくある</option><option value="4" >ほぼいつも</option></select></div>
+    <div class="report-response-field"><span id="report-answer-label-15" class="report-field-label">あなたの回答</span><select id="report-answer-15" data-report-answer="15" aria-labelledby="report-question-label-15 report-answer-label-15"><option value="0" >まったくない</option><option value="1" >めったにない</option><option value="2" >ときどき</option><option value="3" selected>よくある</option><option value="4" >ほぼいつも</option></select></div>
     <p class="question-change-note"></p>
 
+    <details class="report-answer-reading report-reading-fold"><summary>この回答から考えられること</summary><p data-area-meaning="15">成長の余地</p></details><div class="report-question-step report-action-mini"><strong>次の小さな一歩</strong><p data-area-practice="15">回答を一つ選び、最近の出来事と、次に試せる小さな一歩を考えてみましょう。</p></div>
 
    </article><article class="report-source-question" id="source-question-16" data-source-index="16">
     <div class="report-question-meta"><span class="report-question-number">Q17</span><span class="report-answer-category support">強み</span></div>
     <label id="report-question-label-16" for="report-answer-16">ストレスを感じたり動揺したりしたときは、気持ちが落ち着くことをする。</label>
-    <div class="report-response-field"><span id="report-answer-label-16" class="report-field-label">Your answer</span><select id="report-answer-16" data-report-answer="16" aria-labelledby="report-question-label-16 report-answer-label-16"><option value="0" >まったくない</option><option value="1" >めったにない</option><option value="2" >ときどき</option><option value="3" selected>よくある</option><option value="4" >ほぼいつも</option></select></div>
+    <div class="report-response-field"><span id="report-answer-label-16" class="report-field-label">あなたの回答</span><select id="report-answer-16" data-report-answer="16" aria-labelledby="report-question-label-16 report-answer-label-16"><option value="0" >まったくない</option><option value="1" >めったにない</option><option value="2" >ときどき</option><option value="3" selected>よくある</option><option value="4" >ほぼいつも</option></select></div>
     <p class="question-change-note"></p>
 
+    <details class="report-answer-reading report-reading-fold"><summary>この回答から考えられること</summary><p data-area-meaning="16">強み</p></details><div class="report-question-step report-action-mini"><strong>次の小さな一歩</strong><p data-area-practice="16">回答を一つ選び、最近の出来事と、次に試せる小さな一歩を考えてみましょう。</p></div>
 
    </article><article class="report-source-question" id="source-question-17" data-source-index="17">
     <div class="report-question-meta"><span class="report-question-number">Q18</span><span class="report-answer-category support">強み</span></div>
     <label id="report-question-label-17" for="report-answer-17">誰かに嫌な思いをさせられたときも、怒鳴ったり相手を責めたりせずに気持ちを伝えられる。</label>
-    <div class="report-response-field"><span id="report-answer-label-17" class="report-field-label">Your answer</span><select id="report-answer-17" data-report-answer="17" aria-labelledby="report-question-label-17 report-answer-label-17"><option value="0" >まったくない</option><option value="1" >めったにない</option><option value="2" >ときどき</option><option value="3" selected>よくある</option><option value="4" >ほぼいつも</option></select></div>
+    <div class="report-response-field"><span id="report-answer-label-17" class="report-field-label">あなたの回答</span><select id="report-answer-17" data-report-answer="17" aria-labelledby="report-question-label-17 report-answer-label-17"><option value="0" >まったくない</option><option value="1" >めったにない</option><option value="2" >ときどき</option><option value="3" selected>よくある</option><option value="4" >ほぼいつも</option></select></div>
     <p class="question-change-note"></p>
 
+    <details class="report-answer-reading report-reading-fold"><summary>この回答から考えられること</summary><p data-area-meaning="17">強み</p></details><div class="report-question-step report-action-mini"><strong>次の小さな一歩</strong><p data-area-practice="17">回答を一つ選び、最近の出来事と、次に試せる小さな一歩を考えてみましょう。</p></div>
 
    </article></details><details class="report-source-area" data-source-area="3"><summary><span>意思決定と行動のコントロール</span><span data-source-count>6</span></summary><article class="report-source-question" id="source-question-18" data-source-index="18">
     <div class="report-question-meta"><span class="report-question-number">Q19</span><span class="report-answer-category support">強み</span></div>
     <label id="report-question-label-18" for="report-answer-18">大事な決断をする前に、それが自分と他の人にどう影響するかを考える。</label>
-    <div class="report-response-field"><span id="report-answer-label-18" class="report-field-label">Your answer</span><select id="report-answer-18" data-report-answer="18" aria-labelledby="report-question-label-18 report-answer-label-18"><option value="0" >まったくない</option><option value="1" >めったにない</option><option value="2" >ときどき</option><option value="3" >よくある</option><option value="4" selected>ほぼいつも</option></select></div>
+    <div class="report-response-field"><span id="report-answer-label-18" class="report-field-label">あなたの回答</span><select id="report-answer-18" data-report-answer="18" aria-labelledby="report-question-label-18 report-answer-label-18"><option value="0" >まったくない</option><option value="1" >めったにない</option><option value="2" >ときどき</option><option value="3" >よくある</option><option value="4" selected>ほぼいつも</option></select></div>
     <p class="question-change-note"></p>
 
+    <details class="report-answer-reading report-reading-fold"><summary>この回答から考えられること</summary><p data-area-meaning="18">強み</p></details><div class="report-question-step report-action-mini"><strong>次の小さな一歩</strong><p data-area-practice="18">回答を一つ選び、最近の出来事と、次に試せる小さな一歩を考えてみましょう。</p></div>
 
    </article><article class="report-source-question" id="source-question-19" data-source-index="19">
     <div class="report-question-meta"><span class="report-question-number">Q20</span><span class="report-answer-category support">強み</span></div>
     <label id="report-question-label-19" for="report-answer-19">すぐに決断して、後で後悔することがある。</label>
-    <div class="report-response-field"><span id="report-answer-label-19" class="report-field-label">Your answer</span><select id="report-answer-19" data-report-answer="19" aria-labelledby="report-question-label-19 report-answer-label-19"><option value="0" >まったくない</option><option value="1" selected>めったにない</option><option value="2" >ときどき</option><option value="3" >よくある</option><option value="4" >ほぼいつも</option></select></div>
+    <div class="report-response-field"><span id="report-answer-label-19" class="report-field-label">あなたの回答</span><select id="report-answer-19" data-report-answer="19" aria-labelledby="report-question-label-19 report-answer-label-19"><option value="0" >まったくない</option><option value="1" selected>めったにない</option><option value="2" >ときどき</option><option value="3" >よくある</option><option value="4" >ほぼいつも</option></select></div>
     <p class="question-change-note"></p>
 
+    <details class="report-answer-reading report-reading-fold"><summary>この回答から考えられること</summary><p data-area-meaning="19">強み</p></details><div class="report-question-step report-action-mini"><strong>次の小さな一歩</strong><p data-area-practice="19">回答を一つ選び、最近の出来事と、次に試せる小さな一歩を考えてみましょう。</p></div>
 
    </article><article class="report-source-question" id="source-question-20" data-source-index="20">
     <div class="report-question-meta"><span class="report-question-number">Q21</span><span class="report-answer-category focus">成長の余地</span></div>
     <label id="report-question-label-20" for="report-answer-20">間違った選択をするのが怖くて、大事な決断を先送りにする。</label>
-    <div class="report-response-field"><span id="report-answer-label-20" class="report-field-label">Your answer</span><select id="report-answer-20" data-report-answer="20" aria-labelledby="report-question-label-20 report-answer-label-20"><option value="0" >まったくない</option><option value="1" >めったにない</option><option value="2" >ときどき</option><option value="3" selected>よくある</option><option value="4" >ほぼいつも</option></select></div>
+    <div class="report-response-field"><span id="report-answer-label-20" class="report-field-label">あなたの回答</span><select id="report-answer-20" data-report-answer="20" aria-labelledby="report-question-label-20 report-answer-label-20"><option value="0" >まったくない</option><option value="1" >めったにない</option><option value="2" >ときどき</option><option value="3" selected>よくある</option><option value="4" >ほぼいつも</option></select></div>
     <p class="question-change-note"></p>
 
+    <details class="report-answer-reading report-reading-fold"><summary>この回答から考えられること</summary><p data-area-meaning="20">成長の余地</p></details><div class="report-question-step report-action-mini"><strong>次の小さな一歩</strong><p data-area-practice="20">回答を一つ選び、最近の出来事と、次に試せる小さな一歩を考えてみましょう。</p></div>
 
    </article><article class="report-source-question" id="source-question-21" data-source-index="21">
     <div class="report-question-meta"><span class="report-question-number">Q22</span><span class="report-answer-category support">強み</span></div>
     <label id="report-question-label-21" for="report-answer-21">結果がどうなるか分からなくても、自分の目標に向かって取り組み続ける。</label>
-    <div class="report-response-field"><span id="report-answer-label-21" class="report-field-label">Your answer</span><select id="report-answer-21" data-report-answer="21" aria-labelledby="report-question-label-21 report-answer-label-21"><option value="0" >まったくない</option><option value="1" >めったにない</option><option value="2" >ときどき</option><option value="3" selected>よくある</option><option value="4" >ほぼいつも</option></select></div>
+    <div class="report-response-field"><span id="report-answer-label-21" class="report-field-label">あなたの回答</span><select id="report-answer-21" data-report-answer="21" aria-labelledby="report-question-label-21 report-answer-label-21"><option value="0" >まったくない</option><option value="1" >めったにない</option><option value="2" >ときどき</option><option value="3" selected>よくある</option><option value="4" >ほぼいつも</option></select></div>
     <p class="question-change-note"></p>
 
+    <details class="report-answer-reading report-reading-fold"><summary>この回答から考えられること</summary><p data-area-meaning="21">強み</p></details><div class="report-question-step report-action-mini"><strong>次の小さな一歩</strong><p data-area-practice="21">回答を一つ選び、最近の出来事と、次に試せる小さな一歩を考えてみましょう。</p></div>
 
    </article><article class="report-source-question" id="source-question-22" data-source-index="22">
     <div class="report-question-meta"><span class="report-question-number">Q23</span><span class="report-answer-category support">強み</span></div>
     <label id="report-question-label-22" for="report-answer-22">間違っているかもしれないと思っても、自分の決断を変えるのは難しい。</label>
-    <div class="report-response-field"><span id="report-answer-label-22" class="report-field-label">Your answer</span><select id="report-answer-22" data-report-answer="22" aria-labelledby="report-question-label-22 report-answer-label-22"><option value="0" >まったくない</option><option value="1" selected>めったにない</option><option value="2" >ときどき</option><option value="3" >よくある</option><option value="4" >ほぼいつも</option></select></div>
+    <div class="report-response-field"><span id="report-answer-label-22" class="report-field-label">あなたの回答</span><select id="report-answer-22" data-report-answer="22" aria-labelledby="report-question-label-22 report-answer-label-22"><option value="0" >まったくない</option><option value="1" selected>めったにない</option><option value="2" >ときどき</option><option value="3" >よくある</option><option value="4" >ほぼいつも</option></select></div>
     <p class="question-change-note"></p>
 
+    <details class="report-answer-reading report-reading-fold"><summary>この回答から考えられること</summary><p data-area-meaning="22">強み</p></details><div class="report-question-step report-action-mini"><strong>次の小さな一歩</strong><p data-area-practice="22">回答を一つ選び、最近の出来事と、次に試せる小さな一歩を考えてみましょう。</p></div>
 
    </article><article class="report-source-question" id="source-question-23" data-source-index="23">
     <div class="report-question-meta"><span class="report-question-number">Q24</span><span class="report-answer-category support">強み</span></div>
     <label id="report-question-label-23" for="report-answer-23">日々の決断には、たいてい自分が最も大切にしていることが表れている。</label>
-    <div class="report-response-field"><span id="report-answer-label-23" class="report-field-label">Your answer</span><select id="report-answer-23" data-report-answer="23" aria-labelledby="report-question-label-23 report-answer-label-23"><option value="0" >まったくない</option><option value="1" >めったにない</option><option value="2" >ときどき</option><option value="3" selected>よくある</option><option value="4" >ほぼいつも</option></select></div>
+    <div class="report-response-field"><span id="report-answer-label-23" class="report-field-label">あなたの回答</span><select id="report-answer-23" data-report-answer="23" aria-labelledby="report-question-label-23 report-answer-label-23"><option value="0" >まったくない</option><option value="1" >めったにない</option><option value="2" >ときどき</option><option value="3" selected>よくある</option><option value="4" >ほぼいつも</option></select></div>
     <p class="question-change-note"></p>
 
+    <details class="report-answer-reading report-reading-fold"><summary>この回答から考えられること</summary><p data-area-meaning="23">強み</p></details><div class="report-question-step report-action-mini"><strong>次の小さな一歩</strong><p data-area-practice="23">回答を一つ選び、最近の出来事と、次に試せる小さな一歩を考えてみましょう。</p></div>
 
    </article></details><details class="report-source-area" data-source-area="4"><summary><span>人間関係と対人行動</span><span data-source-count>6</span></summary><article class="report-source-question" id="source-question-24" data-source-index="24">
     <div class="report-question-meta"><span class="report-question-number">Q25</span><span class="report-answer-category support">強み</span></div>
     <label id="report-question-label-24" for="report-answer-24">意見が合わない相手に対しても、その人の見方を理解しようとする。</label>
-    <div class="report-response-field"><span id="report-answer-label-24" class="report-field-label">Your answer</span><select id="report-answer-24" data-report-answer="24" aria-labelledby="report-question-label-24 report-answer-label-24"><option value="0" >まったくない</option><option value="1" >めったにない</option><option value="2" >ときどき</option><option value="3" selected>よくある</option><option value="4" >ほぼいつも</option></select></div>
+    <div class="report-response-field"><span id="report-answer-label-24" class="report-field-label">あなたの回答</span><select id="report-answer-24" data-report-answer="24" aria-labelledby="report-question-label-24 report-answer-label-24"><option value="0" >まったくない</option><option value="1" >めったにない</option><option value="2" >ときどき</option><option value="3" selected>よくある</option><option value="4" >ほぼいつも</option></select></div>
     <p class="question-change-note"></p>
 
+    <details class="report-answer-reading report-reading-fold"><summary>この回答から考えられること</summary><p data-area-meaning="24">強み</p></details><div class="report-question-step report-action-mini"><strong>次の小さな一歩</strong><p data-area-practice="24">回答を一つ選び、最近の出来事と、次に試せる小さな一歩を考えてみましょう。</p></div>
 
    </article><article class="report-source-question" id="source-question-25" data-source-index="25">
     <div class="report-question-meta"><span class="report-question-number">Q26</span><span class="report-answer-category support">強み</span></div>
     <label id="report-question-label-25" for="report-answer-25">間違いを指摘されると、相手の話を聞く前に自分を弁護しようとする。</label>
-    <div class="report-response-field"><span id="report-answer-label-25" class="report-field-label">Your answer</span><select id="report-answer-25" data-report-answer="25" aria-labelledby="report-question-label-25 report-answer-label-25"><option value="0" >まったくない</option><option value="1" selected>めったにない</option><option value="2" >ときどき</option><option value="3" >よくある</option><option value="4" >ほぼいつも</option></select></div>
+    <div class="report-response-field"><span id="report-answer-label-25" class="report-field-label">あなたの回答</span><select id="report-answer-25" data-report-answer="25" aria-labelledby="report-question-label-25 report-answer-label-25"><option value="0" >まったくない</option><option value="1" selected>めったにない</option><option value="2" >ときどき</option><option value="3" >よくある</option><option value="4" >ほぼいつも</option></select></div>
     <p class="question-change-note"></p>
 
+    <details class="report-answer-reading report-reading-fold"><summary>この回答から考えられること</summary><p data-area-meaning="25">強み</p></details><div class="report-question-step report-action-mini"><strong>次の小さな一歩</strong><p data-area-practice="25">回答を一つ選び、最近の出来事と、次に試せる小さな一歩を考えてみましょう。</p></div>
 
    </article><article class="report-source-question" id="source-question-26" data-source-index="26">
     <div class="report-question-meta"><span class="report-question-number">Q27</span><span class="report-answer-category varies">ときどき</span></div>
     <label id="report-question-label-26" for="report-answer-26">気まずく感じるときでも、自分に必要なことを人に伝えられる。</label>
-    <div class="report-response-field"><span id="report-answer-label-26" class="report-field-label">Your answer</span><select id="report-answer-26" data-report-answer="26" aria-labelledby="report-question-label-26 report-answer-label-26"><option value="0" >まったくない</option><option value="1" >めったにない</option><option value="2" selected>ときどき</option><option value="3" >よくある</option><option value="4" >ほぼいつも</option></select></div>
+    <div class="report-response-field"><span id="report-answer-label-26" class="report-field-label">あなたの回答</span><select id="report-answer-26" data-report-answer="26" aria-labelledby="report-question-label-26 report-answer-label-26"><option value="0" >まったくない</option><option value="1" >めったにない</option><option value="2" selected>ときどき</option><option value="3" >よくある</option><option value="4" >ほぼいつも</option></select></div>
     <p class="question-change-note"></p>
 
+    <details class="report-answer-reading report-reading-fold"><summary>この回答から考えられること</summary><p data-area-meaning="26">ときどき</p></details><div class="report-question-step report-action-mini"><strong>次の小さな一歩</strong><p data-area-practice="26">回答を一つ選び、最近の出来事と、次に試せる小さな一歩を考えてみましょう。</p></div>
 
    </article><article class="report-source-question" id="source-question-27" data-source-index="27">
     <div class="report-question-meta"><span class="report-question-number">Q28</span><span class="report-answer-category support">強み</span></div>
     <label id="report-question-label-27" for="report-answer-27">相手に尋ねずに、なぜそう行動したのかを推測することがよくある。</label>
-    <div class="report-response-field"><span id="report-answer-label-27" class="report-field-label">Your answer</span><select id="report-answer-27" data-report-answer="27" aria-labelledby="report-question-label-27 report-answer-label-27"><option value="0" >まったくない</option><option value="1" selected>めったにない</option><option value="2" >ときどき</option><option value="3" >よくある</option><option value="4" >ほぼいつも</option></select></div>
+    <div class="report-response-field"><span id="report-answer-label-27" class="report-field-label">あなたの回答</span><select id="report-answer-27" data-report-answer="27" aria-labelledby="report-question-label-27 report-answer-label-27"><option value="0" >まったくない</option><option value="1" selected>めったにない</option><option value="2" >ときどき</option><option value="3" >よくある</option><option value="4" >ほぼいつも</option></select></div>
     <p class="question-change-note"></p>
 
+    <details class="report-answer-reading report-reading-fold"><summary>この回答から考えられること</summary><p data-area-meaning="27">強み</p></details><div class="report-question-step report-action-mini"><strong>次の小さな一歩</strong><p data-area-practice="27">回答を一つ選び、最近の出来事と、次に試せる小さな一歩を考えてみましょう。</p></div>
 
    </article><article class="report-source-question" id="source-question-28" data-source-index="28">
     <div class="report-question-meta"><span class="report-question-number">Q29</span><span class="report-answer-category support">強み</span></div>
     <label id="report-question-label-28" for="report-answer-28">誰かを傷つけたと気づいたとき、自分の間違いを認められる。</label>
-    <div class="report-response-field"><span id="report-answer-label-28" class="report-field-label">Your answer</span><select id="report-answer-28" data-report-answer="28" aria-labelledby="report-question-label-28 report-answer-label-28"><option value="0" >まったくない</option><option value="1" >めったにない</option><option value="2" >ときどき</option><option value="3" >よくある</option><option value="4" selected>ほぼいつも</option></select></div>
+    <div class="report-response-field"><span id="report-answer-label-28" class="report-field-label">あなたの回答</span><select id="report-answer-28" data-report-answer="28" aria-labelledby="report-question-label-28 report-answer-label-28"><option value="0" >まったくない</option><option value="1" >めったにない</option><option value="2" >ときどき</option><option value="3" >よくある</option><option value="4" selected>ほぼいつも</option></select></div>
     <p class="question-change-note"></p>
 
+    <details class="report-answer-reading report-reading-fold"><summary>この回答から考えられること</summary><p data-area-meaning="28">強み</p></details><div class="report-question-step report-action-mini"><strong>次の小さな一歩</strong><p data-area-practice="28">回答を一つ選び、最近の出来事と、次に試せる小さな一歩を考えてみましょう。</p></div>
 
    </article><article class="report-source-question" id="source-question-29" data-source-index="29">
     <div class="report-question-meta"><span class="report-question-number">Q30</span><span class="report-answer-category varies">ときどき</span></div>
     <label id="report-question-label-29" for="report-answer-29">気が進まないことを頼まれたとき、断ることができる。</label>
-    <div class="report-response-field"><span id="report-answer-label-29" class="report-field-label">Your answer</span><select id="report-answer-29" data-report-answer="29" aria-labelledby="report-question-label-29 report-answer-label-29"><option value="0" >まったくない</option><option value="1" >めったにない</option><option value="2" selected>ときどき</option><option value="3" >よくある</option><option value="4" >ほぼいつも</option></select></div>
+    <div class="report-response-field"><span id="report-answer-label-29" class="report-field-label">あなたの回答</span><select id="report-answer-29" data-report-answer="29" aria-labelledby="report-question-label-29 report-answer-label-29"><option value="0" >まったくない</option><option value="1" >めったにない</option><option value="2" selected>ときどき</option><option value="3" >よくある</option><option value="4" >ほぼいつも</option></select></div>
     <p class="question-change-note"></p>
 
+    <details class="report-answer-reading report-reading-fold"><summary>この回答から考えられること</summary><p data-area-meaning="29">ときどき</p></details><div class="report-question-step report-action-mini"><strong>次の小さな一歩</strong><p data-area-practice="29">回答を一つ選び、最近の出来事と、次に試せる小さな一歩を考えてみましょう。</p></div>
 
    </article></details><details class="report-source-area" data-source-area="5"><summary><span>ストレスへの対処・立ち直る力・自己成長</span><span data-source-count>6</span></summary><article class="report-source-question" id="source-question-30" data-source-index="30">
     <div class="report-question-meta"><span class="report-question-number">Q31</span><span class="report-answer-category support">強み</span></div>
     <label id="report-question-label-30" for="report-answer-30">難しい問題に直面しても、たいてい前に進む方法を見つけられる。</label>
-    <div class="report-response-field"><span id="report-answer-label-30" class="report-field-label">Your answer</span><select id="report-answer-30" data-report-answer="30" aria-labelledby="report-question-label-30 report-answer-label-30"><option value="0" >まったくない</option><option value="1" >めったにない</option><option value="2" >ときどき</option><option value="3" selected>よくある</option><option value="4" >ほぼいつも</option></select></div>
+    <div class="report-response-field"><span id="report-answer-label-30" class="report-field-label">あなたの回答</span><select id="report-answer-30" data-report-answer="30" aria-labelledby="report-question-label-30 report-answer-label-30"><option value="0" >まったくない</option><option value="1" >めったにない</option><option value="2" >ときどき</option><option value="3" selected>よくある</option><option value="4" >ほぼいつも</option></select></div>
     <p class="question-change-note"></p>
 
+    <details class="report-answer-reading report-reading-fold"><summary>この回答から考えられること</summary><p data-area-meaning="30">強み</p></details><div class="report-question-step report-action-mini"><strong>次の小さな一歩</strong><p data-area-practice="30">回答を一つ選び、最近の出来事と、次に試せる小さな一歩を考えてみましょう。</p></div>
 
    </article><article class="report-source-question" id="source-question-31" data-source-index="31">
     <div class="report-question-meta"><span class="report-question-number">Q32</span><span class="report-answer-category focus">成長の余地</span></div>
     <label id="report-question-label-31" for="report-answer-31">自分ではどうにもできないと分かっていても、そのことを心配し続ける。</label>
-    <div class="report-response-field"><span id="report-answer-label-31" class="report-field-label">Your answer</span><select id="report-answer-31" data-report-answer="31" aria-labelledby="report-question-label-31 report-answer-label-31"><option value="0" >まったくない</option><option value="1" >めったにない</option><option value="2" >ときどき</option><option value="3" >よくある</option><option value="4" selected>ほぼいつも</option></select></div>
+    <div class="report-response-field"><span id="report-answer-label-31" class="report-field-label">あなたの回答</span><select id="report-answer-31" data-report-answer="31" aria-labelledby="report-question-label-31 report-answer-label-31"><option value="0" >まったくない</option><option value="1" >めったにない</option><option value="2" >ときどき</option><option value="3" >よくある</option><option value="4" selected>ほぼいつも</option></select></div>
     <p class="question-change-note"></p>
 
+    <details class="report-answer-reading report-reading-fold"><summary>この回答から考えられること</summary><p data-area-meaning="31">成長の余地</p></details><div class="report-question-step report-action-mini"><strong>次の小さな一歩</strong><p data-area-practice="31">回答を一つ選び、最近の出来事と、次に試せる小さな一歩を考えてみましょう。</p></div>
 
    </article><article class="report-source-question" id="source-question-32" data-source-index="32">
     <div class="report-question-meta"><span class="report-question-number">Q33</span><span class="report-answer-category support">強み</span></div>
     <label id="report-question-label-32" for="report-answer-32">予定どおりに進まないときも、状況に合わせて前に進める。</label>
-    <div class="report-response-field"><span id="report-answer-label-32" class="report-field-label">Your answer</span><select id="report-answer-32" data-report-answer="32" aria-labelledby="report-question-label-32 report-answer-label-32"><option value="0" >まったくない</option><option value="1" >めったにない</option><option value="2" >ときどき</option><option value="3" selected>よくある</option><option value="4" >ほぼいつも</option></select></div>
+    <div class="report-response-field"><span id="report-answer-label-32" class="report-field-label">あなたの回答</span><select id="report-answer-32" data-report-answer="32" aria-labelledby="report-question-label-32 report-answer-label-32"><option value="0" >まったくない</option><option value="1" >めったにない</option><option value="2" >ときどき</option><option value="3" selected>よくある</option><option value="4" >ほぼいつも</option></select></div>
     <p class="question-change-note"></p>
 
+    <details class="report-answer-reading report-reading-fold"><summary>この回答から考えられること</summary><p data-area-meaning="32">強み</p></details><div class="report-question-step report-action-mini"><strong>次の小さな一歩</strong><p data-area-practice="32">回答を一つ選び、最近の出来事と、次に試せる小さな一歩を考えてみましょう。</p></div>
 
    </article><article class="report-source-question" id="source-question-33" data-source-index="33">
     <div class="report-question-meta"><span class="report-question-number">Q34</span><span class="report-answer-category focus">成長の余地</span></div>
     <label id="report-question-label-33" for="report-answer-33">ストレスがあると、自分のことをいたわるのが難しくなる。</label>
-    <div class="report-response-field"><span id="report-answer-label-33" class="report-field-label">Your answer</span><select id="report-answer-33" data-report-answer="33" aria-labelledby="report-question-label-33 report-answer-label-33"><option value="0" >まったくない</option><option value="1" >めったにない</option><option value="2" >ときどき</option><option value="3" selected>よくある</option><option value="4" >ほぼいつも</option></select></div>
+    <div class="report-response-field"><span id="report-answer-label-33" class="report-field-label">あなたの回答</span><select id="report-answer-33" data-report-answer="33" aria-labelledby="report-question-label-33 report-answer-label-33"><option value="0" >まったくない</option><option value="1" >めったにない</option><option value="2" >ときどき</option><option value="3" selected>よくある</option><option value="4" >ほぼいつも</option></select></div>
     <p class="question-change-note"></p>
 
+    <details class="report-answer-reading report-reading-fold"><summary>この回答から考えられること</summary><p data-area-meaning="33">成長の余地</p></details><div class="report-question-step report-action-mini"><strong>次の小さな一歩</strong><p data-area-practice="33">回答を一つ選び、最近の出来事と、次に試せる小さな一歩を考えてみましょう。</p></div>
 
    </article><article class="report-source-question" id="source-question-34" data-source-index="34">
     <div class="report-question-meta"><span class="report-question-number">Q35</span><span class="report-answer-category support">強み</span></div>
     <label id="report-question-label-34" for="report-answer-34">難しい状況に直面したとき、気兼ねせずに助けを求められる。</label>
-    <div class="report-response-field"><span id="report-answer-label-34" class="report-field-label">Your answer</span><select id="report-answer-34" data-report-answer="34" aria-labelledby="report-question-label-34 report-answer-label-34"><option value="0" >まったくない</option><option value="1" >めったにない</option><option value="2" >ときどき</option><option value="3" selected>よくある</option><option value="4" >ほぼいつも</option></select></div>
+    <div class="report-response-field"><span id="report-answer-label-34" class="report-field-label">あなたの回答</span><select id="report-answer-34" data-report-answer="34" aria-labelledby="report-question-label-34 report-answer-label-34"><option value="0" >まったくない</option><option value="1" >めったにない</option><option value="2" >ときどき</option><option value="3" selected>よくある</option><option value="4" >ほぼいつも</option></select></div>
     <p class="question-change-note"></p>
 
+    <details class="report-answer-reading report-reading-fold"><summary>この回答から考えられること</summary><p data-area-meaning="34">強み</p></details><div class="report-question-step report-action-mini"><strong>次の小さな一歩</strong><p data-area-practice="34">回答を一つ選び、最近の出来事と、次に試せる小さな一歩を考えてみましょう。</p></div>
 
    </article><article class="report-source-question" id="source-question-35" data-source-index="35">
     <div class="report-question-meta"><span class="report-question-number">Q36</span><span class="report-answer-category support">強み</span></div>
     <label id="report-question-label-35" for="report-answer-35">何かがうまくいかなかったとき、そこから学ぼうとする。</label>
-    <div class="report-response-field"><span id="report-answer-label-35" class="report-field-label">Your answer</span><select id="report-answer-35" data-report-answer="35" aria-labelledby="report-question-label-35 report-answer-label-35"><option value="0" >まったくない</option><option value="1" >めったにない</option><option value="2" >ときどき</option><option value="3" >よくある</option><option value="4" selected>ほぼいつも</option></select></div>
+    <div class="report-response-field"><span id="report-answer-label-35" class="report-field-label">あなたの回答</span><select id="report-answer-35" data-report-answer="35" aria-labelledby="report-question-label-35 report-answer-label-35"><option value="0" >まったくない</option><option value="1" >めったにない</option><option value="2" >ときどき</option><option value="3" >よくある</option><option value="4" selected>ほぼいつも</option></select></div>
     <p class="question-change-note"></p>
 
+    <details class="report-answer-reading report-reading-fold"><summary>この回答から考えられること</summary><p data-area-meaning="35">強み</p></details><div class="report-question-step report-action-mini"><strong>次の小さな一歩</strong><p data-area-practice="35">回答を一つ選び、最近の出来事と、次に試せる小さな一歩を考えてみましょう。</p></div>
 
    </article></details></div>
- <div class="report-inspector-footer"><p role="status" class="report-change-status"></p><button type="button" data-report-reset disabled>Reset to original answers</button><p class="report-preview-note">Preview only. Your saved answers stay unchanged.</p></div></section>
- </aside></div><details class="major-report-method"><summary>How this graph works</summary><p>Each section of the circle contains six answers. The shapes match the three groups beside the chart. How often you do something means different things for different questions. These groups are for reflection and have no clinical score.</p><section class="six-report-profile" data-report-profile>
+ <div class="report-inspector-footer"><p role="status" class="report-change-status"></p><button type="button" data-report-reset disabled>元の回答に戻す</button><p class="report-preview-note">別の回答で物語とグラフの変化を確認できます。変更は保存されません。</p></div></section>
+ </aside></div><details class="major-report-method"><summary>グラフの見方</summary><p>各分野に六つの回答があります。記号は各回答のグループを示します。 成人向けの自己振り返りツールです。診断や治療は行いません。</p><section class="six-report-profile" data-report-profile>
  <div class="export-comic" aria-hidden="true"><svg class="sprout-scene" viewBox="0 0 460 330" aria-hidden="true" focusable="false" fill="none" stroke="#262433" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
  <g stroke="none">
  <path fill="#bde8e9" d="M0 0h460v330H0z"/>

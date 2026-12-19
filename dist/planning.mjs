@@ -116,6 +116,14 @@ export function mountThoughtWaves(figure, {pagePaused = false, strongerStrokes =
   const labels = new Map([...figure.querySelectorAll('[data-strand]')].map(label => [
     Number(label.dataset.strand), {label, position: Number(label.dataset.position)}
   ]));
+  // Keep the whole translated button inside the image as the wave moves.
+  // Measure only when the button changes size, never during a frame.
+  const labelSizes = new ResizeObserver(entries => {
+    for (const {target} of entries) {
+      target.style.setProperty('--wave-inset', (Math.ceil(target.offsetWidth / 2) + 4) + 'px');
+    }
+  });
+  for (const {label} of labels.values()) labelSizes.observe(label, {box:'border-box'});
   let visible = false;
   let frame = 0;
   let elapsed = 0;
@@ -320,6 +328,7 @@ export function mountThoughtWaves(figure, {pagePaused = false, strongerStrokes =
     },
     destroy() {
       cancelAnimationFrame(frame);
+      labelSizes.disconnect();
       observer.disconnect();
       selectionObserver.disconnect();focusCanvas.remove();
       listeners.abort();

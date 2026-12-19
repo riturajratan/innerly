@@ -11,8 +11,8 @@ const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll
 export const topicQuestions={memories:3,overthinking:6,stress:16,feelings:0,focus:15,work:29,relationships:26,decisions:20,hopes:21,rest:33};
 // Greeting, invitation, preview notice, change answer, launch, final reflection.
 const copy={
- en:['Hi, I’m Sprout!','Try one question with me','Story preview · Your answer isn’t saved','Change answer','Fly the plane','A question for later'],
- hi:['नमस्ते, मैं स्प्राउट हूँ!','मेरे साथ एक सवाल आज़माएँ','कहानी की झलक · जवाब सेव नहीं होगा','जवाब बदलें','विमान उड़ाएँ','बाद में सोचने के लिए एक सवाल'],
+ en:['Hi, I’m Sprout!','Try one question with me','Practice question · Answer isn’t saved','Change answer','Fly the plane','A question for later'],
+ hi:['नमस्ते, मैं स्प्राउट हूँ!','मेरे साथ एक सवाल आज़माएँ','उदाहरण का सवाल · जवाब सेव नहीं होगा','जवाब बदलें','विमान उड़ाएँ','बाद में सोचने के लिए एक सवाल'],
  es:['¡Hola, soy Sprout!','Prueba una pregunta conmigo','Vista previa · No se guarda tu respuesta','Cambiar respuesta','Lanzar el avión','¿Qué podrías notar la próxima vez?'],
  fr:['Salut, moi c’est Sprout !','Essaie une question avec moi','Aperçu · Réponse non enregistrée','Changer de réponse','Lancer l’avion','Que remarqueras-tu la prochaine fois ?'],
  de:['Hallo, ich bin Sprout!','Probiere eine Frage mit mir aus','Vorschau · Keine Speicherung','Antwort ändern','Flugzeug starten','Was könnte dir nächstes Mal auffallen?'],
@@ -33,6 +33,7 @@ const copy={
  te:['నేను స్ప్రౌట్!','నాతో ఒక ప్రశ్న ప్రయత్నించండి','నమూనా · జవాబు సేవ్ కాదు','జవాబు మార్చండి','విమానం ఎగరేయండి','మరోసారి ఏం గమనించవచ్చు?']
 };
 
+export const sproutPrompt=language=>copy[language][1];
 export function sproutInvite(language){
  const [greeting,invite]=copy[language];
  return `<button class="sprout-invite" type="button" aria-haspopup="dialog" data-meet-sprout>
@@ -41,7 +42,7 @@ export function sproutInvite(language){
  <path d="M45 153q13 0 15-19 2 19 16 19-14 0-16 20-2-20-15-20Z" fill="#fff4bb" stroke-width="4"/>
  <path d="M224 162l8-14m2 24 15-5M49 198l-11-8"/>
  ${sproutActor(3,'glide')}</svg>
- <span><strong>${esc(greeting)}</strong>${esc(invite)} <b aria-hidden="true">→</b></span></button>`;
+ <span><strong data-sprout-topic aria-live="polite">${esc(greeting)}</strong>${esc(invite)} <b aria-hidden="true">→</b></span></button>`;
 }
 
 // Only the current preview is kept, and only until the dialog closes.
@@ -53,7 +54,7 @@ export function bindSproutPreview(root,language){
  const t=siteCopy(language),locale=questionnaireLocale(language);
  const native=language==='en'||language==='hi';
  const topics=[...explorer.querySelectorAll('[data-mind-topic]')];
- invite.addEventListener('click',()=>{
+ function openPreview(){
   const dialog=document.createElement('dialog');
   dialog.className='sprout-preview';
   dialog.setAttribute('aria-label',inviteText);
@@ -120,5 +121,7 @@ export function bindSproutPreview(root,language){
    const guide=localizedGuidance(language,index,item.category);
    if(guide)dialog.querySelector('.sp-meaning').textContent=dialog.querySelector('[data-scene="2"]')?guide.practice:guide.meaning;
   });
- });
+ }
+ invite.addEventListener('click',openPreview);
+ root.querySelector('[data-topic-preview]')?.addEventListener('click',openPreview);
 }

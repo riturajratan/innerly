@@ -43,7 +43,7 @@ test('the story uses the selected dates and a fixed question per area even when 
   assert.ok(page.includes('Q'+String(i*6+1).padStart(2,'0')));
   assert.ok(page.includes(middle.createdAt)&&page.includes(last.createdAt));
   assert.doesNotMatch(page,/Rarely/);
-  assert.match(page,i===1?/Same answer both times/:/Two different answers/);
+  assert.match(page,i===1?/What stayed the same/:/What changed/);
  }
 });
 
@@ -61,4 +61,28 @@ test('each supported language shows the saved choices and localised controls',()
    for(const index of [0,4])assert.ok(page.includes(workbookChoices(code)[index]));
   }
  }
+});
+
+test('a reflection and a specific activity come from the current answer on each of six pages',()=>{
+ const a=comparisonData([entry(1,1)]),b=comparisonData([entry(1,3)]);
+ for(const locale of ['en','hi']){
+  const activities=new Set();
+  for(let i=0;i<6;i++){
+   const read=data=>memoryPage(data,locale,i).match(/data-reading>([^<]+)/)[1];
+   assert.notEqual(read(a),read(b));
+   const page=memoryPage(b,locale,i);
+   assert.match(page,/<details class="memory-source">/);
+   activities.add(page.match(/data-memory-step>([^<]+)/)[1]);
+  }
+  assert.equal(activities.size,6);
+ }
+});
+
+test('frequency changes reflect the chosen pair, including the reverse-worded question about mistakes',()=>{
+ const more=comparisonData([entry(1,1),entry(2,4)]);
+ const less=comparisonData([entry(1,4),entry(2,1)]);
+ assert.match(memoryPage(more,'en',1),/replaying past mistakes more often/);
+ assert.match(memoryPage(less,'en',1),/replaying past mistakes less often/);
+ assert.match(memoryPage(less,'hi',1),/कम बार पुरानी गलतियाँ/);
+ assert.doesNotMatch(memoryPage(comparisonData([entry(1,4),entry(2,4)]),'en',1),/you said/);
 });

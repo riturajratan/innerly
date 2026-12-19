@@ -1,5 +1,9 @@
 import {sproutScene,sproutReplay} from './sprout-scene.mjs';
-import {historyCopy,historyPrompt} from './history-story-copy.mjs';
+import {historyCopy,historyMoment,frequencyChange} from './history-story-copy.mjs';
+import {comparisonCopy} from './comparison-copy.mjs';
+import {questionGuidance} from './innerly-v1-guidance.mjs';
+import {answerInterpretation} from './answer-interpretations.mjs';
+import {localizedGuidance,loadExtendedCopy} from './extended-copy.mjs';
 import {siteCopy} from './site-copy.mjs';
 import {narrative} from './site-narrative.mjs';
 import {interactions} from './locale-interaction.mjs';
@@ -36,14 +40,19 @@ function postcards(page){
  <path d="M193 231Q225 60 466 101" stroke-width="4"/>
  ${photo(247,130,-13,false)}${photo(369,95,9,true)}`;
 }
-function scene(page,locale){
- const pose=page%2?2:0;
- return `<div class="story-art" data-scene="${pose}">${sproutScene(pose,'glide',{skyColor:skies[page],paper:postcards(page)})}${sproutReplay(locale)}</div>`;
+function scene(page,locale,reading=false){
+ const pose=reading?[0,1,2,1,0,3][page]:0;
+ const route=['glide','loop','wind','fork','glide','glide'][page];
+ const paper=!reading||page===0||page===4?postcards(page):undefined;
+ return `<div class="story-art" data-scene="${pose}">${sproutScene(pose,route,{skyColor:skies[page],paper})}${sproutReplay(locale)}</div>`;
 }
 
 export function historyHero(data,locale,{signedIn,hasReports}){
  const t=siteCopy(locale),copy=historyCopy(locale),n=narrative(locale);
  const count=data.rows.length,en=locale==='en';
+ const pair=count>1;
+ const title=pair?(en?'What changed between tests?':locale==='hi'?'दोनों बार के जवाबों में क्या बदला?':copy.returning):count?copy.returning:copy.cover;
+ const explore=pair?(en?'Compare six answers':locale==='hi'?'छह जवाबों की तुलना करें':t.history):(en||locale==='hi'?copy.open:t.history);
  const description=count>1?copy.two:count?copy.one:!en?n.saved:signedIn
   ?'Start with how you feel today. After two check-ins with the same questions and language, Sprout can show your answers side by side.'
   :'Sign in to revisit your reports with Sprout. Take the test again when you’re ready to see which answers have changed and which feel familiar.';
@@ -52,25 +61,24 @@ export function historyHero(data,locale,{signedIn,hasReports}){
   <div class="memory-content">
    <h1>${esc(t.reports)}</h1>
    <div data-memory-cover>
-    <h2>${esc(count?copy.returning:copy.cover)}</h2>
+    <h2>${esc(title)}</h2>
     <p>${esc(description)}</p>
-    ${count===1?`<small>${esc(en?'A second check-in with the same questions and language lets you compare answers side by side.':n.compatible)}</small>`:''}
    </div>
    ${count?`<div class="memory-reader" hidden>
      <div class="memory-page" tabindex="-1" aria-live="polite" aria-atomic="true"></div>
      <div class="memory-nav">
       <button type="button" data-memory="prev" aria-label="${esc(questionUI(locale,'Previous','Previous','पिछला'))}">←</button>
       <bdi></bdi>
-      <button type="button" data-memory="next" aria-label="${esc(questionUI(locale,'Next','Next','अगला'))}">→</button>
+      <button type="button" data-memory="next"></button>
       <button type="button" data-memory="close">${esc(t.close)}</button>
      </div>
     </div>`:''}
    <div class="memory-actions">
     ${signedIn?'':`<button class="memory-start" data-cloud-action="signin">${en?'Sign in to my reports':esc(t.signIn)} <span aria-hidden="true">→</span></button>`}
-    ${count?`<button type="button" data-memory="open">${esc(copy.open)}</button>`:''}
-    <button class="${signedIn?'memory-start':'memory-secondary'}" data-action="new-test">${esc(hasReports?copy.again:t.start)} <span aria-hidden="true">→</span></button>
+    ${count?`<button type="button" class="memory-start" data-memory="open">${esc(explore)} <span aria-hidden="true">→</span></button>`:''}
+    <button class="${signedIn&&!count?'memory-start':'memory-secondary'}" data-action="new-test">${esc(hasReports?copy.again:t.start)} <span aria-hidden="true">→</span></button>
    </div>
-   ${count>1?`<a href="#report-comparison">${esc(t.compare)} ↓</a>`:''}
+   ${count>1?`<a href="#report-comparison">${esc(en?'Compare all 36 answers':locale==='hi'?'सभी 36 जवाबों की तुलना करें':t.compare)} ↓</a>`:''}
    ${!signedIn&&en?'<small>Sign in with Google or email</small>':''}
   </div>
  </div>`;
@@ -86,14 +94,27 @@ export function memoryPage({rows,version,language,from,to},locale,page){
  const words=interactions(locale);
  const reports=rows.length===1?[from]:[from,to];
  const direction=['ar','ur'].includes(language)?'rtl':'ltr';
- return `<strong>${esc(reportAreaNames(version,locale)[page])} · <bdi>Q${String(index+1).padStart(2,'0')}</bdi></strong>
-  <h2 lang="${language}" dir="${direction}">${esc(question.texts[language])}</h2>
+ const t=siteCopy(locale),comparison=comparisonCopy(locale);
+ const item=questionGuidance({index,id:question.id,value:to.answers[index]},locale);
+ const moment=historyMoment(locale,page);
+ const guide=moment?answerInterpretation(item,locale):localizedGuidance(locale,index,item.category);
+ const area=reportAreaNames(version,locale)[page];
+ const label=reports.length===1?(moment?area:t.history):from.answers[index]===item.value?comparison.same:comparison.changed;
+ const title=moment?.[0]||area;
+ const change=frequencyChange(locale,page,from.answers[index],item.value);
+ const evidence=locale==='en'?'See the question':locale==='hi'?'सवाल देखें':t.questions;
+ return `<strong>${esc(label)}</strong>
+  <h2>${esc(title)}</h2>
+  <p class="memory-meaning" data-reading>${esc(change||guide?.meaning||narrative(locale).step)}</p>
   <dl>${reports.map((r,i)=>`<div>
-   <dt>${reports.length>1?esc(i?words.to:words.from):esc(siteCopy(locale).date)}
+   <dt>${reports.length>1?esc(i?words.to:words.from):esc(t.date)}
     <time datetime="${esc(r.createdAt)}">${esc(dates.format(new Date(r.createdAt)))}</time></dt>
    <dd lang="${language}" dir="${direction}">${esc(choices[r.answers[index]])}</dd>
   </div>`).join('')}</dl>
-  <p>${esc(historyPrompt(locale,from.answers[index],from===to?undefined:to.answers[index]))}</p>`;
+  <details class="memory-source"><summary>${esc(evidence)} · <bdi>${esc(question.id)}</bdi></summary>
+   <p lang="${language}" dir="${direction}">${esc(question.texts[language])}</p></details>
+  <div class="memory-try"><strong>${esc(t.nextStep)}</strong>
+   <p data-memory-step>${esc(moment?.[1]||guide?.practice||narrative(locale).step)}</p></div>`;
 }
 
 export function bindHistoryBook(root,data,locale){
@@ -105,7 +126,7 @@ export function bindHistoryBook(root,data,locale){
   const revisit=document.createElement('button');
   revisit.type='button';
   revisit.className='mh-secondary memory-revisit';
-  revisit.textContent=historyCopy(locale).open+' ↑';
+  revisit.textContent=open.textContent.replace('→','').trim()+' ↑';
   revisit.addEventListener('click',()=>{
    open.click();
    book.scrollIntoView({block:'start',behavior:'instant'});
@@ -118,14 +139,36 @@ export function bindHistoryBook(root,data,locale){
  book.addEventListener('click',event=>{
   const action=event.target.closest('[data-memory]')?.dataset.memory;
   if(!action)return;
-  const closed=action==='close';
-  page=action==='open'||closed?0:(page+(action==='next'?1:5))%6;
+  const closed=action==='close'||(action==='next'&&page===5);
+  page=action==='open'||closed?0:Math.max(0,page+(action==='next'?1:-1));
+  book.querySelector('.memory-actions').hidden=!closed;
+  const link=book.querySelector('.memory-content>a');
+  if(link)link.hidden=!closed;
   reader.hidden=closed;
   cover.hidden=open.hidden=!closed;
-  book.querySelector('.memory-art').innerHTML=scene(page,locale);
+  book.querySelector('.memory-art').innerHTML=scene(page,locale,!closed);
   reader.querySelector('.memory-page').innerHTML=closed?'':memoryPage(data,locale,page);
   reader.querySelector('.memory-nav bdi').textContent=number.format(page+1)+' / '+number.format(6);
-  if(closed)open.focus();
-  if(action==='open')reader.querySelector('.memory-page').focus();
+  reader.querySelector('[data-memory="prev"]').disabled=page===0;
+  const next=reader.querySelector('[data-memory="next"]');
+  const forward=locale==='ar'||locale==='ur'?' ←':' →';
+  next.textContent=page===5?siteCopy(locale).close+' ✓':questionUI(locale,'Next','Next','अगला')+forward;
+  reader.querySelector('[data-memory="close"]').hidden=page===5;
+  if(closed){open.focus();book.scrollIntoView({block:'start',behavior:'instant'});return;}
+  const content=reader.querySelector('.memory-page');
+  content.focus({preventScroll:true});
+  book.scrollIntoView({block:'start',behavior:'instant'});
+  if(!historyMoment(locale,page)){
+   const index=page*6,meaning=content.querySelector('[data-reading]');
+   loadExtendedCopy(locale).then(()=>{
+    if(!meaning.isConnected)return;
+    const item=questionGuidance({index,id:workbookQuestionsFor(data.version)[index].id,value:data.to.answers[index]},locale);
+    const guide=localizedGuidance(locale,index,item.category);
+    if(guide){
+     meaning.textContent=guide.meaning;
+     content.querySelector('[data-memory-step]').textContent=guide.practice;
+    }
+   });
+  }
  });
 }

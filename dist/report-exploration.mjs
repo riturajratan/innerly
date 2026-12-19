@@ -194,6 +194,7 @@ export function bindReportExploration(root){
    const picks=story.querySelectorAll('.story-practice input');
    const reminder=story.querySelector('.story-reminder');
    reminder.hidden=![...picks].some(input=>input.checked);
+   story.querySelector('.story-choose').hidden=!reminder.hidden;
    reminder.querySelectorAll('li').forEach((line,i)=>line.hidden=!picks[i].checked);
    return;
   }

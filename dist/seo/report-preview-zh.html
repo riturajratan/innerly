@@ -64,9 +64,10 @@
  <button class="sprout-replay" type="button" aria-label="重播场景" title="重播场景"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg></button>
  </div>
  <div class="story-copy">
- <h2 tabindex="-1" id="story-title-0">优势</h2>
+ <h2 tabindex="-1" id="story-title-0" data-area-title="30">你可以找到一个可行的下一步</h2>
  <p data-area-meaning="30">即使有困难的问题,你往往会发现某个地方开始。</p><button class="story-answer" type="button" data-source-question="30" aria-controls="report-answer-lab">
- <span>“遇到难题时，我通常能找到继续前进的办法。”</span><strong>Q31 · 经常 <span aria-hidden="true">↗</span></strong></button>
+ <strong>Q31 · 经常 <span aria-hidden="true">↗</span></strong>
+ <span>“遇到难题时，我通常能找到继续前进的办法。”</span></button>
  <div class="story-controls">
  <button type="button" data-story-page="1">成长空间 <span aria-hidden="true">→</span></button></div>
  </div></section><section class="story-page"  id="story-page-1" aria-labelledby="story-title-1" hidden>
@@ -122,9 +123,10 @@
  <button class="sprout-replay" type="button" aria-label="重播场景" title="重播场景"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg></button>
  </div>
  <div class="story-copy">
- <h2 tabindex="-1" id="story-title-1">成长空间</h2>
+ <h2 tabindex="-1" id="story-title-1" data-area-title="31">不确定性占据了头部空间</h2>
  <p data-area-meaning="31">您控制之外的事情可能会继续吸引注意力,而不提供明确的行动。</p><button class="story-answer" type="button" data-source-question="31" aria-controls="report-answer-lab">
- <span>“即使知道某些事无法控制，我还是会不断担心。”</span><strong>Q32 · 几乎总是 <span aria-hidden="true">↗</span></strong></button>
+ <strong>Q32 · 几乎总是 <span aria-hidden="true">↗</span></strong>
+ <span>“即使知道某些事无法控制，我还是会不断担心。”</span></button>
  <div class="story-controls"><button type="button" data-story-page="0" aria-label="优势">←</button>
  <button type="button" data-story-page="2">一个小小的下一步 <span aria-hidden="true">→</span></button></div>
  </div></section><section class="report-next-step story-page" data-next-step-source="31" id="story-page-2" aria-labelledby="story-title-2" hidden>
@@ -181,7 +183,9 @@
  </div>
  <div class="story-copy">
  <h2 tabindex="-1" id="story-title-2">一个小小的下一步</h2>
- <p data-localized-next-step="31">分一个担忧,你可以影响什么,你不能;选择一个行动在第一部分。</p><button class="story-source" type="button" data-source-question="31" aria-controls="report-answer-lab">查看报告 · Q32 ↗</button>
+ <div class="story-practice">
+ <small>一个小小的下一步</small>
+ <label><input type="checkbox"><span><span data-localized-next-step="31">分一个担忧,你可以影响什么,你不能;选择一个行动在第一部分。</span></span></label></div><button class="story-source" type="button" data-source-question="31" aria-controls="report-answer-lab">查看报告 · Q32 ↗</button>
  <div class="story-controls"><button type="button" data-story-page="1" aria-label="成长空间">←</button>
  <button type="button" data-story-page="3">比较记录 <span aria-hidden="true">→</span></button></div>
  </div></section><section class="story-page"  id="story-page-3" aria-labelledby="story-title-3" hidden>
@@ -238,8 +242,10 @@
  </div>
  <div class="story-copy">
  <h2 tabindex="-1" id="story-title-3">比较记录</h2>
- <p>对比使用相同问题和语言的记录。</p><button class="story-answer" type="button" data-source-question="31" aria-controls="report-answer-lab">
- <span>“即使知道某些事无法控制，我还是会不断担心。”</span><strong>Q32 · 几乎总是 <span aria-hidden="true">↗</span></strong></button>
+ <div class="story-reminder" hidden><strong>一个小小的下一步</strong><ul><li hidden><span data-localized-next-step="31">分一个担忧,你可以影响什么,你不能;选择一个行动在第一部分。</span></li></ul></div>
+ <button class="story-source story-choose" type="button" data-story-page="2">一个小小的下一步 ↗</button><p>对比使用相同问题和语言的记录。</p><button class="story-answer" type="button" data-source-question="31" aria-controls="report-answer-lab">
+ <strong>Q32 · 几乎总是 <span aria-hidden="true">↗</span></strong>
+ <span>“即使知道某些事无法控制，我还是会不断担心。”</span></button>
  <div class="story-controls"><button type="button" data-story-page="2" aria-label="一个小小的下一步">←</button>
  <button type="button" data-story-page="0">↺ 优势</button></div>
  </div></section>
@@ -311,8 +317,8 @@
  </div></div>
  <p class="major-graph-hint">这是供成年人使用的自我反思工具，不提供诊断或治疗。</p>
  </section>
- <section class="report-strength-gauge" aria-labelledby="report-strength-gauge-title"><div class="report-strength-gauge-copy"><p>YOUR ANSWERS AT A GLANCE</p><h2 id="report-strength-gauge-title">Strengths in your answers</h2><span>A count of answers in the strengths group, alongside your complete picture above.</span><small>A reflection of your answers · not a health score</small></div><figure class="response-gauge" data-strength-count="24" style="--gauge-color:rgb(168,194,148);--gauge-ink:rgb(104,120,92)" role="img" aria-label="24 of 36 answers show strengths. 7 show room to grow; 5 are Sometimes.">
-  <div class="rg-kicker">STRENGTHS IN YOUR ANSWERS</div>
+ <section class="report-strength-gauge" aria-labelledby="report-strength-gauge-title"><div class="report-strength-gauge-copy"><p>你的回答</p><h2 id="report-strength-gauge-title">优势</h2><span>每个方面有六个回答。符号表示每个回答所属的组。</span><small>这是供成年人使用的自我反思工具，不提供诊断或治疗。</small></div><figure class="response-gauge" data-strength-count="24" style="--gauge-color:rgb(168,194,148);--gauge-ink:rgb(104,120,92)" role="img" aria-label="优势 24 · 成长空间 7 · 有时 5">
+  <div class="rg-kicker">你的回答</div>
   <svg viewBox="0 0 320 180" aria-hidden="true" focusable="false">
    <defs><linearGradient id="rg-spectrum-personal-en-24" gradientUnits="userSpaceOnUse" x1="40" y1="150" x2="280" y2="150"><stop offset="0" stop-color="rgb(217,137,123)"/><stop offset="0.1464466094067262" stop-color="rgb(237,178,123)"/><stop offset="0.49999999999999994" stop-color="rgb(230,205,131)"/><stop offset="0.8535533905932737" stop-color="rgb(143,190,155)"/><stop offset="1" stop-color="rgb(81,154,118)"/></linearGradient></defs>
    <path class="rg-track" d="M40 150 A120 120 0 0 1 280 150"/>
@@ -322,12 +328,12 @@
    <g class="rg-needle" transform="rotate(300 160 150)"><path d="M148 144 L252 150 L148 156 Z"/></g>
    <circle class="rg-hub" cx="160" cy="150" r="11"/><circle class="rg-hub-center" cx="160" cy="150" r="4"/>
   </svg>
-  <figcaption><strong>24<span> / 36</span></strong><span>answers show strengths</span></figcaption>
+  <figcaption><strong>24<span> / 36</span></strong><span>优势</span></figcaption>
  </figure></section>
  </div>
- <aside class="report-side-panel" aria-label="Related questions" hidden><section id="report-findings" class="major-report-panel" hidden><button type="button" class="report-panel-close" data-report-close>Close ×</button><div class="summary-findings"><details class="summary-finding support" data-finding-group="support"><summary><strong>24</strong><span>优势</span></summary><div class="summary-evidence"><a href="#source-question-0" data-source-question="0"><b>Q01</b> 当我的感受发生变化时，我通常能明白是什么引起了这种变化。<strong>经常</strong></a><a href="#source-question-1" data-source-question="1"><b>Q02</b> 做决定时，我能分辨对我影响更大的是自己的感受还是事实。<strong>经常</strong></a><a href="#source-question-2" data-source-question="2"><b>Q03</b> 当我对某件事反应强烈时，我常常不明白原因。<strong>很少</strong></a><a href="#source-question-4" data-source-question="4"><b>Q05</b> 争论过后，我会想自己当时有什么可以做得不一样。<strong>几乎总是</strong></a><a href="#source-question-5" data-source-question="5"><b>Q06</b> 在匆忙下结论前，我会试着弄清楚实际发生了什么。<strong>经常</strong></a><a href="#source-question-7" data-source-question="7"><b>Q08</b> 当事情没有如预期发展时，我会试着换个角度看待情况。<strong>经常</strong></a><a href="#source-question-9" data-source-question="9"><b>Q10</b> 学到新东西时，我愿意改变自己的看法。<strong>几乎总是</strong></a><a href="#source-question-11" data-source-question="11"><b>Q12</b> 如果第一次尝试没能解决问题，我会换一种方法。<strong>经常</strong></a><a href="#source-question-13" data-source-question="13"><b>Q14</b> 心情不好时，我有时会说出或做出后来后悔的事。<strong>很少</strong></a><a href="#source-question-16" data-source-question="16"><b>Q17</b> 当我有压力或心烦时，我会做一些能让自己平静下来的事。<strong>经常</strong></a><a href="#source-question-17" data-source-question="17"><b>Q18</b> 当有人让我心烦时，我能表达自己的感受，而不大喊或责怪对方。<strong>经常</strong></a><a href="#source-question-18" data-source-question="18"><b>Q19</b> 做重要决定前，我会考虑这个决定可能对自己和他人产生什么影响。<strong>几乎总是</strong></a><a href="#source-question-19" data-source-question="19"><b>Q20</b> 我会很快做出决定，有时后来会后悔。<strong>很少</strong></a><a href="#source-question-21" data-source-question="21"><b>Q22</b> 即使不确定结果，我也会继续努力实现自己的目标。<strong>经常</strong></a><a href="#source-question-22" data-source-question="22"><b>Q23</b> 即使觉得自己的决定可能是错的，我也很难改变它。<strong>很少</strong></a><a href="#source-question-23" data-source-question="23"><b>Q24</b> 我的日常决定通常反映出我最看重的东西。<strong>经常</strong></a><a href="#source-question-24" data-source-question="24"><b>Q25</b> 和别人意见不同时，我会试着理解对方的观点。<strong>经常</strong></a><a href="#source-question-25" data-source-question="25"><b>Q26</b> 有人指出我的错误时，我会先试着为自己辩解，再去听对方怎么说。<strong>很少</strong></a><a href="#source-question-27" data-source-question="27"><b>Q28</b> 我常常不问对方，就猜测对方为什么那样做。<strong>很少</strong></a><a href="#source-question-28" data-source-question="28"><b>Q29</b> 意识到自己伤害了别人时，我能承认自己的错误。<strong>几乎总是</strong></a><a href="#source-question-30" data-source-question="30"><b>Q31</b> 遇到难题时，我通常能找到继续前进的办法。<strong>经常</strong></a><a href="#source-question-32" data-source-question="32"><b>Q33</b> 当事情没有照计划发展时，我能适应变化并继续前进。<strong>经常</strong></a><a href="#source-question-34" data-source-question="34"><b>Q35</b> 遇到困难时，我能自在地开口求助。<strong>经常</strong></a><a href="#source-question-35" data-source-question="35"><b>Q36</b> 事情出岔子时，我会试着从中学习。<strong>几乎总是</strong></a></div></details><details class="summary-finding focus" data-finding-group="focus"><summary><strong>7</strong><span>成长空间</span></summary><div class="summary-evidence"><a href="#source-question-6" data-source-question="6"><b>Q07</b> 我会反复想起过去的错误，即使知道无法改变它们。<strong>经常</strong></a><a href="#source-question-8" data-source-question="8"><b>Q09</b> 犯错时，我会不断责怪自己，并对这件事抱有负面的想法。<strong>经常</strong></a><a href="#source-question-10" data-source-question="10"><b>Q11</b> 当我不确定会发生什么时，我常常预想到最坏的结果。<strong>经常</strong></a><a href="#source-question-15" data-source-question="15"><b>Q16</b> 当某件事让我心烦时，我很难专心做日常的事。<strong>经常</strong></a><a href="#source-question-20" data-source-question="20"><b>Q21</b> 我因为害怕选错而推迟重要决定。<strong>经常</strong></a><a href="#source-question-31" data-source-question="31"><b>Q32</b> 即使知道某些事无法控制，我还是会不断担心。<strong>几乎总是</strong></a><a href="#source-question-33" data-source-question="33"><b>Q34</b> 感到压力时，我很难照顾好自己。<strong>经常</strong></a></div></details><details class="summary-finding varies" data-finding-group="varies"><summary><strong>5</strong><span>有时</span></summary><div class="summary-evidence"><a href="#source-question-3" data-source-question="3"><b>Q04</b> 我能察觉过去的经历何时影响了我现在的反应。<strong>有时</strong></a><a href="#source-question-12" data-source-question="12"><b>Q13</b> 生气时，我会先试着冷静下来，再作出反应。<strong>有时</strong></a><a href="#source-question-14" data-source-question="14"><b>Q15</b> 当我担心或心烦时，我不会觉得必须马上解决所有事情。<strong>有时</strong></a><a href="#source-question-26" data-source-question="26"><b>Q27</b> 即使觉得不自在，我也能告诉别人自己需要什么。<strong>有时</strong></a><a href="#source-question-29" data-source-question="29"><b>Q30</b> 有人让我做令我不舒服的事时，我能说不。<strong>有时</strong></a></div></details></div></section>
+ <aside class="report-side-panel" aria-label="问题" hidden><section id="report-findings" class="major-report-panel" hidden><button type="button" class="report-panel-close" data-report-close>关闭 ×</button><div class="summary-findings"><details class="summary-finding support" data-finding-group="support"><summary><strong>24</strong><span>优势</span></summary><div class="summary-evidence"><a href="#source-question-0" data-source-question="0"><b>Q01</b> 当我的感受发生变化时，我通常能明白是什么引起了这种变化。<strong>经常</strong></a><a href="#source-question-1" data-source-question="1"><b>Q02</b> 做决定时，我能分辨对我影响更大的是自己的感受还是事实。<strong>经常</strong></a><a href="#source-question-2" data-source-question="2"><b>Q03</b> 当我对某件事反应强烈时，我常常不明白原因。<strong>很少</strong></a><a href="#source-question-4" data-source-question="4"><b>Q05</b> 争论过后，我会想自己当时有什么可以做得不一样。<strong>几乎总是</strong></a><a href="#source-question-5" data-source-question="5"><b>Q06</b> 在匆忙下结论前，我会试着弄清楚实际发生了什么。<strong>经常</strong></a><a href="#source-question-7" data-source-question="7"><b>Q08</b> 当事情没有如预期发展时，我会试着换个角度看待情况。<strong>经常</strong></a><a href="#source-question-9" data-source-question="9"><b>Q10</b> 学到新东西时，我愿意改变自己的看法。<strong>几乎总是</strong></a><a href="#source-question-11" data-source-question="11"><b>Q12</b> 如果第一次尝试没能解决问题，我会换一种方法。<strong>经常</strong></a><a href="#source-question-13" data-source-question="13"><b>Q14</b> 心情不好时，我有时会说出或做出后来后悔的事。<strong>很少</strong></a><a href="#source-question-16" data-source-question="16"><b>Q17</b> 当我有压力或心烦时，我会做一些能让自己平静下来的事。<strong>经常</strong></a><a href="#source-question-17" data-source-question="17"><b>Q18</b> 当有人让我心烦时，我能表达自己的感受，而不大喊或责怪对方。<strong>经常</strong></a><a href="#source-question-18" data-source-question="18"><b>Q19</b> 做重要决定前，我会考虑这个决定可能对自己和他人产生什么影响。<strong>几乎总是</strong></a><a href="#source-question-19" data-source-question="19"><b>Q20</b> 我会很快做出决定，有时后来会后悔。<strong>很少</strong></a><a href="#source-question-21" data-source-question="21"><b>Q22</b> 即使不确定结果，我也会继续努力实现自己的目标。<strong>经常</strong></a><a href="#source-question-22" data-source-question="22"><b>Q23</b> 即使觉得自己的决定可能是错的，我也很难改变它。<strong>很少</strong></a><a href="#source-question-23" data-source-question="23"><b>Q24</b> 我的日常决定通常反映出我最看重的东西。<strong>经常</strong></a><a href="#source-question-24" data-source-question="24"><b>Q25</b> 和别人意见不同时，我会试着理解对方的观点。<strong>经常</strong></a><a href="#source-question-25" data-source-question="25"><b>Q26</b> 有人指出我的错误时，我会先试着为自己辩解，再去听对方怎么说。<strong>很少</strong></a><a href="#source-question-27" data-source-question="27"><b>Q28</b> 我常常不问对方，就猜测对方为什么那样做。<strong>很少</strong></a><a href="#source-question-28" data-source-question="28"><b>Q29</b> 意识到自己伤害了别人时，我能承认自己的错误。<strong>几乎总是</strong></a><a href="#source-question-30" data-source-question="30"><b>Q31</b> 遇到难题时，我通常能找到继续前进的办法。<strong>经常</strong></a><a href="#source-question-32" data-source-question="32"><b>Q33</b> 当事情没有照计划发展时，我能适应变化并继续前进。<strong>经常</strong></a><a href="#source-question-34" data-source-question="34"><b>Q35</b> 遇到困难时，我能自在地开口求助。<strong>经常</strong></a><a href="#source-question-35" data-source-question="35"><b>Q36</b> 事情出岔子时，我会试着从中学习。<strong>几乎总是</strong></a></div></details><details class="summary-finding focus" data-finding-group="focus"><summary><strong>7</strong><span>成长空间</span></summary><div class="summary-evidence"><a href="#source-question-6" data-source-question="6"><b>Q07</b> 我会反复想起过去的错误，即使知道无法改变它们。<strong>经常</strong></a><a href="#source-question-8" data-source-question="8"><b>Q09</b> 犯错时，我会不断责怪自己，并对这件事抱有负面的想法。<strong>经常</strong></a><a href="#source-question-10" data-source-question="10"><b>Q11</b> 当我不确定会发生什么时，我常常预想到最坏的结果。<strong>经常</strong></a><a href="#source-question-15" data-source-question="15"><b>Q16</b> 当某件事让我心烦时，我很难专心做日常的事。<strong>经常</strong></a><a href="#source-question-20" data-source-question="20"><b>Q21</b> 我因为害怕选错而推迟重要决定。<strong>经常</strong></a><a href="#source-question-31" data-source-question="31"><b>Q32</b> 即使知道某些事无法控制，我还是会不断担心。<strong>几乎总是</strong></a><a href="#source-question-33" data-source-question="33"><b>Q34</b> 感到压力时，我很难照顾好自己。<strong>经常</strong></a></div></details><details class="summary-finding varies" data-finding-group="varies"><summary><strong>5</strong><span>有时</span></summary><div class="summary-evidence"><a href="#source-question-3" data-source-question="3"><b>Q04</b> 我能察觉过去的经历何时影响了我现在的反应。<strong>有时</strong></a><a href="#source-question-12" data-source-question="12"><b>Q13</b> 生气时，我会先试着冷静下来，再作出反应。<strong>有时</strong></a><a href="#source-question-14" data-source-question="14"><b>Q15</b> 当我担心或心烦时，我不会觉得必须马上解决所有事情。<strong>有时</strong></a><a href="#source-question-26" data-source-question="26"><b>Q27</b> 即使觉得不自在，我也能告诉别人自己需要什么。<strong>有时</strong></a><a href="#source-question-29" data-source-question="29"><b>Q30</b> 有人让我做令我不舒服的事时，我能说不。<strong>有时</strong></a></div></details></div></section>
  <section class="six-report-notes" hidden id="report-details" aria-labelledby="six-notes-title">
- <button type="button" class="report-panel-close" data-report-close>Close ×</button><h2 id="six-notes-title">方面</h2>
+ <button type="button" class="report-panel-close" data-report-close>关闭 ×</button><h2 id="six-notes-title">方面</h2>
  <div class="six-report-note-grid"><article class="six-report-note" data-report-area-note id="area-0">
   <h3>自我觉察与自我理解</h3><div class="category-graph" style="--category-color:#6284d7">
  <div class="category-graph-modes"><input type="radio" name="category-graph-0" id="category-graph-0-bars" checked><label for="category-graph-0-bars">Bars</label><input type="radio" name="category-graph-0" id="category-graph-0-lines"><label for="category-graph-0-lines">Lines</label>
@@ -391,265 +397,301 @@
   </article></div></section>
 
  <section class="report-answer-lab" id="report-answer-lab" hidden>
- <header class="report-inspector-heading"><div><p class="report-inspector-eyebrow">你的回答</p><h2 data-question-panel-title tabindex="-1" aria-live="polite">Related questions</h2></div><button type="button" class="report-panel-close" data-report-close>关闭 <span aria-hidden="true">↑</span></button></header>
- <button type="button" class="story-return" data-story-return>↑ 你的回答</button>
- <p class="report-lab-notice">Try a different answer to update the story and chart. Changes are temporary.</p>
- <div class="report-live-totals"><span><b>优势</b><strong>24</strong></span><span><b>成长空间</b><strong>7</strong></span><span><b>有时</b><strong>5</strong></span><a href="#consolidated-summary">View updated summary ↑</a></div>
+ <header class="report-inspector-heading"><div><p class="report-inspector-eyebrow">你的回答</p><h2 data-question-panel-title tabindex="-1" aria-live="polite">问题</h2></div><button type="button" class="report-panel-close" data-report-close>关闭 <span aria-hidden="true">↑</span></button></header>
+ <button type="button" class="story-return" data-story-return>↑ 返回故事</button>
+ <p class="report-lab-notice">试试其他答案，看看故事和图表如何变化。修改不会保存。</p>
+ <div class="report-live-totals"><span><b>优势</b><strong>24</strong></span><span><b>成长空间</b><strong>7</strong></span><span><b>有时</b><strong>5</strong></span><a href="#consolidated-summary">你的回答 ↑</a></div>
  <div class="report-inspector-questions"><details class="report-source-area" data-source-area="0"><summary><span>自我觉察与自我理解</span><span data-source-count>6</span></summary><article class="report-source-question" id="source-question-0" data-source-index="0">
     <div class="report-question-meta"><span class="report-question-number">Q01</span><span class="report-answer-category support">优势</span></div>
     <label id="report-question-label-0" for="report-answer-0">当我的感受发生变化时，我通常能明白是什么引起了这种变化。</label>
-    <div class="report-response-field"><span id="report-answer-label-0" class="report-field-label">Your answer</span><select id="report-answer-0" data-report-answer="0" aria-labelledby="report-question-label-0 report-answer-label-0"><option value="0" >从不</option><option value="1" >很少</option><option value="2" >有时</option><option value="3" selected>经常</option><option value="4" >几乎总是</option></select></div>
+    <div class="report-response-field"><span id="report-answer-label-0" class="report-field-label">你的回答</span><select id="report-answer-0" data-report-answer="0" aria-labelledby="report-question-label-0 report-answer-label-0"><option value="0" >从不</option><option value="1" >很少</option><option value="2" >有时</option><option value="3" selected>经常</option><option value="4" >几乎总是</option></select></div>
     <p class="question-change-note"></p>
 
+    <details class="report-answer-reading report-reading-fold"><summary>这个回答可能意味着什么</summary><p data-area-meaning="0">优势</p></details><div class="report-question-step report-action-mini"><strong>一个小小的下一步</strong><p data-area-practice="0">选一个答案，想想最近的一个例子，以及下次可以尝试的一个小改变。</p></div>
 
    </article><article class="report-source-question" id="source-question-1" data-source-index="1">
     <div class="report-question-meta"><span class="report-question-number">Q02</span><span class="report-answer-category support">优势</span></div>
     <label id="report-question-label-1" for="report-answer-1">做决定时，我能分辨对我影响更大的是自己的感受还是事实。</label>
-    <div class="report-response-field"><span id="report-answer-label-1" class="report-field-label">Your answer</span><select id="report-answer-1" data-report-answer="1" aria-labelledby="report-question-label-1 report-answer-label-1"><option value="0" >从不</option><option value="1" >很少</option><option value="2" >有时</option><option value="3" selected>经常</option><option value="4" >几乎总是</option></select></div>
+    <div class="report-response-field"><span id="report-answer-label-1" class="report-field-label">你的回答</span><select id="report-answer-1" data-report-answer="1" aria-labelledby="report-question-label-1 report-answer-label-1"><option value="0" >从不</option><option value="1" >很少</option><option value="2" >有时</option><option value="3" selected>经常</option><option value="4" >几乎总是</option></select></div>
     <p class="question-change-note"></p>
 
+    <details class="report-answer-reading report-reading-fold"><summary>这个回答可能意味着什么</summary><p data-area-meaning="1">优势</p></details><div class="report-question-step report-action-mini"><strong>一个小小的下一步</strong><p data-area-practice="1">选一个答案，想想最近的一个例子，以及下次可以尝试的一个小改变。</p></div>
 
    </article><article class="report-source-question" id="source-question-2" data-source-index="2">
     <div class="report-question-meta"><span class="report-question-number">Q03</span><span class="report-answer-category support">优势</span></div>
     <label id="report-question-label-2" for="report-answer-2">当我对某件事反应强烈时，我常常不明白原因。</label>
-    <div class="report-response-field"><span id="report-answer-label-2" class="report-field-label">Your answer</span><select id="report-answer-2" data-report-answer="2" aria-labelledby="report-question-label-2 report-answer-label-2"><option value="0" >从不</option><option value="1" selected>很少</option><option value="2" >有时</option><option value="3" >经常</option><option value="4" >几乎总是</option></select></div>
+    <div class="report-response-field"><span id="report-answer-label-2" class="report-field-label">你的回答</span><select id="report-answer-2" data-report-answer="2" aria-labelledby="report-question-label-2 report-answer-label-2"><option value="0" >从不</option><option value="1" selected>很少</option><option value="2" >有时</option><option value="3" >经常</option><option value="4" >几乎总是</option></select></div>
     <p class="question-change-note"></p>
 
+    <details class="report-answer-reading report-reading-fold"><summary>这个回答可能意味着什么</summary><p data-area-meaning="2">优势</p></details><div class="report-question-step report-action-mini"><strong>一个小小的下一步</strong><p data-area-practice="2">选一个答案，想想最近的一个例子，以及下次可以尝试的一个小改变。</p></div>
 
    </article><article class="report-source-question" id="source-question-3" data-source-index="3">
     <div class="report-question-meta"><span class="report-question-number">Q04</span><span class="report-answer-category varies">有时</span></div>
     <label id="report-question-label-3" for="report-answer-3">我能察觉过去的经历何时影响了我现在的反应。</label>
-    <div class="report-response-field"><span id="report-answer-label-3" class="report-field-label">Your answer</span><select id="report-answer-3" data-report-answer="3" aria-labelledby="report-question-label-3 report-answer-label-3"><option value="0" >从不</option><option value="1" >很少</option><option value="2" selected>有时</option><option value="3" >经常</option><option value="4" >几乎总是</option></select></div>
+    <div class="report-response-field"><span id="report-answer-label-3" class="report-field-label">你的回答</span><select id="report-answer-3" data-report-answer="3" aria-labelledby="report-question-label-3 report-answer-label-3"><option value="0" >从不</option><option value="1" >很少</option><option value="2" selected>有时</option><option value="3" >经常</option><option value="4" >几乎总是</option></select></div>
     <p class="question-change-note"></p>
 
+    <details class="report-answer-reading report-reading-fold"><summary>这个回答可能意味着什么</summary><p data-area-meaning="3">有时</p></details><div class="report-question-step report-action-mini"><strong>一个小小的下一步</strong><p data-area-practice="3">选一个答案，想想最近的一个例子，以及下次可以尝试的一个小改变。</p></div>
 
    </article><article class="report-source-question" id="source-question-4" data-source-index="4">
     <div class="report-question-meta"><span class="report-question-number">Q05</span><span class="report-answer-category support">优势</span></div>
     <label id="report-question-label-4" for="report-answer-4">争论过后，我会想自己当时有什么可以做得不一样。</label>
-    <div class="report-response-field"><span id="report-answer-label-4" class="report-field-label">Your answer</span><select id="report-answer-4" data-report-answer="4" aria-labelledby="report-question-label-4 report-answer-label-4"><option value="0" >从不</option><option value="1" >很少</option><option value="2" >有时</option><option value="3" >经常</option><option value="4" selected>几乎总是</option></select></div>
+    <div class="report-response-field"><span id="report-answer-label-4" class="report-field-label">你的回答</span><select id="report-answer-4" data-report-answer="4" aria-labelledby="report-question-label-4 report-answer-label-4"><option value="0" >从不</option><option value="1" >很少</option><option value="2" >有时</option><option value="3" >经常</option><option value="4" selected>几乎总是</option></select></div>
     <p class="question-change-note"></p>
 
+    <details class="report-answer-reading report-reading-fold"><summary>这个回答可能意味着什么</summary><p data-area-meaning="4">优势</p></details><div class="report-question-step report-action-mini"><strong>一个小小的下一步</strong><p data-area-practice="4">选一个答案，想想最近的一个例子，以及下次可以尝试的一个小改变。</p></div>
 
    </article><article class="report-source-question" id="source-question-5" data-source-index="5">
     <div class="report-question-meta"><span class="report-question-number">Q06</span><span class="report-answer-category support">优势</span></div>
     <label id="report-question-label-5" for="report-answer-5">在匆忙下结论前，我会试着弄清楚实际发生了什么。</label>
-    <div class="report-response-field"><span id="report-answer-label-5" class="report-field-label">Your answer</span><select id="report-answer-5" data-report-answer="5" aria-labelledby="report-question-label-5 report-answer-label-5"><option value="0" >从不</option><option value="1" >很少</option><option value="2" >有时</option><option value="3" selected>经常</option><option value="4" >几乎总是</option></select></div>
+    <div class="report-response-field"><span id="report-answer-label-5" class="report-field-label">你的回答</span><select id="report-answer-5" data-report-answer="5" aria-labelledby="report-question-label-5 report-answer-label-5"><option value="0" >从不</option><option value="1" >很少</option><option value="2" >有时</option><option value="3" selected>经常</option><option value="4" >几乎总是</option></select></div>
     <p class="question-change-note"></p>
 
+    <details class="report-answer-reading report-reading-fold"><summary>这个回答可能意味着什么</summary><p data-area-meaning="5">优势</p></details><div class="report-question-step report-action-mini"><strong>一个小小的下一步</strong><p data-area-practice="5">选一个答案，想想最近的一个例子，以及下次可以尝试的一个小改变。</p></div>
 
    </article></details><details class="report-source-area" data-source-area="1"><summary><span>思维模式与思维灵活性</span><span data-source-count>6</span></summary><article class="report-source-question" id="source-question-6" data-source-index="6">
     <div class="report-question-meta"><span class="report-question-number">Q07</span><span class="report-answer-category focus">成长空间</span></div>
     <label id="report-question-label-6" for="report-answer-6">我会反复想起过去的错误，即使知道无法改变它们。</label>
-    <div class="report-response-field"><span id="report-answer-label-6" class="report-field-label">Your answer</span><select id="report-answer-6" data-report-answer="6" aria-labelledby="report-question-label-6 report-answer-label-6"><option value="0" >从不</option><option value="1" >很少</option><option value="2" >有时</option><option value="3" selected>经常</option><option value="4" >几乎总是</option></select></div>
+    <div class="report-response-field"><span id="report-answer-label-6" class="report-field-label">你的回答</span><select id="report-answer-6" data-report-answer="6" aria-labelledby="report-question-label-6 report-answer-label-6"><option value="0" >从不</option><option value="1" >很少</option><option value="2" >有时</option><option value="3" selected>经常</option><option value="4" >几乎总是</option></select></div>
     <p class="question-change-note"></p>
 
+    <details class="report-answer-reading report-reading-fold"><summary>这个回答可能意味着什么</summary><p data-area-meaning="6">成长空间</p></details><div class="report-question-step report-action-mini"><strong>一个小小的下一步</strong><p data-area-practice="6">选一个答案，想想最近的一个例子，以及下次可以尝试的一个小改变。</p></div>
 
    </article><article class="report-source-question" id="source-question-7" data-source-index="7">
     <div class="report-question-meta"><span class="report-question-number">Q08</span><span class="report-answer-category support">优势</span></div>
     <label id="report-question-label-7" for="report-answer-7">当事情没有如预期发展时，我会试着换个角度看待情况。</label>
-    <div class="report-response-field"><span id="report-answer-label-7" class="report-field-label">Your answer</span><select id="report-answer-7" data-report-answer="7" aria-labelledby="report-question-label-7 report-answer-label-7"><option value="0" >从不</option><option value="1" >很少</option><option value="2" >有时</option><option value="3" selected>经常</option><option value="4" >几乎总是</option></select></div>
+    <div class="report-response-field"><span id="report-answer-label-7" class="report-field-label">你的回答</span><select id="report-answer-7" data-report-answer="7" aria-labelledby="report-question-label-7 report-answer-label-7"><option value="0" >从不</option><option value="1" >很少</option><option value="2" >有时</option><option value="3" selected>经常</option><option value="4" >几乎总是</option></select></div>
     <p class="question-change-note"></p>
 
+    <details class="report-answer-reading report-reading-fold"><summary>这个回答可能意味着什么</summary><p data-area-meaning="7">优势</p></details><div class="report-question-step report-action-mini"><strong>一个小小的下一步</strong><p data-area-practice="7">选一个答案，想想最近的一个例子，以及下次可以尝试的一个小改变。</p></div>
 
    </article><article class="report-source-question" id="source-question-8" data-source-index="8">
     <div class="report-question-meta"><span class="report-question-number">Q09</span><span class="report-answer-category focus">成长空间</span></div>
     <label id="report-question-label-8" for="report-answer-8">犯错时，我会不断责怪自己，并对这件事抱有负面的想法。</label>
-    <div class="report-response-field"><span id="report-answer-label-8" class="report-field-label">Your answer</span><select id="report-answer-8" data-report-answer="8" aria-labelledby="report-question-label-8 report-answer-label-8"><option value="0" >从不</option><option value="1" >很少</option><option value="2" >有时</option><option value="3" selected>经常</option><option value="4" >几乎总是</option></select></div>
+    <div class="report-response-field"><span id="report-answer-label-8" class="report-field-label">你的回答</span><select id="report-answer-8" data-report-answer="8" aria-labelledby="report-question-label-8 report-answer-label-8"><option value="0" >从不</option><option value="1" >很少</option><option value="2" >有时</option><option value="3" selected>经常</option><option value="4" >几乎总是</option></select></div>
     <p class="question-change-note"></p>
 
+    <details class="report-answer-reading report-reading-fold"><summary>这个回答可能意味着什么</summary><p data-area-meaning="8">成长空间</p></details><div class="report-question-step report-action-mini"><strong>一个小小的下一步</strong><p data-area-practice="8">选一个答案，想想最近的一个例子，以及下次可以尝试的一个小改变。</p></div>
 
    </article><article class="report-source-question" id="source-question-9" data-source-index="9">
     <div class="report-question-meta"><span class="report-question-number">Q10</span><span class="report-answer-category support">优势</span></div>
     <label id="report-question-label-9" for="report-answer-9">学到新东西时，我愿意改变自己的看法。</label>
-    <div class="report-response-field"><span id="report-answer-label-9" class="report-field-label">Your answer</span><select id="report-answer-9" data-report-answer="9" aria-labelledby="report-question-label-9 report-answer-label-9"><option value="0" >从不</option><option value="1" >很少</option><option value="2" >有时</option><option value="3" >经常</option><option value="4" selected>几乎总是</option></select></div>
+    <div class="report-response-field"><span id="report-answer-label-9" class="report-field-label">你的回答</span><select id="report-answer-9" data-report-answer="9" aria-labelledby="report-question-label-9 report-answer-label-9"><option value="0" >从不</option><option value="1" >很少</option><option value="2" >有时</option><option value="3" >经常</option><option value="4" selected>几乎总是</option></select></div>
     <p class="question-change-note"></p>
 
+    <details class="report-answer-reading report-reading-fold"><summary>这个回答可能意味着什么</summary><p data-area-meaning="9">优势</p></details><div class="report-question-step report-action-mini"><strong>一个小小的下一步</strong><p data-area-practice="9">选一个答案，想想最近的一个例子，以及下次可以尝试的一个小改变。</p></div>
 
    </article><article class="report-source-question" id="source-question-10" data-source-index="10">
     <div class="report-question-meta"><span class="report-question-number">Q11</span><span class="report-answer-category focus">成长空间</span></div>
     <label id="report-question-label-10" for="report-answer-10">当我不确定会发生什么时，我常常预想到最坏的结果。</label>
-    <div class="report-response-field"><span id="report-answer-label-10" class="report-field-label">Your answer</span><select id="report-answer-10" data-report-answer="10" aria-labelledby="report-question-label-10 report-answer-label-10"><option value="0" >从不</option><option value="1" >很少</option><option value="2" >有时</option><option value="3" selected>经常</option><option value="4" >几乎总是</option></select></div>
+    <div class="report-response-field"><span id="report-answer-label-10" class="report-field-label">你的回答</span><select id="report-answer-10" data-report-answer="10" aria-labelledby="report-question-label-10 report-answer-label-10"><option value="0" >从不</option><option value="1" >很少</option><option value="2" >有时</option><option value="3" selected>经常</option><option value="4" >几乎总是</option></select></div>
     <p class="question-change-note"></p>
 
+    <details class="report-answer-reading report-reading-fold"><summary>这个回答可能意味着什么</summary><p data-area-meaning="10">成长空间</p></details><div class="report-question-step report-action-mini"><strong>一个小小的下一步</strong><p data-area-practice="10">选一个答案，想想最近的一个例子，以及下次可以尝试的一个小改变。</p></div>
 
    </article><article class="report-source-question" id="source-question-11" data-source-index="11">
     <div class="report-question-meta"><span class="report-question-number">Q12</span><span class="report-answer-category support">优势</span></div>
     <label id="report-question-label-11" for="report-answer-11">如果第一次尝试没能解决问题，我会换一种方法。</label>
-    <div class="report-response-field"><span id="report-answer-label-11" class="report-field-label">Your answer</span><select id="report-answer-11" data-report-answer="11" aria-labelledby="report-question-label-11 report-answer-label-11"><option value="0" >从不</option><option value="1" >很少</option><option value="2" >有时</option><option value="3" selected>经常</option><option value="4" >几乎总是</option></select></div>
+    <div class="report-response-field"><span id="report-answer-label-11" class="report-field-label">你的回答</span><select id="report-answer-11" data-report-answer="11" aria-labelledby="report-question-label-11 report-answer-label-11"><option value="0" >从不</option><option value="1" >很少</option><option value="2" >有时</option><option value="3" selected>经常</option><option value="4" >几乎总是</option></select></div>
     <p class="question-change-note"></p>
 
+    <details class="report-answer-reading report-reading-fold"><summary>这个回答可能意味着什么</summary><p data-area-meaning="11">优势</p></details><div class="report-question-step report-action-mini"><strong>一个小小的下一步</strong><p data-area-practice="11">选一个答案，想想最近的一个例子，以及下次可以尝试的一个小改变。</p></div>
 
    </article></details><details class="report-source-area" data-source-area="2"><summary><span>情绪平衡与反应管理</span><span data-source-count>6</span></summary><article class="report-source-question" id="source-question-12" data-source-index="12">
     <div class="report-question-meta"><span class="report-question-number">Q13</span><span class="report-answer-category varies">有时</span></div>
     <label id="report-question-label-12" for="report-answer-12">生气时，我会先试着冷静下来，再作出反应。</label>
-    <div class="report-response-field"><span id="report-answer-label-12" class="report-field-label">Your answer</span><select id="report-answer-12" data-report-answer="12" aria-labelledby="report-question-label-12 report-answer-label-12"><option value="0" >从不</option><option value="1" >很少</option><option value="2" selected>有时</option><option value="3" >经常</option><option value="4" >几乎总是</option></select></div>
+    <div class="report-response-field"><span id="report-answer-label-12" class="report-field-label">你的回答</span><select id="report-answer-12" data-report-answer="12" aria-labelledby="report-question-label-12 report-answer-label-12"><option value="0" >从不</option><option value="1" >很少</option><option value="2" selected>有时</option><option value="3" >经常</option><option value="4" >几乎总是</option></select></div>
     <p class="question-change-note"></p>
 
+    <details class="report-answer-reading report-reading-fold"><summary>这个回答可能意味着什么</summary><p data-area-meaning="12">有时</p></details><div class="report-question-step report-action-mini"><strong>一个小小的下一步</strong><p data-area-practice="12">选一个答案，想想最近的一个例子，以及下次可以尝试的一个小改变。</p></div>
 
    </article><article class="report-source-question" id="source-question-13" data-source-index="13">
     <div class="report-question-meta"><span class="report-question-number">Q14</span><span class="report-answer-category support">优势</span></div>
     <label id="report-question-label-13" for="report-answer-13">心情不好时，我有时会说出或做出后来后悔的事。</label>
-    <div class="report-response-field"><span id="report-answer-label-13" class="report-field-label">Your answer</span><select id="report-answer-13" data-report-answer="13" aria-labelledby="report-question-label-13 report-answer-label-13"><option value="0" >从不</option><option value="1" selected>很少</option><option value="2" >有时</option><option value="3" >经常</option><option value="4" >几乎总是</option></select></div>
+    <div class="report-response-field"><span id="report-answer-label-13" class="report-field-label">你的回答</span><select id="report-answer-13" data-report-answer="13" aria-labelledby="report-question-label-13 report-answer-label-13"><option value="0" >从不</option><option value="1" selected>很少</option><option value="2" >有时</option><option value="3" >经常</option><option value="4" >几乎总是</option></select></div>
     <p class="question-change-note"></p>
 
+    <details class="report-answer-reading report-reading-fold"><summary>这个回答可能意味着什么</summary><p data-area-meaning="13">优势</p></details><div class="report-question-step report-action-mini"><strong>一个小小的下一步</strong><p data-area-practice="13">选一个答案，想想最近的一个例子，以及下次可以尝试的一个小改变。</p></div>
 
    </article><article class="report-source-question" id="source-question-14" data-source-index="14">
     <div class="report-question-meta"><span class="report-question-number">Q15</span><span class="report-answer-category varies">有时</span></div>
     <label id="report-question-label-14" for="report-answer-14">当我担心或心烦时，我不会觉得必须马上解决所有事情。</label>
-    <div class="report-response-field"><span id="report-answer-label-14" class="report-field-label">Your answer</span><select id="report-answer-14" data-report-answer="14" aria-labelledby="report-question-label-14 report-answer-label-14"><option value="0" >从不</option><option value="1" >很少</option><option value="2" selected>有时</option><option value="3" >经常</option><option value="4" >几乎总是</option></select></div>
+    <div class="report-response-field"><span id="report-answer-label-14" class="report-field-label">你的回答</span><select id="report-answer-14" data-report-answer="14" aria-labelledby="report-question-label-14 report-answer-label-14"><option value="0" >从不</option><option value="1" >很少</option><option value="2" selected>有时</option><option value="3" >经常</option><option value="4" >几乎总是</option></select></div>
     <p class="question-change-note"></p>
 
+    <details class="report-answer-reading report-reading-fold"><summary>这个回答可能意味着什么</summary><p data-area-meaning="14">有时</p></details><div class="report-question-step report-action-mini"><strong>一个小小的下一步</strong><p data-area-practice="14">选一个答案，想想最近的一个例子，以及下次可以尝试的一个小改变。</p></div>
 
    </article><article class="report-source-question" id="source-question-15" data-source-index="15">
     <div class="report-question-meta"><span class="report-question-number">Q16</span><span class="report-answer-category focus">成长空间</span></div>
     <label id="report-question-label-15" for="report-answer-15">当某件事让我心烦时，我很难专心做日常的事。</label>
-    <div class="report-response-field"><span id="report-answer-label-15" class="report-field-label">Your answer</span><select id="report-answer-15" data-report-answer="15" aria-labelledby="report-question-label-15 report-answer-label-15"><option value="0" >从不</option><option value="1" >很少</option><option value="2" >有时</option><option value="3" selected>经常</option><option value="4" >几乎总是</option></select></div>
+    <div class="report-response-field"><span id="report-answer-label-15" class="report-field-label">你的回答</span><select id="report-answer-15" data-report-answer="15" aria-labelledby="report-question-label-15 report-answer-label-15"><option value="0" >从不</option><option value="1" >很少</option><option value="2" >有时</option><option value="3" selected>经常</option><option value="4" >几乎总是</option></select></div>
     <p class="question-change-note"></p>
 
+    <details class="report-answer-reading report-reading-fold"><summary>这个回答可能意味着什么</summary><p data-area-meaning="15">成长空间</p></details><div class="report-question-step report-action-mini"><strong>一个小小的下一步</strong><p data-area-practice="15">选一个答案，想想最近的一个例子，以及下次可以尝试的一个小改变。</p></div>
 
    </article><article class="report-source-question" id="source-question-16" data-source-index="16">
     <div class="report-question-meta"><span class="report-question-number">Q17</span><span class="report-answer-category support">优势</span></div>
     <label id="report-question-label-16" for="report-answer-16">当我有压力或心烦时，我会做一些能让自己平静下来的事。</label>
-    <div class="report-response-field"><span id="report-answer-label-16" class="report-field-label">Your answer</span><select id="report-answer-16" data-report-answer="16" aria-labelledby="report-question-label-16 report-answer-label-16"><option value="0" >从不</option><option value="1" >很少</option><option value="2" >有时</option><option value="3" selected>经常</option><option value="4" >几乎总是</option></select></div>
+    <div class="report-response-field"><span id="report-answer-label-16" class="report-field-label">你的回答</span><select id="report-answer-16" data-report-answer="16" aria-labelledby="report-question-label-16 report-answer-label-16"><option value="0" >从不</option><option value="1" >很少</option><option value="2" >有时</option><option value="3" selected>经常</option><option value="4" >几乎总是</option></select></div>
     <p class="question-change-note"></p>
 
+    <details class="report-answer-reading report-reading-fold"><summary>这个回答可能意味着什么</summary><p data-area-meaning="16">优势</p></details><div class="report-question-step report-action-mini"><strong>一个小小的下一步</strong><p data-area-practice="16">选一个答案，想想最近的一个例子，以及下次可以尝试的一个小改变。</p></div>
 
    </article><article class="report-source-question" id="source-question-17" data-source-index="17">
     <div class="report-question-meta"><span class="report-question-number">Q18</span><span class="report-answer-category support">优势</span></div>
     <label id="report-question-label-17" for="report-answer-17">当有人让我心烦时，我能表达自己的感受，而不大喊或责怪对方。</label>
-    <div class="report-response-field"><span id="report-answer-label-17" class="report-field-label">Your answer</span><select id="report-answer-17" data-report-answer="17" aria-labelledby="report-question-label-17 report-answer-label-17"><option value="0" >从不</option><option value="1" >很少</option><option value="2" >有时</option><option value="3" selected>经常</option><option value="4" >几乎总是</option></select></div>
+    <div class="report-response-field"><span id="report-answer-label-17" class="report-field-label">你的回答</span><select id="report-answer-17" data-report-answer="17" aria-labelledby="report-question-label-17 report-answer-label-17"><option value="0" >从不</option><option value="1" >很少</option><option value="2" >有时</option><option value="3" selected>经常</option><option value="4" >几乎总是</option></select></div>
     <p class="question-change-note"></p>
 
+    <details class="report-answer-reading report-reading-fold"><summary>这个回答可能意味着什么</summary><p data-area-meaning="17">优势</p></details><div class="report-question-step report-action-mini"><strong>一个小小的下一步</strong><p data-area-practice="17">选一个答案，想想最近的一个例子，以及下次可以尝试的一个小改变。</p></div>
 
    </article></details><details class="report-source-area" data-source-area="3"><summary><span>决策与行为控制</span><span data-source-count>6</span></summary><article class="report-source-question" id="source-question-18" data-source-index="18">
     <div class="report-question-meta"><span class="report-question-number">Q19</span><span class="report-answer-category support">优势</span></div>
     <label id="report-question-label-18" for="report-answer-18">做重要决定前，我会考虑这个决定可能对自己和他人产生什么影响。</label>
-    <div class="report-response-field"><span id="report-answer-label-18" class="report-field-label">Your answer</span><select id="report-answer-18" data-report-answer="18" aria-labelledby="report-question-label-18 report-answer-label-18"><option value="0" >从不</option><option value="1" >很少</option><option value="2" >有时</option><option value="3" >经常</option><option value="4" selected>几乎总是</option></select></div>
+    <div class="report-response-field"><span id="report-answer-label-18" class="report-field-label">你的回答</span><select id="report-answer-18" data-report-answer="18" aria-labelledby="report-question-label-18 report-answer-label-18"><option value="0" >从不</option><option value="1" >很少</option><option value="2" >有时</option><option value="3" >经常</option><option value="4" selected>几乎总是</option></select></div>
     <p class="question-change-note"></p>
 
+    <details class="report-answer-reading report-reading-fold"><summary>这个回答可能意味着什么</summary><p data-area-meaning="18">优势</p></details><div class="report-question-step report-action-mini"><strong>一个小小的下一步</strong><p data-area-practice="18">选一个答案，想想最近的一个例子，以及下次可以尝试的一个小改变。</p></div>
 
    </article><article class="report-source-question" id="source-question-19" data-source-index="19">
     <div class="report-question-meta"><span class="report-question-number">Q20</span><span class="report-answer-category support">优势</span></div>
     <label id="report-question-label-19" for="report-answer-19">我会很快做出决定，有时后来会后悔。</label>
-    <div class="report-response-field"><span id="report-answer-label-19" class="report-field-label">Your answer</span><select id="report-answer-19" data-report-answer="19" aria-labelledby="report-question-label-19 report-answer-label-19"><option value="0" >从不</option><option value="1" selected>很少</option><option value="2" >有时</option><option value="3" >经常</option><option value="4" >几乎总是</option></select></div>
+    <div class="report-response-field"><span id="report-answer-label-19" class="report-field-label">你的回答</span><select id="report-answer-19" data-report-answer="19" aria-labelledby="report-question-label-19 report-answer-label-19"><option value="0" >从不</option><option value="1" selected>很少</option><option value="2" >有时</option><option value="3" >经常</option><option value="4" >几乎总是</option></select></div>
     <p class="question-change-note"></p>
 
+    <details class="report-answer-reading report-reading-fold"><summary>这个回答可能意味着什么</summary><p data-area-meaning="19">优势</p></details><div class="report-question-step report-action-mini"><strong>一个小小的下一步</strong><p data-area-practice="19">选一个答案，想想最近的一个例子，以及下次可以尝试的一个小改变。</p></div>
 
    </article><article class="report-source-question" id="source-question-20" data-source-index="20">
     <div class="report-question-meta"><span class="report-question-number">Q21</span><span class="report-answer-category focus">成长空间</span></div>
     <label id="report-question-label-20" for="report-answer-20">我因为害怕选错而推迟重要决定。</label>
-    <div class="report-response-field"><span id="report-answer-label-20" class="report-field-label">Your answer</span><select id="report-answer-20" data-report-answer="20" aria-labelledby="report-question-label-20 report-answer-label-20"><option value="0" >从不</option><option value="1" >很少</option><option value="2" >有时</option><option value="3" selected>经常</option><option value="4" >几乎总是</option></select></div>
+    <div class="report-response-field"><span id="report-answer-label-20" class="report-field-label">你的回答</span><select id="report-answer-20" data-report-answer="20" aria-labelledby="report-question-label-20 report-answer-label-20"><option value="0" >从不</option><option value="1" >很少</option><option value="2" >有时</option><option value="3" selected>经常</option><option value="4" >几乎总是</option></select></div>
     <p class="question-change-note"></p>
 
+    <details class="report-answer-reading report-reading-fold"><summary>这个回答可能意味着什么</summary><p data-area-meaning="20">成长空间</p></details><div class="report-question-step report-action-mini"><strong>一个小小的下一步</strong><p data-area-practice="20">选一个答案，想想最近的一个例子，以及下次可以尝试的一个小改变。</p></div>
 
    </article><article class="report-source-question" id="source-question-21" data-source-index="21">
     <div class="report-question-meta"><span class="report-question-number">Q22</span><span class="report-answer-category support">优势</span></div>
     <label id="report-question-label-21" for="report-answer-21">即使不确定结果，我也会继续努力实现自己的目标。</label>
-    <div class="report-response-field"><span id="report-answer-label-21" class="report-field-label">Your answer</span><select id="report-answer-21" data-report-answer="21" aria-labelledby="report-question-label-21 report-answer-label-21"><option value="0" >从不</option><option value="1" >很少</option><option value="2" >有时</option><option value="3" selected>经常</option><option value="4" >几乎总是</option></select></div>
+    <div class="report-response-field"><span id="report-answer-label-21" class="report-field-label">你的回答</span><select id="report-answer-21" data-report-answer="21" aria-labelledby="report-question-label-21 report-answer-label-21"><option value="0" >从不</option><option value="1" >很少</option><option value="2" >有时</option><option value="3" selected>经常</option><option value="4" >几乎总是</option></select></div>
     <p class="question-change-note"></p>
 
+    <details class="report-answer-reading report-reading-fold"><summary>这个回答可能意味着什么</summary><p data-area-meaning="21">优势</p></details><div class="report-question-step report-action-mini"><strong>一个小小的下一步</strong><p data-area-practice="21">选一个答案，想想最近的一个例子，以及下次可以尝试的一个小改变。</p></div>
 
    </article><article class="report-source-question" id="source-question-22" data-source-index="22">
     <div class="report-question-meta"><span class="report-question-number">Q23</span><span class="report-answer-category support">优势</span></div>
     <label id="report-question-label-22" for="report-answer-22">即使觉得自己的决定可能是错的，我也很难改变它。</label>
-    <div class="report-response-field"><span id="report-answer-label-22" class="report-field-label">Your answer</span><select id="report-answer-22" data-report-answer="22" aria-labelledby="report-question-label-22 report-answer-label-22"><option value="0" >从不</option><option value="1" selected>很少</option><option value="2" >有时</option><option value="3" >经常</option><option value="4" >几乎总是</option></select></div>
+    <div class="report-response-field"><span id="report-answer-label-22" class="report-field-label">你的回答</span><select id="report-answer-22" data-report-answer="22" aria-labelledby="report-question-label-22 report-answer-label-22"><option value="0" >从不</option><option value="1" selected>很少</option><option value="2" >有时</option><option value="3" >经常</option><option value="4" >几乎总是</option></select></div>
     <p class="question-change-note"></p>
 
+    <details class="report-answer-reading report-reading-fold"><summary>这个回答可能意味着什么</summary><p data-area-meaning="22">优势</p></details><div class="report-question-step report-action-mini"><strong>一个小小的下一步</strong><p data-area-practice="22">选一个答案，想想最近的一个例子，以及下次可以尝试的一个小改变。</p></div>
 
    </article><article class="report-source-question" id="source-question-23" data-source-index="23">
     <div class="report-question-meta"><span class="report-question-number">Q24</span><span class="report-answer-category support">优势</span></div>
     <label id="report-question-label-23" for="report-answer-23">我的日常决定通常反映出我最看重的东西。</label>
-    <div class="report-response-field"><span id="report-answer-label-23" class="report-field-label">Your answer</span><select id="report-answer-23" data-report-answer="23" aria-labelledby="report-question-label-23 report-answer-label-23"><option value="0" >从不</option><option value="1" >很少</option><option value="2" >有时</option><option value="3" selected>经常</option><option value="4" >几乎总是</option></select></div>
+    <div class="report-response-field"><span id="report-answer-label-23" class="report-field-label">你的回答</span><select id="report-answer-23" data-report-answer="23" aria-labelledby="report-question-label-23 report-answer-label-23"><option value="0" >从不</option><option value="1" >很少</option><option value="2" >有时</option><option value="3" selected>经常</option><option value="4" >几乎总是</option></select></div>
     <p class="question-change-note"></p>
 
+    <details class="report-answer-reading report-reading-fold"><summary>这个回答可能意味着什么</summary><p data-area-meaning="23">优势</p></details><div class="report-question-step report-action-mini"><strong>一个小小的下一步</strong><p data-area-practice="23">选一个答案，想想最近的一个例子，以及下次可以尝试的一个小改变。</p></div>
 
    </article></details><details class="report-source-area" data-source-area="4"><summary><span>人际关系与社交行为</span><span data-source-count>6</span></summary><article class="report-source-question" id="source-question-24" data-source-index="24">
     <div class="report-question-meta"><span class="report-question-number">Q25</span><span class="report-answer-category support">优势</span></div>
     <label id="report-question-label-24" for="report-answer-24">和别人意见不同时，我会试着理解对方的观点。</label>
-    <div class="report-response-field"><span id="report-answer-label-24" class="report-field-label">Your answer</span><select id="report-answer-24" data-report-answer="24" aria-labelledby="report-question-label-24 report-answer-label-24"><option value="0" >从不</option><option value="1" >很少</option><option value="2" >有时</option><option value="3" selected>经常</option><option value="4" >几乎总是</option></select></div>
+    <div class="report-response-field"><span id="report-answer-label-24" class="report-field-label">你的回答</span><select id="report-answer-24" data-report-answer="24" aria-labelledby="report-question-label-24 report-answer-label-24"><option value="0" >从不</option><option value="1" >很少</option><option value="2" >有时</option><option value="3" selected>经常</option><option value="4" >几乎总是</option></select></div>
     <p class="question-change-note"></p>
 
+    <details class="report-answer-reading report-reading-fold"><summary>这个回答可能意味着什么</summary><p data-area-meaning="24">优势</p></details><div class="report-question-step report-action-mini"><strong>一个小小的下一步</strong><p data-area-practice="24">选一个答案，想想最近的一个例子，以及下次可以尝试的一个小改变。</p></div>
 
    </article><article class="report-source-question" id="source-question-25" data-source-index="25">
     <div class="report-question-meta"><span class="report-question-number">Q26</span><span class="report-answer-category support">优势</span></div>
     <label id="report-question-label-25" for="report-answer-25">有人指出我的错误时，我会先试着为自己辩解，再去听对方怎么说。</label>
-    <div class="report-response-field"><span id="report-answer-label-25" class="report-field-label">Your answer</span><select id="report-answer-25" data-report-answer="25" aria-labelledby="report-question-label-25 report-answer-label-25"><option value="0" >从不</option><option value="1" selected>很少</option><option value="2" >有时</option><option value="3" >经常</option><option value="4" >几乎总是</option></select></div>
+    <div class="report-response-field"><span id="report-answer-label-25" class="report-field-label">你的回答</span><select id="report-answer-25" data-report-answer="25" aria-labelledby="report-question-label-25 report-answer-label-25"><option value="0" >从不</option><option value="1" selected>很少</option><option value="2" >有时</option><option value="3" >经常</option><option value="4" >几乎总是</option></select></div>
     <p class="question-change-note"></p>
 
+    <details class="report-answer-reading report-reading-fold"><summary>这个回答可能意味着什么</summary><p data-area-meaning="25">优势</p></details><div class="report-question-step report-action-mini"><strong>一个小小的下一步</strong><p data-area-practice="25">选一个答案，想想最近的一个例子，以及下次可以尝试的一个小改变。</p></div>
 
    </article><article class="report-source-question" id="source-question-26" data-source-index="26">
     <div class="report-question-meta"><span class="report-question-number">Q27</span><span class="report-answer-category varies">有时</span></div>
     <label id="report-question-label-26" for="report-answer-26">即使觉得不自在，我也能告诉别人自己需要什么。</label>
-    <div class="report-response-field"><span id="report-answer-label-26" class="report-field-label">Your answer</span><select id="report-answer-26" data-report-answer="26" aria-labelledby="report-question-label-26 report-answer-label-26"><option value="0" >从不</option><option value="1" >很少</option><option value="2" selected>有时</option><option value="3" >经常</option><option value="4" >几乎总是</option></select></div>
+    <div class="report-response-field"><span id="report-answer-label-26" class="report-field-label">你的回答</span><select id="report-answer-26" data-report-answer="26" aria-labelledby="report-question-label-26 report-answer-label-26"><option value="0" >从不</option><option value="1" >很少</option><option value="2" selected>有时</option><option value="3" >经常</option><option value="4" >几乎总是</option></select></div>
     <p class="question-change-note"></p>
 
+    <details class="report-answer-reading report-reading-fold"><summary>这个回答可能意味着什么</summary><p data-area-meaning="26">有时</p></details><div class="report-question-step report-action-mini"><strong>一个小小的下一步</strong><p data-area-practice="26">选一个答案，想想最近的一个例子，以及下次可以尝试的一个小改变。</p></div>
 
    </article><article class="report-source-question" id="source-question-27" data-source-index="27">
     <div class="report-question-meta"><span class="report-question-number">Q28</span><span class="report-answer-category support">优势</span></div>
     <label id="report-question-label-27" for="report-answer-27">我常常不问对方，就猜测对方为什么那样做。</label>
-    <div class="report-response-field"><span id="report-answer-label-27" class="report-field-label">Your answer</span><select id="report-answer-27" data-report-answer="27" aria-labelledby="report-question-label-27 report-answer-label-27"><option value="0" >从不</option><option value="1" selected>很少</option><option value="2" >有时</option><option value="3" >经常</option><option value="4" >几乎总是</option></select></div>
+    <div class="report-response-field"><span id="report-answer-label-27" class="report-field-label">你的回答</span><select id="report-answer-27" data-report-answer="27" aria-labelledby="report-question-label-27 report-answer-label-27"><option value="0" >从不</option><option value="1" selected>很少</option><option value="2" >有时</option><option value="3" >经常</option><option value="4" >几乎总是</option></select></div>
     <p class="question-change-note"></p>
 
+    <details class="report-answer-reading report-reading-fold"><summary>这个回答可能意味着什么</summary><p data-area-meaning="27">优势</p></details><div class="report-question-step report-action-mini"><strong>一个小小的下一步</strong><p data-area-practice="27">选一个答案，想想最近的一个例子，以及下次可以尝试的一个小改变。</p></div>
 
    </article><article class="report-source-question" id="source-question-28" data-source-index="28">
     <div class="report-question-meta"><span class="report-question-number">Q29</span><span class="report-answer-category support">优势</span></div>
     <label id="report-question-label-28" for="report-answer-28">意识到自己伤害了别人时，我能承认自己的错误。</label>
-    <div class="report-response-field"><span id="report-answer-label-28" class="report-field-label">Your answer</span><select id="report-answer-28" data-report-answer="28" aria-labelledby="report-question-label-28 report-answer-label-28"><option value="0" >从不</option><option value="1" >很少</option><option value="2" >有时</option><option value="3" >经常</option><option value="4" selected>几乎总是</option></select></div>
+    <div class="report-response-field"><span id="report-answer-label-28" class="report-field-label">你的回答</span><select id="report-answer-28" data-report-answer="28" aria-labelledby="report-question-label-28 report-answer-label-28"><option value="0" >从不</option><option value="1" >很少</option><option value="2" >有时</option><option value="3" >经常</option><option value="4" selected>几乎总是</option></select></div>
     <p class="question-change-note"></p>
 
+    <details class="report-answer-reading report-reading-fold"><summary>这个回答可能意味着什么</summary><p data-area-meaning="28">优势</p></details><div class="report-question-step report-action-mini"><strong>一个小小的下一步</strong><p data-area-practice="28">选一个答案，想想最近的一个例子，以及下次可以尝试的一个小改变。</p></div>
 
    </article><article class="report-source-question" id="source-question-29" data-source-index="29">
     <div class="report-question-meta"><span class="report-question-number">Q30</span><span class="report-answer-category varies">有时</span></div>
     <label id="report-question-label-29" for="report-answer-29">有人让我做令我不舒服的事时，我能说不。</label>
-    <div class="report-response-field"><span id="report-answer-label-29" class="report-field-label">Your answer</span><select id="report-answer-29" data-report-answer="29" aria-labelledby="report-question-label-29 report-answer-label-29"><option value="0" >从不</option><option value="1" >很少</option><option value="2" selected>有时</option><option value="3" >经常</option><option value="4" >几乎总是</option></select></div>
+    <div class="report-response-field"><span id="report-answer-label-29" class="report-field-label">你的回答</span><select id="report-answer-29" data-report-answer="29" aria-labelledby="report-question-label-29 report-answer-label-29"><option value="0" >从不</option><option value="1" >很少</option><option value="2" selected>有时</option><option value="3" >经常</option><option value="4" >几乎总是</option></select></div>
     <p class="question-change-note"></p>
 
+    <details class="report-answer-reading report-reading-fold"><summary>这个回答可能意味着什么</summary><p data-area-meaning="29">有时</p></details><div class="report-question-step report-action-mini"><strong>一个小小的下一步</strong><p data-area-practice="29">选一个答案，想想最近的一个例子，以及下次可以尝试的一个小改变。</p></div>
 
    </article></details><details class="report-source-area" data-source-area="5"><summary><span>压力应对、复原力与个人成长</span><span data-source-count>6</span></summary><article class="report-source-question" id="source-question-30" data-source-index="30">
     <div class="report-question-meta"><span class="report-question-number">Q31</span><span class="report-answer-category support">优势</span></div>
     <label id="report-question-label-30" for="report-answer-30">遇到难题时，我通常能找到继续前进的办法。</label>
-    <div class="report-response-field"><span id="report-answer-label-30" class="report-field-label">Your answer</span><select id="report-answer-30" data-report-answer="30" aria-labelledby="report-question-label-30 report-answer-label-30"><option value="0" >从不</option><option value="1" >很少</option><option value="2" >有时</option><option value="3" selected>经常</option><option value="4" >几乎总是</option></select></div>
+    <div class="report-response-field"><span id="report-answer-label-30" class="report-field-label">你的回答</span><select id="report-answer-30" data-report-answer="30" aria-labelledby="report-question-label-30 report-answer-label-30"><option value="0" >从不</option><option value="1" >很少</option><option value="2" >有时</option><option value="3" selected>经常</option><option value="4" >几乎总是</option></select></div>
     <p class="question-change-note"></p>
 
+    <details class="report-answer-reading report-reading-fold"><summary>这个回答可能意味着什么</summary><p data-area-meaning="30">优势</p></details><div class="report-question-step report-action-mini"><strong>一个小小的下一步</strong><p data-area-practice="30">选一个答案，想想最近的一个例子，以及下次可以尝试的一个小改变。</p></div>
 
    </article><article class="report-source-question" id="source-question-31" data-source-index="31">
     <div class="report-question-meta"><span class="report-question-number">Q32</span><span class="report-answer-category focus">成长空间</span></div>
     <label id="report-question-label-31" for="report-answer-31">即使知道某些事无法控制，我还是会不断担心。</label>
-    <div class="report-response-field"><span id="report-answer-label-31" class="report-field-label">Your answer</span><select id="report-answer-31" data-report-answer="31" aria-labelledby="report-question-label-31 report-answer-label-31"><option value="0" >从不</option><option value="1" >很少</option><option value="2" >有时</option><option value="3" >经常</option><option value="4" selected>几乎总是</option></select></div>
+    <div class="report-response-field"><span id="report-answer-label-31" class="report-field-label">你的回答</span><select id="report-answer-31" data-report-answer="31" aria-labelledby="report-question-label-31 report-answer-label-31"><option value="0" >从不</option><option value="1" >很少</option><option value="2" >有时</option><option value="3" >经常</option><option value="4" selected>几乎总是</option></select></div>
     <p class="question-change-note"></p>
 
+    <details class="report-answer-reading report-reading-fold"><summary>这个回答可能意味着什么</summary><p data-area-meaning="31">成长空间</p></details><div class="report-question-step report-action-mini"><strong>一个小小的下一步</strong><p data-area-practice="31">选一个答案，想想最近的一个例子，以及下次可以尝试的一个小改变。</p></div>
 
    </article><article class="report-source-question" id="source-question-32" data-source-index="32">
     <div class="report-question-meta"><span class="report-question-number">Q33</span><span class="report-answer-category support">优势</span></div>
     <label id="report-question-label-32" for="report-answer-32">当事情没有照计划发展时，我能适应变化并继续前进。</label>
-    <div class="report-response-field"><span id="report-answer-label-32" class="report-field-label">Your answer</span><select id="report-answer-32" data-report-answer="32" aria-labelledby="report-question-label-32 report-answer-label-32"><option value="0" >从不</option><option value="1" >很少</option><option value="2" >有时</option><option value="3" selected>经常</option><option value="4" >几乎总是</option></select></div>
+    <div class="report-response-field"><span id="report-answer-label-32" class="report-field-label">你的回答</span><select id="report-answer-32" data-report-answer="32" aria-labelledby="report-question-label-32 report-answer-label-32"><option value="0" >从不</option><option value="1" >很少</option><option value="2" >有时</option><option value="3" selected>经常</option><option value="4" >几乎总是</option></select></div>
     <p class="question-change-note"></p>
 
+    <details class="report-answer-reading report-reading-fold"><summary>这个回答可能意味着什么</summary><p data-area-meaning="32">优势</p></details><div class="report-question-step report-action-mini"><strong>一个小小的下一步</strong><p data-area-practice="32">选一个答案，想想最近的一个例子，以及下次可以尝试的一个小改变。</p></div>
 
    </article><article class="report-source-question" id="source-question-33" data-source-index="33">
     <div class="report-question-meta"><span class="report-question-number">Q34</span><span class="report-answer-category focus">成长空间</span></div>
     <label id="report-question-label-33" for="report-answer-33">感到压力时，我很难照顾好自己。</label>
-    <div class="report-response-field"><span id="report-answer-label-33" class="report-field-label">Your answer</span><select id="report-answer-33" data-report-answer="33" aria-labelledby="report-question-label-33 report-answer-label-33"><option value="0" >从不</option><option value="1" >很少</option><option value="2" >有时</option><option value="3" selected>经常</option><option value="4" >几乎总是</option></select></div>
+    <div class="report-response-field"><span id="report-answer-label-33" class="report-field-label">你的回答</span><select id="report-answer-33" data-report-answer="33" aria-labelledby="report-question-label-33 report-answer-label-33"><option value="0" >从不</option><option value="1" >很少</option><option value="2" >有时</option><option value="3" selected>经常</option><option value="4" >几乎总是</option></select></div>
     <p class="question-change-note"></p>
 
+    <details class="report-answer-reading report-reading-fold"><summary>这个回答可能意味着什么</summary><p data-area-meaning="33">成长空间</p></details><div class="report-question-step report-action-mini"><strong>一个小小的下一步</strong><p data-area-practice="33">选一个答案，想想最近的一个例子，以及下次可以尝试的一个小改变。</p></div>
 
    </article><article class="report-source-question" id="source-question-34" data-source-index="34">
     <div class="report-question-meta"><span class="report-question-number">Q35</span><span class="report-answer-category support">优势</span></div>
     <label id="report-question-label-34" for="report-answer-34">遇到困难时，我能自在地开口求助。</label>
-    <div class="report-response-field"><span id="report-answer-label-34" class="report-field-label">Your answer</span><select id="report-answer-34" data-report-answer="34" aria-labelledby="report-question-label-34 report-answer-label-34"><option value="0" >从不</option><option value="1" >很少</option><option value="2" >有时</option><option value="3" selected>经常</option><option value="4" >几乎总是</option></select></div>
+    <div class="report-response-field"><span id="report-answer-label-34" class="report-field-label">你的回答</span><select id="report-answer-34" data-report-answer="34" aria-labelledby="report-question-label-34 report-answer-label-34"><option value="0" >从不</option><option value="1" >很少</option><option value="2" >有时</option><option value="3" selected>经常</option><option value="4" >几乎总是</option></select></div>
     <p class="question-change-note"></p>
 
+    <details class="report-answer-reading report-reading-fold"><summary>这个回答可能意味着什么</summary><p data-area-meaning="34">优势</p></details><div class="report-question-step report-action-mini"><strong>一个小小的下一步</strong><p data-area-practice="34">选一个答案，想想最近的一个例子，以及下次可以尝试的一个小改变。</p></div>
 
    </article><article class="report-source-question" id="source-question-35" data-source-index="35">
     <div class="report-question-meta"><span class="report-question-number">Q36</span><span class="report-answer-category support">优势</span></div>
     <label id="report-question-label-35" for="report-answer-35">事情出岔子时，我会试着从中学习。</label>
-    <div class="report-response-field"><span id="report-answer-label-35" class="report-field-label">Your answer</span><select id="report-answer-35" data-report-answer="35" aria-labelledby="report-question-label-35 report-answer-label-35"><option value="0" >从不</option><option value="1" >很少</option><option value="2" >有时</option><option value="3" >经常</option><option value="4" selected>几乎总是</option></select></div>
+    <div class="report-response-field"><span id="report-answer-label-35" class="report-field-label">你的回答</span><select id="report-answer-35" data-report-answer="35" aria-labelledby="report-question-label-35 report-answer-label-35"><option value="0" >从不</option><option value="1" >很少</option><option value="2" >有时</option><option value="3" >经常</option><option value="4" selected>几乎总是</option></select></div>
     <p class="question-change-note"></p>
 
+    <details class="report-answer-reading report-reading-fold"><summary>这个回答可能意味着什么</summary><p data-area-meaning="35">优势</p></details><div class="report-question-step report-action-mini"><strong>一个小小的下一步</strong><p data-area-practice="35">选一个答案，想想最近的一个例子，以及下次可以尝试的一个小改变。</p></div>
 
    </article></details></div>
- <div class="report-inspector-footer"><p role="status" class="report-change-status"></p><button type="button" data-report-reset disabled>Reset to original answers</button><p class="report-preview-note">Preview only. Your saved answers stay unchanged.</p></div></section>
- </aside></div><details class="major-report-method"><summary>How this graph works</summary><p>Each section of the circle contains six answers. The shapes match the three groups beside the chart. How often you do something means different things for different questions. These groups are for reflection and have no clinical score.</p><section class="six-report-profile" data-report-profile>
+ <div class="report-inspector-footer"><p role="status" class="report-change-status"></p><button type="button" data-report-reset disabled>恢复原回答</button><p class="report-preview-note">试试其他答案，看看故事和图表如何变化。修改不会保存。</p></div></section>
+ </aside></div><details class="major-report-method"><summary>如何阅读图表</summary><p>每个方面有六个回答。符号表示每个回答所属的组。 这是供成年人使用的自我反思工具，不提供诊断或治疗。</p><section class="six-report-profile" data-report-profile>
  <div class="export-comic" aria-hidden="true"><svg class="sprout-scene" viewBox="0 0 460 330" aria-hidden="true" focusable="false" fill="none" stroke="#262433" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
  <g stroke="none">
  <path fill="#bde8e9" d="M0 0h460v330H0z"/>

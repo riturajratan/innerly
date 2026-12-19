@@ -1,3 +1,4 @@
+import {communityStatsMarkup} from '../dist/community-stats.mjs';
 import {test} from 'node:test';import assert from 'node:assert/strict';
 import {languages,resolveQuestionLanguage,languageDirection,displayLanguage,coverageNotice} from '../dist/mental-language.mjs';
 import {questionnaireLocales,readWorkbookReports as readReflectionReports,frequencyCounts as responseCounts} from '../dist/innerly-v1-model.mjs';
@@ -11,7 +12,7 @@ import {quizMarkup,reportMarkup,sampleReport,esc} from '../dist/mental-views.mjs
 const meta={id:'languages-test',createdAt:'2026-11-08T10:00:00Z'},answers=Array.from({length:36},(_,i)=>i%5);
 test('localized community cards and extended copy cover every site language',async()=>{
  for(const {code} of languages){
-  const home=localizedHomeMarkup(code);
+  const home=communityStatsMarkup(code);
   const activity=activityCopy(code);
   const {goal,activityExample,feedbackExample}=activity;
   assert.ok(Object.values(activity).every(text=>typeof text==='string'&&text.trim()),code);
@@ -60,7 +61,8 @@ test('all supported languages show revised copy in the localized homepage, sampl
  for(const {code} of languages){
   const labels=siteCopy(code);
   const html=localizedHomeMarkup(code);
-  assert.ok(html.includes(esc(labels.start)));
+  const startLabel=code==='en'?'Start My Test':code==='hi'?'अपना टेस्ट शुरू करें':labels.start;
+  assert.ok(html.includes(`data-action="begin">${esc(startLabel)}`));
   assert.ok(localizedPublicMarkup('/faq',code).includes(esc(labels.faq)));
   const report=makeFlowReport(answers,{...meta,language:code});
   const body=localizedReportMarkup(report,code);
@@ -79,7 +81,7 @@ test('Chinese homepage uses the current interactive mind scene with localized to
  assert.match(html,/data-wave-select="stress"[^>]*>压力过大/);
  assert.match(html,/data-mind-topic="stress"/);
  assert.match(mindTopicPanelMarkup('stress','zh'),/眼前的事情让我有些喘不过气/);
- assert.match(html,/92,000/);
+ assert.doesNotMatch(html,/data-activity-example|92,000/);
 });
 
 

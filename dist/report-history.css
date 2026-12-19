@@ -235,3 +235,41 @@ html[data-site-theme] .mh-history .history-book .memory-page h2{font-size:clamp(
 
 #app .mh-saved-list article:has(.report-badge:not([data-access=locked])) .mh-saved-open{background:#175c4b;border-color:#175c4b;color:white}
 #app .mh-saved-list article:has(.report-badge:not([data-access=locked])) .mh-saved-open:hover{background:#104538}
+
+/* One answer at a time, with its source available on request. */
+.history-book .memory-page .memory-meaning{font-size:18px;font-weight:500;line-height:1.45;margin-top:8px}
+.history-book .memory-page .memory-try{border-inline-start:4px solid #e5af36;padding-inline-start:14px;margin:12px 0 22px}
+.history-book .memory-try strong{margin:0;font-size:15px}
+.history-book .memory-try p,.history-book .memory-source p{margin:4px 0;color:#23443b;font-weight:500;line-height:1.5}
+.memory-source summary{font-weight:600;font-size:14px;cursor:pointer;padding:10px 0;text-decoration:underline;text-underline-offset:3px}
+.memory-source summary:focus-visible{outline:3px solid #6040b3;outline-offset:2px}
+.history-book .memory-nav [data-memory=next]{font-size:16px;border-radius:30px;padding:10px 20px;background:#175d4e;color:white;transform:none}
+.history-book .memory-nav [data-memory=next]:hover{background:#113d34}
+.history-book .memory-nav button:disabled{opacity:.4;cursor:default}
+.memory-page:focus{outline:none}
+.history-book .memory-page:focus-visible{outline:2px dashed #447662;outline-offset:4px}
+[dir=rtl] .memory-nav button[data-memory=next]{transform:none}
+@media(max-width:720px){
+ .history-book:has(.memory-reader:not([hidden])){position:relative;gap:8px;scroll-margin-top:125px}
+ .history-book:has(.memory-reader:not([hidden])) .memory-art{position:absolute;inset-inline-end:18px;top:16px;width:80px}
+ html body .history-book:has(.memory-reader:not([hidden])) .memory-art button.sprout-replay{inset:0;width:100%;height:100%;background:transparent;border:0;box-shadow:none;border-radius:12px}
+ .memory-reader:not([hidden]) .memory-nav [data-memory=close]{margin-inline-start:0}
+ .history-book:has(.memory-reader:not([hidden])) .memory-art .sprout-replay svg{position:absolute;bottom:0;right:0;background:white;width:17px;height:17px;border-radius:50%}
+ .history-book:has(.memory-reader:not([hidden])) h1{text-align:start;margin:0 0 5px}
+ .memory-page>strong,.history-book:has(.memory-reader:not([hidden])) h1{padding-inline-end:92px;font-size:14px}
+ .memory-page>strong{margin:0 0 22px}
+ .history-book .memory-page .memory-meaning{font-size:16px}
+ .history-book .memory-nav{gap:8px;justify-content:flex-start}
+ .history-book .memory-nav [data-memory=next]{padding:9px 14px}
+ .history-book .memory-page .memory-try{margin-bottom:14px}
+ .memory-page dl{margin-top:12px;display:flex;flex-wrap:wrap}
+ .memory-page dl>div{flex:1 1 max-content;min-width:0;max-width:100%}
+ .memory-page dd{text-wrap:balance}
+}
+
+@media(max-width:360px){
+ .history-book .memory-page dd{font-size:16px}
+ .history-book .memory-page dl>div{padding:8px}
+ .history-book .memory-nav{gap:6px}
+ .history-book .memory-nav [data-memory=next]{padding-inline:10px}
+}

@@ -624,3 +624,34 @@ html body .reflection-map-chart .reflection-map-legend li.support{--map-fill:#e6
  .mh-question-art .sprout-scene,.mh-question-art .checkin-stars{transform:scale(1.075);transform-origin:50% 82%}
  .mh-question-art .checkin-frame{overflow:hidden}
 }
+
+/* Four stops on Sprout's flight */
+html body .reflection-story .story-choose[hidden]{display:none}
+@media screen{
+ .reflection-story .story-chapters{padding:12px 2%;background:#fffdf8;border-bottom:1px solid #e3e6db;gap:6px}
+ html body .reflection-story .story-chapters button{border:0;border-radius:30px;padding-block:8px;font-size:1rem}
+ html body .reflection-story .story-chapters button[aria-current]{background:#164c41;color:white}
+ html body .reflection-story .story-page:not([hidden]){background:linear-gradient(100deg,#dff1e7,transparent 48%);grid-template-columns:minmax(0,40%) minmax(0,1fr)}
+ html body .reflection-story #story-page-1:not([hidden]){background:linear-gradient(100deg,#e1eafb,transparent 48%)}
+ html body .reflection-story #story-page-2:not([hidden]){background:linear-gradient(100deg,#ffeabc,transparent 48%)}
+ html body .reflection-story #story-page-3:not([hidden]){background:linear-gradient(100deg,#ebe3f8,transparent 48%)}
+ html body .reflection-story .story-copy h2{color:#163f38;font-size:clamp(25px,2.5vw,38px)}
+ html body .reflection-story .story-answer{border:1px solid #cedbd1;border-radius:16px;background:white;gap:8px}
+ .reflection-story .story-answer strong{justify-self:start;font-size:.88rem;padding:3px 10px;background:#e0f2e6;color:#1d5745;border-radius:18px;text-decoration:none}
+ html body .reflection-story .story-answer:hover{border-color:#397561;background:#f5fbf2}
+ .reflection-story .story-answer:hover strong{text-decoration:underline}
+ .reflection-story .story-practice small{line-height:1.45;margin-bottom:6px}
+ .reflection-story .story-practice input{accent-color:#165e49}
+ .reflection-story .story-reminder{border-radius:4px 4px 28px 4px;border:1px solid #edcf8b;margin:22px 0 16px;background:linear-gradient(-45deg,transparent 17px,#fff2c9 18px),linear-gradient(-45deg,transparent 17px,#eac565 18px);padding:20px;box-shadow:0 5px 0 #f2debd;color:#47300c}
+ .reflection-story .story-reminder ul{list-style-type:'✓  ';line-height:1.55}
+ .reflection-story .story-reminder li::marker{color:#17644f;font-weight:800}
+}
+@media screen and (max-width:850px){
+ html body .reflection-story .story-page:not([hidden]){grid-template-columns:minmax(0,1fr);gap:16px}
+ .reflection-story .story-art{width:min(79%,290px)}
+ .reflection-story .story-chapters{padding:8px;gap:2px}
+ html body .reflection-story .story-chapters button{padding:6px 8px;font-size:.9rem}
+ html body .reflection-story .story-copy p{margin:9px 0 12px}
+ html body .reflection-story .story-answer{padding:10px 12px;font-size:.97rem}
+ .reflection-story .story-controls{margin-top:12px}
+}

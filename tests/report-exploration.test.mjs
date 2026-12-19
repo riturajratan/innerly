@@ -148,3 +148,18 @@ test('Sprout follows a different flight when the priority answer changes',()=>{
  assert.deepEqual(route(sampleProfiles.grounded.answers),scenes('cloud'));
  assert.deepEqual(route(Array(36).fill('skip')),[]);
 });
+
+test('the two story questions follow the answers and the note offers only the proposed steps',()=>{
+ for(const lang of ['en','hi']){
+  const story=profile=>consolidatedReportMarkup(conceptSampleReport(profile.answers),lang).split('<div class="report-workspace">')[0];
+  const sample=story(sampleProfiles.everyday);
+  const busy=story(sampleProfiles.busy);
+  assert.match(sample,lang==='en'?/out of your hands/:/आपके बस में/);
+  assert.match(busy,lang==='en'?/old mistake/:/पुरानी गलती/);
+  assert.doesNotMatch(busy,/out of your hands|आपके बस में/);
+  const steps=[...sample.matchAll(/<input type="checkbox"><span>(.*?)<\/span><\/label>/g)].map(m=>m[1]);
+  assert.equal(steps.length,lang==='en'?2:1);
+  assert.deepEqual([...sample.matchAll(/<li hidden>(.*?)<\/li>/g)].map(m=>m[1]),steps);
+  assert.match(sample,/story-choose" type="button" data-story-page="2"/);
+ }
+});
