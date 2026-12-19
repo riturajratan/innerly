@@ -88,7 +88,14 @@ export function innerlyHome({language:l='en'}={}){
  const title=native?say(l,'How are you<br><span>really doing?</span>','आपका मन<br><span>सच में कैसा है?</span>'):esc(n.headline);
  const lead=text('Explore how you handle stress, decisions and relationships. Find one small step to try.','तनाव, फ़ैसलों और रिश्तों में अपनी आदतें समझें। एक छोटा कदम चुनें।',n.intro);
  const meta=text('36 questions · 8–12 minutes','36 सवाल · 8–12 मिनट',l==='zh'?'36 道题 · 8–12 分钟':hc?.[34]?.split('·').slice(0,2).join('·').trim());
- const sample=native?'report-preview.html'+(l==='hi'?'?lang=hi':''):languageHref('/report-preview',l);
+ const sample=languageHref('./report-preview',l);
+ const secondary=secondaryCopy(l);
+ const guides=[
+  ['./how-it-works',t.how],
+  ['./faq',t.faq],
+  ['./self-reflection-check-in',secondary.reflect],
+  ['./journaling-prompts-for-overthinking',secondary.journal]
+ ];
  const sampleLink=`<a class="welcome-sample" href="${sample}">${esc(t.sample)} <span aria-hidden="true">↗</span></a>`;
  const startButton=start(l);
  const intro=`<div class="welcome">
@@ -115,16 +122,18 @@ export function innerlyHome({language:l='en'}={}){
     ${preview}
     <div class="in-preview-footer">
      ${startButton}
-     <a class="in-sample-report-link" href="${sample}">${text('Read Sprout’s sample story and full report','स्प्राउट की कहानी और पूरी उदाहरण रिपोर्ट देखें',t.view)} ↗</a>
+     <a class="in-sample-report-link" href="${sample}">${text('Read Sprout’s sample story and full report','स्प्राउट की कहानी और पूरी उदाहरण रिपोर्ट देखें',t.sample)} ↗</a>
     </div>
    </div>
   </section>
   <div data-home-testimonials></div>
-  ${native?homeGivingMarkup(l):`<p class="in-charity-label">${esc(secondaryCopy(l).charity)}</p>`}
+  ${native?homeGivingMarkup(l):`<p class="in-charity-label">${esc(secondary.charity)}</p>`}
   <section class="welcome-guide">
-   <div><h2>${text('How it works','टेस्ट कैसे होता है?',t.areas)}</h2>
+   <div><h2>${text('Taking the test','टेस्ट कैसे होता है?',t.areas)}</h2>
     <p>${text('Choose how often each statement feels true. You can pause and come back.','हर सवाल में चुनें कि आपके साथ ऐसा कितनी बार होता है। आप बीच में रुक सकते हैं और बाद में लौट सकते हैं।',n.compatible)}</p>
-    <a href="${languageHref('/how-it-works',l)}">${text('See how the test works','टेस्ट के बारे में जानें',t.how)} ↗</a>
+    <nav class="welcome-guides" aria-label="${esc(t.guides)}">
+     ${guides.map(([path,label])=>`<a href="${esc(languageHref(path,l))}">${esc(label)} <span aria-hidden="true">↗</span></a>`).join('')}
+    </nav>
    </div>
    <div>
     <ol class="welcome-areas">${questionnaireLocale(l).dimensions.map((name,index)=>`<li>${homeIcon(['sun','loop','leaf','compass','connection','spark'][index])}${esc(name)}</li>`).join('')}</ol>

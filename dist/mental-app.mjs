@@ -6,7 +6,7 @@ import {checkinPanel,updateCompanion} from './sprout-checkin.mjs';
 import {parseAppRoute,appRoutePath} from './app-routes.mjs';
 import {bindReportExploration} from './report-exploration.mjs?v=reflection-map-4';
 import {secondaryCopy} from './site-secondary-copy.mjs';
-import {narrative} from './site-narrative.mjs';
+import {homePageTitle,narrative} from './site-narrative.mjs';
 import {siteCopy,languageHref} from './site-copy.mjs';
 import {localizeSiteChrome} from './site-language-ui.mjs?v=public-pages-2';
 import {usesLocalizedView,localizedReportMarkup,fillLocalizedGuidance} from './localized-views.mjs?v=access-1';
@@ -181,7 +181,7 @@ function render(focus=true,intent='view'){
  const showLocalizedReport=view==='report'&&!reportDemo&&usesLocalizedView(language)&&usesPersonalReport(report);
  const showPersonalReport=view==='report'&&!reportDemo&&!showLocalizedReport&&usesPersonalReport(report);
  clearAuthReturn();hideGraphTooltip();updateAuthHeader(auth.state);
- cancelGuide();document.querySelector('.mh-header').lang=language;document.querySelector('.mh-header').dir='ltr';document.title=language==='zh'?'Know Your Mind | 自我反思与心理健康关怀':language==='hi'?'Know Your Mind | अपने मन को समझने के लिए आत्मचिंतन':language==='en'?'Know Your Mind: Self-Reflection & Mental Wellbeing Check-In':`${narrative(language).headline} | Know Your Mind`;document.querySelector('#mh-language').value=language;
+ cancelGuide();document.querySelector('.mh-header').lang=language;document.querySelector('.mh-header').dir='ltr';document.title=homePageTitle(language);document.querySelector('#mh-language').value=language;
  document.querySelector('#mh-home').textContent=siteCopy(language).home;document.querySelector('#mh-history').textContent=siteCopy(language).reports;document.querySelector('.mh-footer [data-footer-tagline],.mh-footer>span').textContent=usesLocalizedView(language)?narrative(language).headline:say(language,'A moment for your mind.','कुछ पल, अपने मन के लिए।');document.querySelector('#mh-motion').textContent=secondaryCopy(language)[paused?'resume':'pause'];
  document.body.classList.toggle('mh-in-checkin',view==='quiz');document.body.classList.toggle('mh-home-page',view==='home');
  document.querySelector('#mh-home').setAttribute('aria-current',view==='home'?'page':'false');document.querySelector('#mh-history').setAttribute('aria-current',view==='history'||view==='report'?'page':'false');

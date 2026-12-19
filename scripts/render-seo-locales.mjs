@@ -2,7 +2,7 @@ import {pageSchema} from './page-schema.mjs';
 import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import {mentalHomeMarkup} from '../dist/mental-views.mjs';
 import {languages} from '../dist/languages.mjs';
-import {narrative} from '../dist/site-narrative.mjs';
+import {homePageTitle,narrative} from '../dist/site-narrative.mjs';
 import {siteCopy} from '../dist/site-copy.mjs';
 import {secondaryCopy} from '../dist/site-secondary-copy.mjs';
 import {localizedPublicMarkup} from '../dist/localized-views.mjs';
@@ -11,7 +11,7 @@ import {guideTranslations} from '../dist/guide-translations.mjs';
 import {loadPublicPageMarkup} from '../dist/public-page-view.mjs';
 
 const base='https://knowyourmind.ai/';
-const overrides={hi:{title:'Know Your Mind | अपने मन को समझने के लिए आत्मचिंतन',description:'अपने विचारों, भावनाओं और रिश्तों को समझने के लिए 36 सवालों का निःशुल्क आत्मचिंतन करें और अपना मुफ़्त सारांश देखें।'},zh:{title:'Know Your Mind | 自我反思与心理健康关怀',description:'通过免费的 36 个问题，回顾你的想法、情绪与人际关系，并查看免费摘要。'}};
+const descriptions={hi:'अपने विचारों, भावनाओं और रिश्तों को समझने के लिए 36 सवालों का निःशुल्क आत्मचिंतन करें और अपना मुफ़्त सारांश देखें।',zh:'通过免费的 36 个问题，回顾你的想法、情绪与人际关系，并查看免费摘要。'};
 const esc=value=>String(value).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 // Some source pages are edited in place by the build. Remove previous language
 // links before writing the current set so repeated builds stay idempotent.
@@ -26,7 +26,7 @@ await writeFile('dist/index.html',html);
 await mkdir('dist/seo',{recursive:true});
 for(const {code:language,dir} of languages){
  if(language==='en')continue;
- const text=narrative(language),copy=overrides[language]||{title:`${text.headline} | Know Your Mind`,description:text.intro};
+ const copy={title:homePageTitle(language),description:descriptions[language]||narrative(language).intro};
  const url=urlFor(language);
  const localized=html.replace(schemaTag,()=>localSchema({...copy,url,language,home:true})).replace('<html lang="en"',`<html lang="${language}" dir="${dir}"`)
   .replace(/<title>[^<]*<\/title>/,`<title>${esc(copy.title)}</title>`)
@@ -44,8 +44,8 @@ await writeFile('dist/sitemap.xml',sitemap.replace('</urlset>',`${entries}\n</ur
 // Render public content before JavaScript runs, so each advertised language URL
 // contains the same localized material that visitors see in their browser.
 const publicPages={
- 'how-it-works':{label:'how',description:'intro'},
- faq:{label:'faq',description:'limits'},
+ 'how-it-works':{label:'how',useIntro:true},
+ faq:{label:'faq',useIntro:true},
  'report-preview':{label:'sample',description:'intro'},
  privacy:{label:'privacy',description:'saved'},
  refund:{metadataFromContent:true},
@@ -69,7 +69,7 @@ for(const [path,config] of Object.entries(publicPages)){
   const heading=config.metadataFromContent ? content.match(/<h1>([^<]+)<\/h1>/)?.[1]
    : guide?.heading||(config.secondary?secondaryCopy(language)[config.secondary]:t[config.label]);
   const title=`${heading} | Know Your Mind`;
-  const description=config.metadataFromContent ? content.match(/<p class="public-intro">([^<]+)<\/p>/)?.[1]
+  const description=(config.metadataFromContent||config.useIntro) ? content.match(/<p class="public-intro">([^<]+)<\/p>/)?.[1]
    :path==='report-preview'
     ?`${t.sample} · ${t.strengths} · ${t.growth} · ${t.nextStep}. ${n.limits}`
     :guide?.description||n[config.description];

@@ -37,3 +37,36 @@ test('homepage and sample schema match the actual page language, URL and social 
   if(page==='report-preview')assert.equal((html.match(/data-story>/g)||[]).length,1,file);
  }
 });
+
+test('each home links directly to all five public resources in its own language',async()=>{
+ const {homePageTitle}=await import('../dist/site-narrative.mjs');
+ const {innerlyHome}=await import('../dist/innerly-home.mjs');
+ const sitemap=await read('sitemap.xml');
+ const origin='https://knowyourmind.ai/';
+ const paths=['how-it-works','report-preview','faq','self-reflection-check-in','journaling-prompts-for-overthinking'];
+ for(const {code} of languages){
+  const english=code==='en';
+  const html=await read(english?'index.html':`seo/home-${code}.html`);
+  const main=html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)[1];
+  const title=homePageTitle(code).replaceAll('&','&amp;');
+  assert.ok(html.includes(`<title>${title}</title>`),code);
+  assert.ok(html.includes(`property="og:title" content="${title}"`),code);
+  const descriptions=new Set();
+  for(const path of paths){
+   const url=origin+path+(english?'':'?lang='+code);
+   assert.ok(sitemap.includes(`<loc>${url}</loc>`),url);
+   for(const markup of [main,innerlyHome({language:code})]){
+    const links=[...markup.matchAll(/<a\s[^>]*href="([^"]+)"[^>]*>(.*?)<\/a>/gs)];
+    const found=links.find(([,href])=>new URL(href,origin).href===url);
+    assert.ok(found,url);
+    assert.match(found[2].split('<')[0],/\p{L}/u,url);
+   }
+   const page=await read(english?path+'.html':`seo/${path}-${code}.html`);
+   assert.ok(page.includes(`rel="canonical" href="${url}"`),url);
+   assert.ok(page.includes('name="robots" content="index,follow"'),url);
+   descriptions.add(page.match(/name="description" content="([^"]+)"/)[1]);
+   assert.doesNotMatch(page, /href="(?:\.\/|\/)(?:report-preview|how-it-works|faq)\.html[?"]/);
+  }
+  assert.equal(descriptions.size,paths.length,code);
+ }
+});

@@ -26,3 +26,11 @@ export const narrative=language=>{
  if(row.length!==keys.length)throw new Error('Incomplete narrative for '+language);
  return Object.fromEntries(keys.map((key,index)=>[key,row[index]]));
 };
+
+// Keep the crawlable page and the browser title in sync after a language change.
+export function homePageTitle(language){
+ if(language==='en')return 'Know Your Mind | Free 36-Question Self-Reflection Test';
+ if(language==='hi')return 'Know Your Mind | अपने मन को समझने के लिए आत्मचिंतन';
+ if(language==='zh')return 'Know Your Mind | 自我反思与心理健康关怀';
+ return `${narrative(language).headline} | Know Your Mind`;
+}

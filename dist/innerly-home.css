@@ -783,6 +783,9 @@ html[data-site-theme] .calm-home p.welcome-meta{font:500 15px/1.5 'Red Hat Text'
 .calm-home .welcome-guide{max-width:1080px;margin:clamp(44px,6vw,86px) auto;display:grid;grid-template-columns:1fr 1.7fr;gap:24px 6%;text-align:start}
 .calm-home .welcome-guide p{font-size:16px;line-height:1.55;margin:12px 0}
 .calm-home .welcome-guide a{font-size:16px;font-weight:650;text-underline-offset:4px}
+.calm-home .welcome-guides{display:flex;flex-wrap:wrap;gap:0 20px;margin-top:12px}
+.calm-home .welcome-guides a{display:inline-flex;align-items:center;gap:6px;min-height:44px;line-height:1.35;color:#185e50;text-decoration:underline;text-underline-offset:4px;text-wrap:balance}
+[dir=rtl] .welcome-guides span{transform:scaleX(-1)}
 .welcome-areas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 20px;list-style:none;margin:0 0 20px;padding:0}
 .welcome-areas li{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:600;line-height:1.4}
 .welcome-areas svg{color:#23775c}
