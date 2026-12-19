@@ -1,3 +1,5 @@
+import {verifyVisitor} from './feedback-verification.mjs';
+import {feedbackStatus} from './feedback-status.mjs';
 import {siteCopy} from './site-copy.mjs';
 import {interactions} from './locale-interaction.mjs';
 import {icon,sproutMail} from './feedback-art.mjs';
@@ -23,10 +25,7 @@ export function saveFeedback(storage,entry){
 }
 export function feedbackMarkup(l='en'){
  const t=siteCopy(l),c=interactions(l);
- return `<button class="ifb-launcher" type="button" aria-label="${t.feedback}" title="${t.feedback}" aria-haspopup="dialog" aria-controls="innerly-feedback" aria-expanded="false"><svg class="ifb-chat" width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
-  <path d="M14 3C7.3 3 2.5 7.3 2.5 13c0 3.1 1.6 6 4.3 7.9L6 25l6-2.3 2 .2c6.7 0 11.5-4.3 11.5-9.9S20.7 3 14 3Z" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/>
-  <path d="M8.5 13h.1m5.4 0h.1m5.4 0h.1" stroke="#ffda78" stroke-width="3.2" stroke-linecap="round"/>
- </svg><span class="ifb-mind"><img src="${feedbackMark}" width="38" height="38" alt=""><svg class="ifb-idle-waves" viewBox="0 0 64 48" fill="none" aria-hidden="true"><path d="M31 18C43 22 46 6 61 9M31 18C43 27 50 12 63 18M31 18C21 10 13 14 2 7M31 18C20 17 15 27 2 22"/></svg></span><span>${t.feedback}</span></button>
+ return `<button class="ifb-launcher" type="button" aria-label="${t.feedback}" title="${t.feedback}" aria-haspopup="dialog" aria-controls="innerly-feedback" aria-expanded="false"><span class="ifb-mind"><img src="${feedbackMark}" width="38" height="38" alt=""><svg class="ifb-idle-waves" viewBox="0 0 64 48" fill="none" aria-hidden="true"><path d="M31 18C43 22 46 6 61 9M31 18C43 27 50 12 63 18M31 18C21 10 13 14 2 7M31 18C20 17 15 27 2 22"/></svg></span><span class="ifb-label">${t.feedback}</span></button>
  <dialog autofocus class="ifb-dialog" id="innerly-feedback" lang="${l}" dir="${l==='ar'||l==='ur'?'rtl':'ltr'}" aria-labelledby="ifb-title" aria-describedby="ifb-description">
   <div class="ifb-surface">
    <div class="ifb-heading">
@@ -38,13 +37,14 @@ export function feedbackMarkup(l='en'){
     <fieldset><legend id="ifb-description" class="ifb-sr">${say(l,'I’d like to share…','मैं साझा करना चाहता हूँ…')}</legend>
      <div class="ifb-types">${[['idea','An idea','सुझाव'],['problem','An issue','समस्या'],['love','Some love','तारीफ़']].map(([value,en,hi])=>`<label><input type="radio" name="feedback-kind" value="${value}"${value==='idea'?' checked':''}><span>${icon(value)}${say(l,en,hi)}</span></label>`).join('')}</div>
     </fieldset>
-    <label class="ifb-field" for="ifb-message"><span class="ifb-message-label"><span id="ifb-message-label">${c.message}</span><small id="ifb-hint">${l==='en'?'At least 10 characters':say(l,'Please write at least 10 characters.','कम से कम 10 अक्षर लिखें।')}</small></span><textarea aria-labelledby="ifb-message-label" id="ifb-message" name="message" required minlength="10" maxlength="1500" rows="3" aria-describedby="ifb-hint ifb-message-error ifb-privacy ifb-limit"></textarea><span class="ifb-message-meta"><span class="ifb-error" id="ifb-message-error"></span><small id="ifb-limit" class="ifb-character-count" dir="ltr">0 / 1500</small></span></label>
+    <label class="ifb-field" for="ifb-message"><span class="ifb-message-label"><span id="ifb-message-label">${c.message}</span><small id="ifb-hint">${l==='en'?'At least 10 characters':say(l,'Please write at least 10 characters.','कम से कम 10 अक्षर लिखें।')}</small></span><textarea aria-labelledby="ifb-message-label" id="ifb-message" name="message" required minlength="10" maxlength="1500" rows="3" aria-describedby="ifb-hint ifb-message-error ifb-limit"></textarea><span class="ifb-message-meta"><span class="ifb-error" id="ifb-message-error"></span><small id="ifb-limit" class="ifb-character-count" dir="ltr">0 / 1500</small></span></label>
     <label class="ifb-photo-field" for="ifb-photo"><span>${icon('clip')}${say(l,'Add a photo (optional)','फ़ोटो जोड़ें (वैकल्पिक)')}</span><small id="ifb-photo-hint">${say(l,'JPG, PNG or WebP · up to 3 MB','JPG, PNG या WebP · 3 MB तक')}</small><input id="ifb-photo" name="photo" aria-describedby="ifb-photo-hint" type="file" accept="image/jpeg,image/png,image/webp"></label><div class="ifb-photo-preview" hidden><img alt=""><span></span><button type="button" data-remove-photo>${say(l,'Remove photo','फ़ोटो हटाएँ')}</button></div>
     <div class="ifb-contact-fields"><label class="ifb-field" for="ifb-name"><span id="ifb-name-label">${c.name}</span><input aria-labelledby="ifb-name-label" id="ifb-name" name="name" required maxlength="80" autocomplete="name" placeholder="${attribute(say(l,'Your name','आपका नाम'))}" aria-describedby="ifb-name-error"><span class="ifb-error" id="ifb-name-error"></span></label>
     <label class="ifb-field" for="ifb-email"><span id="ifb-email-label">${c.email}</span><input aria-labelledby="ifb-email-label" id="ifb-email" name="email" type="email" required maxlength="254" autocomplete="email" placeholder="a@example.com" aria-describedby="ifb-email-error"><span class="ifb-error" id="ifb-email-error"></span></label></div>
     <label class="ifb-testimonial" hidden><input type="checkbox" name="testimonialConsent"> <span>${say(l,"You may feature my message and name as a testimonial on Know Your Mind. My email stays private. (Optional)","आप मेरे संदेश और नाम को Know Your Mind पर प्रशंसापत्र के रूप में दिखा सकते हैं। ईमेल निजी रहेगा। (वैकल्पिक)")}</span></label>
     <label class="ifb-testimonial ifb-photo-consent" hidden><input type="checkbox" name="testimonialPhotoConsent"> <span>${say(l,'You may also display my uploaded photo with the testimonial. (Optional)','आप प्रशंसापत्र के साथ मेरी अपलोड की हुई फ़ोटो भी दिखा सकते हैं। (वैकल्पिक)')}</span></label>
-    <div class="ifb-note">${icon('lock')}<p id="ifb-privacy" class="ifb-privacy">${l==='en'?'Don’t include personal health information or answers from your report.':say(l,'Please leave personal health details and report answers out of your message.','कृपया संदेश में निजी स्वास्थ्य जानकारी या रिपोर्ट के जवाब न लिखें।')} ${l==='en'?'Your message goes to our team and our private Slack inbox.':say(l,'Sent to our team and private Slack inbox.','संदेश हमारी टीम और निजी Slack इनबॉक्स में जाएगा।')}</p></div>
+    <input name="website" class="ifb-sr" type="text" tabindex="-1" aria-hidden="true" autocomplete="off">
+    <div class="ifb-verification"></div>
     <p class="ifb-status" role="status"></p>
     <button class="ifb-submit" type="submit">${say(l,'Submit feedback','राय भेजें')}${icon('send')}</button>
    </form>
@@ -58,7 +58,7 @@ export function feedbackMarkup(l='en'){
 }
 export async function mountFeedback(){
  if(document.querySelector('#innerly-feedback-widget'))return;
- const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('./feedback.css?v=11',import.meta.url).href;document.head.append(css);
+ const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('./feedback.css?v=13',import.meta.url).href;document.head.append(css);
  const root=document.createElement('div');root.id='innerly-feedback-widget';document.body.append(root);
  let locale,launcher,dialog,form,motion,returnFocus,submitted=false,pendingSubmission=null,sending=false;
  function render(l=document.documentElement.lang||'en'){
@@ -74,7 +74,8 @@ export async function mountFeedback(){
   };
   if(previous){form.elements['feedback-kind'].value=previous.kind;for(const key of ['name','email','message'])form.elements[key].value=previous[key];}
   launcher.onclick=()=>{returnFocus=launcher;motion.open();};
-  dialog.addEventListener('close',()=>{returnFocus?.focus({preventScroll:true});returnFocus=null;refreshLanguage();});
+  let verification;
+  dialog.addEventListener('close',()=>{verification?.abort();returnFocus?.focus({preventScroll:true});returnFocus=null;refreshLanguage();});
   root.querySelector('.ifb-close').onclick=()=>motion.close();
   root.querySelector('[data-feedback-done]').onclick=()=>motion.close();
   dialog.addEventListener('click',event=>{if(event.target===dialog){const r=dialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)motion.close();}});
@@ -134,18 +135,45 @@ export async function mountFeedback(){
    for(const key of ['name','email','message'])fieldError(key,errors[key]);
    const first=['message','name','email'].find(key=>errors[key]);
    if(first){root.querySelector('.ifb-status').textContent=say(locale,'Please check the highlighted fields.','कृपया चिह्नित फ़ील्ड ठीक करें।');form.elements[first].focus();return;}
-   const button=form.querySelector('[type="submit"]');button.disabled=true;
-   status.textContent='';
-   form.setAttribute('aria-busy','true');
+   const copy=feedbackStatus(locale);
+   status.textContent=copy.checking;
+   status.dataset.checking='true';
    sending=true;
    const photo=form.elements.photo.files[0],love=form.elements['feedback-kind'].value==='love',payload={kind:form.elements['feedback-kind'].value,...data,testimonialConsent:love&&form.elements.testimonialConsent.checked,testimonialPhotoConsent:love&&!!photo&&form.elements.testimonialPhotoConsent.checked};
    const signature=JSON.stringify([payload,photo&&[photo.name,photo.size,photo.lastModified]]);if(pendingSubmission?.signature!==signature)pendingSubmission={signature,id:crypto.randomUUID()};
    const body=new FormData();for(const [key,value] of Object.entries({id:pendingSubmission.id,...payload}))body.set(key,String(value));if(photo)body.set('photo',photo);
-   try{const response=await fetch('/api/feedback',{method:'POST',body,signal:AbortSignal.timeout(30000)});if(!response.ok||!(await response.json()).saved)throw new Error('not_saved');}
-
-   catch{sending=false;form.removeAttribute('aria-busy');button.disabled=false;refreshLanguage();root.querySelector('.ifb-status').textContent=say(locale,'Your feedback could not be saved. Your message is still here; please try again.','राय सेव नहीं हो सकी। आपका संदेश यहीं है; कृपया फिर कोशिश करें।');return;}
-   sending=false;pendingSubmission=null;submitted=true;form.hidden=true;
-   form.removeAttribute('aria-busy');
+   body.set('website',form.elements.website.value);
+   const controls=Array.from(form.elements).filter(el=>!el.disabled);
+   for(const el of controls)el.disabled=true;
+   const controller=new AbortController();
+   verification=controller;
+   let problem=copy.failed;
+   try{
+    const token=await verifyVisitor(form.querySelector('.ifb-verification'),locale,controller.signal);
+    if(!dialog.open||controller.signal.aborted)return;
+    verification=null;
+    body.set('turnstileToken',token);
+    problem=say(locale,'Your feedback could not be saved. Your message is still here; please try again.','राय सेव नहीं हो सकी। आपका संदेश यहीं है; कृपया फिर कोशिश करें।');
+    const response=await fetch('/api/feedback',{method:'POST',body,signal:AbortSignal.timeout(30000)});
+    const result=await response.json();
+    if(!response.ok||!result.saved){
+     if(['verification_failed','verification_unavailable'].includes(result.error))problem=copy.failed;
+     if(result.error==='feedback_duplicate')problem=copy.duplicate;
+     if(response.status===429)problem=result.error==='feedback_daily_limit'?copy.daily:copy.limited;
+     throw new Error('not_saved');
+    }
+   }catch{
+    status.textContent=controller.signal.aborted?'':problem;
+    if(dialog.open)status.scrollIntoView({block:'nearest'});
+    return;
+   }finally{
+    verification=null;
+    sending=false;
+    delete status.dataset.checking;
+    for(const el of controls)el.disabled=false;
+    if(!dialog.open)refreshLanguage();
+   }
+   pendingSubmission=null;submitted=true;form.hidden=true;
    dialog.dataset.kind='done';
    dialog.removeAttribute('aria-describedby');
    title.textContent=say(l,'Thank you!','धन्यवाद!');

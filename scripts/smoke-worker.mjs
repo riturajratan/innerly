@@ -14,6 +14,7 @@ const envFile = join(dir, 'test.env'), state = join(dir, 'state');
 const cli = join(process.cwd(), 'node_modules/wrangler/bin/wrangler.js');
 const childEnv = { ...process.env, XDG_CONFIG_HOME: join(dir, 'config'), WRANGLER_SEND_METRICS: 'false', WRANGLER_LOG_PATH: join(dir, 'wrangler.log') };
 const config = {
+  TURNSTILE_SECRET_KEY:'local-fixture', TURNSTILE_SITE_KEY:'fixture-public',
   FEEDBACK_ADMIN_USER_IDS:'user_Alice', APP_ORIGIN: origin, CLERK_ISSUER: 'https://clerk.knowyourmind.ai',
   CLERK_PUBLISHABLE_KEY: `pk_test_${Buffer.from('clerk.knowyourmind.ai$').toString('base64')}`,
   CLERK_JWT_KEY: jwtKey,
@@ -35,7 +36,7 @@ try {
 INSERT INTO subscriptions(id,user_id,request_id,plan_key,provider_plan_id,provider_id,amount,currency,status,created_at,updated_at) VALUES ('smoke_subscription','user_Alice','smoke_request','fixture','plan_fixture','sub_fixture',100,'INR','active',${timestamp},${timestamp});
 INSERT INTO payments VALUES ('pay_fixture','smoke_subscription','inv_fixture',100,'INR',0,${timestamp-60},${timestamp+3600},${timestamp});`);
   await command(['d1','execute','DB','--local','--persist-to',state,'--file',seed]);
-  server = spawn(process.execPath,[cli,'dev','--ip','127.0.0.1','--port','8788','--persist-to',state,...common],{env:childEnv,stdio:['ignore','pipe','pipe']});
+  server = spawn(process.execPath,[cli,'dev','scripts/smoke-worker-entry.mjs','--ip','127.0.0.1','--port','8788','--persist-to',state,...common],{env:childEnv,stdio:['ignore','pipe','pipe']});
   let serverLog='';server.stdout.on('data',b=>{serverLog+=b;});server.stderr.on('data',b=>{serverLog+=b;});
   let ready=false;
   for(let i=0;i<60;i++){
@@ -49,7 +50,10 @@ INSERT INTO payments VALUES ('pay_fixture','smoke_subscription','inv_fixture',10
     ...(body!==undefined?{body:JSON.stringify(body)}:{}),
   });
   const feedback={id:'runtime_feedback_123',name:'Fictional runtime test',email:'test@example.com',message:'Synthetic local test, never published on production.',kind:'love',testimonialConsent:true};
+  assert.equal((await api('/feedback','POST',feedback)).status,403);
+  feedback.turnstileToken='local-token';
   assert.equal((await api('/feedback','POST',feedback)).status,201);
+  assert.equal((await api('/feedback','POST',{...feedback,id:'runtime_duplicate'})).status,409);
   assert.equal((await api('/admin/feedback','GET',undefined,'user_Bob')).status,403);
   assert.equal((await api('/admin/feedback','POST',{id:feedback.id,revision:0,action:'approve'})).status,200);
   assert.deepEqual((await (await api('/testimonials')).json()).testimonials,[{name:feedback.name,message:feedback.message}]);

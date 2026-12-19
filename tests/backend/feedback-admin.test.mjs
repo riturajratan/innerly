@@ -1,7 +1,8 @@
+import {feedbackEnvironment as environment,verifyFixture} from './feedback-fixture.mjs';
 import test from 'node:test';import assert from 'node:assert/strict';
-import {createApp} from '../../worker/app.mjs';import {environment,request,timestamp} from './helpers.mjs';
-function setup(){const env=environment();env.FEEDBACK_ADMIN_USER_IDS='user_Admin';const app=createApp({authenticateUser:async r=>r.headers.get('authorization')?.slice(7)||'',now:()=>timestamp});return {env,app,call:(path,method='GET',body,user='user_Admin')=>app.fetch(request(path,method,body,user),env)};}
-const sample={id:'feedback_review_123',name:'Example User',email:'private@example.com',message:'This fictional test must never be published on the real site.',kind:'love',testimonialConsent:true};
+import {createApp} from '../../worker/app.mjs';import {request,timestamp} from './helpers.mjs';
+function setup(){const env=environment();env.FEEDBACK_ADMIN_USER_IDS='user_Admin';const app=createApp({authenticateUser:async r=>r.headers.get('authorization')?.slice(7)||'',now:()=>timestamp,fetcher:verifyFixture});return {env,app,call:(path,method='GET',body,user='user_Admin')=>app.fetch(request(path,method,body,user),env)};}
+const sample={turnstileToken:'fixture-token',id:'feedback_review_123',name:'Example User',email:'private@example.com',message:'This fictional test must never be published on the real site.',kind:'love',testimonialConsent:true};
 test('only designated admin can review, only opted-in approved content is public, withdrawal removes it',async()=>{
  const {env,call,app}=setup();await call('/api/feedback','POST',sample);
  const stats=async()=>await (await app.fetch(new Request('https://knowyourmind.ai/api/checkin-stats'),env)).json();

@@ -1,3 +1,4 @@
+import {feedbackSiteKey,clearFeedbackLimits} from './feedback-protection.mjs';
 import {adminFeedbackPhoto,countPublicPositiveFeedback,feedbackAdmin,publicTestimonials,publicTestimonialPhoto,isFeedbackAdmin} from './feedback-admin.mjs';
 import {deliverFeedback} from './feedback-notifications.mjs';
 import {submitFeedback} from './feedback.mjs';
@@ -39,7 +40,7 @@ export function createApp({ authenticateUser = authenticate, fetcher = fetch, no
   return {
     async scheduled(event,env,ctx){
       const timestamp=now();
-      await Promise.all([deliverFeedback(env,fetcher,timestamp),clearInactiveCheckins(env.DB,timestamp)]);
+      await Promise.all([deliverFeedback(env,fetcher,timestamp),clearInactiveCheckins(env.DB,timestamp),clearFeedbackLimits(env.DB,timestamp)]);
     },
     async fetch(request, env, ctx) {
       const path = new URL(request.url).pathname;
@@ -87,6 +88,7 @@ export function createApp({ authenticateUser = authenticate, fetcher = fetch, no
         }
         if (request.method === 'GET' && path === '/api/health') return json({ ok: true, service: 'knowyourmind' });
         if (request.method === 'GET' && path === '/api/config') return json({
+          feedbackSiteKey: feedbackSiteKey(env),
           loginEnabled: !!(env.CLERK_PUBLISHABLE_KEY && env.CLERK_ISSUER && env.CLERK_JWT_KEY),
           cloudEnabled: !!(env.DB && env.REPORT_ENCRYPTION_KEY), billingEnabled: billingReady(env),
           paddle: paddleConfig(env),
@@ -116,7 +118,8 @@ export function createApp({ authenticateUser = authenticate, fetcher = fetch, no
         if(path==='/api/testimonials'&&request.method==='GET')return json(await publicTestimonials(env));
         if (path === '/api/webhooks/clerk' && request.method === 'POST') return json(await signupWebhook(request, env, fetcher, now()));
         if(path==='/api/feedback'&&request.method==='POST'){
-          const saved=await submitFeedback(request,env,now());
+          const saved=await submitFeedback(request,env,now(),fetcher);
+          if(saved.replayed)return json({saved:true,id:saved.id},201);
           const delivery=deliverFeedback(env,fetcher,now(),saved.id).catch(()=>{console.error('feedback_notification_deferred');});
           if(ctx?.waitUntil)ctx.waitUntil(delivery);else await delivery;
           return json(saved,201);
@@ -230,7 +233,7 @@ export function createApp({ authenticateUser = authenticate, fetcher = fetch, no
         // Never log answers, tokens, payment payloads, provider errors or secrets.
         if (!(error instanceof HttpError)) console.error('request_failed', requestId);
         const response = json({ error: error instanceof HttpError ? error.code : 'internal_error', requestId }, error instanceof HttpError ? error.status : 500);
-        if (error.status === 429) response.headers.set('Retry-After', '60');
+        if (error.status === 429) response.headers.set('Retry-After', String(error.retryAfter||60));
         return response;
       }
     },

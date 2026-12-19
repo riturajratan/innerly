@@ -39,3 +39,22 @@ The public endpoint returns only the names, messages and consented photo URLs of
 ## Photo storage
 
 The Worker requires the `FEEDBACK_MEDIA` R2 binding to `knowyourmind-feedback-media`. Enable R2 in the Cloudflare account before deploying the binding; this activates usage billing beyond the included monthly free allowance. Apply migration `0008_feedback_photos.sql` before accepting photo uploads. The form accepts JPEG, PNG and WebP up to 3 MB, checks image signatures, and applies the same five-per-minute IP-hash rate limit. Uploaded files remain private even when the submitter does not allow public photo display.
+
+## Spam protection
+
+On a valid submission the form loads the managed Cloudflare Turnstile widget and requests a fresh token for the feedback action. The Worker checks the origin, limits each IP to five attempts per minute, rejects a filled website field, and validates the token with Cloudflare before storing feedback or photos or starting Slack delivery. The verification request contains only the token and server secret. A provider failure keeps the visitor's draft in the form.
+
+The Worker reserves a slot before saving. It accepts up to 20 messages per IP in a rolling 24 hours. Repeated normalized text from the same IP or email is blocked for 24 hours. A retry with the same submission ID and unchanged content needs a fresh token and returns the original success without another upload or notification. The scheduled job removes expired reservations and old feedback rate counters. The guard table holds hashes, submission IDs and timestamps. It contains no raw IP addresses, messages, tokens or email addresses.
+
+### Release
+
+1. Apply D1 migration `0012_feedback_guard.sql` to the target database before releasing the Worker.
+2. Use the **Know Your Mind feedback** managed widget for `knowyourmind.ai`. Its public site key is in `wrangler.jsonc`. Set the matching secret with `npx wrangler secret put TURNSTILE_SECRET_KEY` at release time. This command publishes a Worker version. Never put the secret in source control, a browser build, a command argument or logs.
+3. Release the Worker and assets together. Check that `/api/config` returns the public `feedbackSiteKey`. Missing keys disable submissions. The verified hostname must match `APP_ORIGIN` and the action must be `feedback`.
+4. Test a valid submission with permission to create a real inbox entry. Check that a second send with the same content is declined and that only one notification arrives.
+
+### Testing
+
+Run `npm test` and `npm run test:runtime`. The latter uses an isolated local D1 database, a test entrypoint and simulated provider responses. The production entrypoint never uses the fixture. Cloudflare's [test widget](https://developers.cloudflare.com/turnstile/troubleshooting/testing/) can be used for browser checks with an isolated verifier. Its synthetic host and action cannot be used to validate a real production binding.
+
+The form provides localized responses in all 20 site languages. For Bengali, Marathi, Tamil, Telugu and Urdu, the embedded widget uses browser language detection because those languages are absent from [Cloudflare's supported languages](https://developers.cloudflare.com/turnstile/reference/supported-languages/).

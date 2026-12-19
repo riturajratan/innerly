@@ -44,6 +44,25 @@ test('the floating launcher is the only feedback control on check-in pages',()=>
  const html=siteFooterMarkup({app:true})+feedbackMarkup();
  assert.equal((html.match(/aria-controls="innerly-feedback"/g)||[]).length,1);
  assert.doesNotMatch(siteFooterMarkup({app:true}),/data-open-feedback/);
- assert.match(html,/class="ifb-chat"/);
+ assert.doesNotMatch(html,/class="ifb-chat"/);
+ assert.match(html,/class="ifb-mind"><img src="[^"]*innerly-mark\.svg/);
  assert.match(html,/id="mh-motion"/);
+});
+
+import {languages} from '../dist/languages.mjs';
+import {feedbackStatus} from '../dist/feedback-status.mjs';
+import {challengeLanguage} from '../dist/feedback-verification.mjs';
+test('feedback protection has localized messages for all 20 languages and a keyboard-safe honeypot',()=>{
+ assert.equal(languages.length,20);
+ for(const {code} of languages){
+  const text=feedbackStatus(code);
+  for(const [key,message] of Object.entries(text)){
+   assert.ok(message?.trim(),code+' '+key);
+   if(code!=='en')assert.notEqual(message,feedbackStatus('en')[key]);
+  }
+  assert.equal(challengeLanguage(code),['ur','mr','bn','ta','te'].includes(code)?'auto':code);
+  const markup=feedbackMarkup(code);
+  assert.doesNotMatch(markup,/ifb-privacy|ifb-note|private Slack|personal health information/);
+  assert.match(markup,/name="website"[^>]+tabindex="-1" aria-hidden="true" autocomplete="off"/);
+ }
 });

@@ -43,6 +43,7 @@
     ]
   },
   "vars": {
+    "TURNSTILE_SITE_KEY": "0x4AAAAAAG27B-fxkjvWaL62",
     "APP_ORIGIN": "https://knowyourmind.ai",
     "CLERK_PUBLISHABLE_KEY": "pk_live_Y2xlcmsua25vd3lvdXJtaW5kLmFpJA",
     "CLERK_ISSUER": "https://clerk.knowyourmind.ai",

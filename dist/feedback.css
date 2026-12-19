@@ -7,18 +7,16 @@
 #innerly-feedback-widget .ifb-launcher:hover{box-shadow:0 9px 25px #25487530}
 .ifb-mind{display:grid;place-items:center;width:38px;height:38px;flex-shrink:0}
 .ifb-mind img{display:block;width:38px;height:38px}
-#innerly-feedback-widget .ifb-chat{display:none}
 #innerly-feedback-widget .ifb-launcher:focus-visible{outline:3px solid #675aa7;outline-offset:3px}
 @media screen and (max-width:760px){
  #innerly-feedback-widget .ifb-launcher{
   right:max(10px,env(safe-area-inset-right));
   bottom:max(14px,env(safe-area-inset-bottom));
   width:48px;height:48px;min-height:48px;padding:0;justify-content:center;
-  border:2px solid #fffefa;border-radius:50%;background:#165e4b;color:#fffefa;
+  border:2px solid #165e4b;border-radius:50%;background:#fffefa;
   box-shadow:0 3px 12px #173e3838;
  }
- #innerly-feedback-widget .ifb-launcher>span{display:none}
- #innerly-feedback-widget .ifb-chat{display:block}
+ #innerly-feedback-widget .ifb-label,#innerly-feedback-widget .ifb-idle-waves{display:none}
  /* Leave a clear tap target for Next and the summary navigation. */
  .mh-in-checkin .mh-quiz-actions{padding-right:44px}
  .report-snapshot .snapshot-turn{padding-right:24px}
@@ -72,7 +70,7 @@ html:has(#innerly-feedback[open]){overflow:hidden}
 .ifb-types label,.ifb-photo-field{position:relative;cursor:pointer}
 .ifb-types span,.ifb-photo-field>span,#innerly-feedback .ifb-submit,.ifb-photo-preview{display:flex;gap:8px;align-items:center;justify-content:center}
 .ifb-types span{min-height:46px;height:100%;background:white;border:1px solid var(--line);color:#435653;border-radius:14px;font-weight:650;line-height:1.2;font-size:15px;text-align:center;padding:7px}
-.ifb-types svg,.ifb-note svg,.ifb-photo-field svg{flex:none}
+.ifb-types svg,.ifb-photo-field svg{flex:none}
 .ifb-types label:hover span{border-color:var(--pine)}
 .ifb-types input:checked+span{background:#fff1c8;border-color:#ab7516;box-shadow:inset 0 0 0 1px currentColor;color:#80540c;font-weight:800}
 .ifb-types input:checked+span svg{fill:#ffcf4c}
@@ -98,8 +96,7 @@ html:has(#innerly-feedback[open]){overflow:hidden}
 .ifb-photo-preview{background:#edf5ee;padding:8px;border-radius:12px;font-size:14px}
 .ifb-photo-preview img{width:42px;height:42px;border-radius:8px;object-fit:cover}
 #innerly-feedback .ifb-photo-preview button{margin-inline-start:auto;color:#8e3030;font-weight:650}
-.ifb-testimonial,.ifb-note{display:flex;gap:9px;align-items:flex-start;color:#4d605c;font-size:13px;line-height:1.45}
-.ifb-note svg{width:16px;height:16px;margin-top:2px}
+.ifb-testimonial{display:flex;gap:9px;align-items:flex-start;color:#4d605c;font-size:13px;line-height:1.45}
 #innerly-feedback .ifb-testimonial input{width:18px;height:18px;accent-color:var(--pine);flex:none;cursor:pointer}
 #innerly-feedback .ifb-submit{min-height:50px;width:100%;background:var(--pine);color:white;font-size:17px;padding:12px 14px;font-weight:750;border-radius:14px;gap:11px}
 #innerly-feedback .ifb-submit:hover{background:#104838}
@@ -123,7 +120,6 @@ html:has(#innerly-feedback[open]){overflow:hidden}
  .ifb-photo-field{margin-top:-10px}
  .ifb-photo-field small{font-size:12px}
  .ifb-field{gap:5px}
- .ifb-note{font-size:12.5px}
 }
 @media(prefers-reduced-motion:no-preference){
  body:not(.mh-paused) #innerly-feedback[open] .ifb-eyes{transform-origin:center;transform-box:fill-box;animation:ifb-blink 3.8s 1}
@@ -165,3 +161,7 @@ html:has(#innerly-feedback[open]){overflow:hidden}
  .ifb-cover strong{font-size:clamp(23px,6vh,34px)}
  #innerly-feedback .ifb-cover .ifb-sprout{max-height:46%}
 }
+
+#innerly-feedback .ifb-verification:empty{display:none}
+#innerly-feedback .ifb-verification{display:grid;justify-items:center;min-width:0}
+#innerly-feedback .ifb-status[data-checking]{color:#26604b}
