@@ -61,3 +61,17 @@ test('the free story quotes each locale’s actual question and answer labels',a
   if(code!=='en')assert.doesNotMatch(html,/Follow the plane|Something to lean on|If you revisit this question/);
  }
 });
+
+test('the teaser is decorative, never a hidden copy of the paid report',()=>{
+ const teaser=answers=>summaryMarkup(conceptSampleReport(answers)).match(/<div class="teaser-paper"[\s\S]*?<\/div>/)[0];
+ const art=teaser(sampleProfiles.busy.answers);
+ assert.equal(art,teaser(sampleProfiles.grounded.answers));
+ assert.match(art,/aria-hidden="true"/);
+ assert.match(art,/teaser-soft/);
+ assert.doesNotMatch(art,/Q\d\d|data-report|<text|<script|href=|<button/);
+ for(const state of ['checking','pending','error']){
+  const html=summaryMarkup(conceptSampleReport(sampleProfiles.grounded.answers),'en',undefined,state);
+  assert.doesNotMatch(html,/data-action="full-report"|data-action="print"|data-plan|data-consolidated-report/);
+  if(state!=='checking')assert.match(html,/retry-report/);
+ }
+});

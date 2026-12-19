@@ -7,9 +7,10 @@ import {decryptReport,fail} from './security.mjs';
 // Always verify ownership in the route and recheck the receipt here. A
 // locked response contains no report HTML, even if the browser has saved answers.
 export async function reportView(env,userId,row,language,now) {
-  if (!(await paddleAccess(env,userId,row.id,now)).active) return {active:false};
+  const access=await paddleAccess(env,userId,row.id,now);
+  if (!access.active) return {active:false};
   const answers=await decryptReport(row.responses_ciphertext,env,`${userId}:${row.id}:${row.version}`);
-  return {active:true,html:consolidatedReportMarkup({answers,version:row.version},language)};
+  return {active:true,access:access.plan==='report'?'purchased':'subscription',html:consolidatedReportMarkup({answers,version:row.version},language)};
 }
 
 // Only render the immutable account copy. Never accept answers or HTML supplied

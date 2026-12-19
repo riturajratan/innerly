@@ -1,3 +1,5 @@
+import {gateCopy} from './report-gate-copy.mjs';
+import {accessCopy} from './report-access-copy.mjs';
 import {comparisonStory,bindComparison} from './comparison-story.mjs';
 import {comparisonCopy} from './comparison-copy.mjs';
 import {historyHero,bindHistoryBook} from './sprout-history.mjs';
@@ -97,13 +99,31 @@ export function accountHistoryMarkup({localReports=[],cloud,config,selection={},
  const comparable=data.rows.length>=2;
  const hero=historyHero(data,locale,{signedIn:!!cloud.userId,hasReports:!!reports.length});
  const t=siteCopy(locale),n=narrative(locale);
+ const format=new Intl.DateTimeFormat(locale,{dateStyle:'medium',timeStyle:'short'});
+ const display=new Intl.DisplayNames([locale],{type:'language'});
+ const copy=gateCopy(locale),access=accessCopy(locale);
+ const rows=(items,account)=>items.map(r=>{
+  const workbook=isWorkbookVersion(r.version),en=locale==='en';
+  const state=account?r.access:cloud.subscription?'subscription':'locked';
+  const active=state==='purchased'||state==='subscription';
+  const buy=workbook&&state==='locked'&&config?.paddle?.enabled===true;
+  const label=active?copy[state]:copy.free;
+  const plan=cloud.reportTester?copy.test+' · $0':copy.buy;
+  const description=en?(workbook?'36-question check-in':'Earlier check-in'):display.of(r.language);
+  return `<article>
+   <div class="mh-saved-copy"><span>${esc(format.format(new Date(r.createdAt)))}</span>
+    <strong>${esc(description)}</strong>
+    ${en?`<small>${esc(display.of(r.language))}${account?' · Saved to your account':''}</small>`:''}
+    ${workbook&&state?`<span class="report-badge" data-access="${active?state:'locked'}">${active?'✓ ':''}${esc(label)}</span>`:''}
+   </div>
+   <div class="mh-saved-actions">
+    <button class="mh-saved-open" ${account?'data-cloud-open':'data-open'}="${esc(r.id)}">${esc(workbook?(active?access.view:access.summary):t.view)}</button>
+    ${buy?`<button class="report-buy" data-buy-report="${esc(r.id)}" data-source="${account?'cloud':'local'}">${esc(plan)}</button>`:''}
+    ${!account&&workbook?`<button data-cloud-save="${esc(r.id)}" ${saving?'disabled':''}>${esc(en?saving?'Saving…':cloud.userId?'Save to account':'Sign in to save':cloud.userId?t.save:t.signIn)}</button>`:''}
+    <button class="report-delete-button" ${account?'data-cloud-delete':'data-delete'}="${esc(r.id)}">${esc(t.remove)}</button>
+   </div></article>`;
+ }).join('');
  if(locale!=='en'){
-  const format=new Intl.DateTimeFormat(locale,{dateStyle:'medium',timeStyle:'short'});
-  const display=new Intl.DisplayNames([locale],{type:'language'});
-  const rows=(items,account)=>items.map(r=>`<article><div class="mh-saved-copy"><span>${esc(format.format(new Date(r.createdAt)))}</span><strong>${esc(display.of(r.language))}</strong></div>
-  <div class="mh-saved-actions"><button class="mh-saved-open" ${account?'data-cloud-open':'data-open'}="${esc(r.id)}">${t.view}</button>
-  ${!account&&isWorkbookVersion(r.version)?`<button data-cloud-save="${esc(r.id)}"${saving?' disabled':''}>${cloud.userId?t.save:t.signIn}</button>`:''}
-  <button class="report-delete-button" ${account?'data-cloud-delete':'data-delete'}="${esc(r.id)}">${t.remove}</button></div></article>`).join('');
   return `<section class="mh-history">${hero}
   ${cloud.userId&&reports.length?`<p>${n.saved}</p>`:''}
   ${status?`<p role="status" dir="auto">${esc(status)}</p>`:''}
@@ -115,7 +135,6 @@ export function accountHistoryMarkup({localReports=[],cloud,config,selection={},
   ${earlier.length?`<details class="history-earlier"><summary>${t.history} (${earlier.length})</summary><div class="mh-saved-list">${rows(earlier,false)}</div></details>`:''}
   </section>`;
  }
- const rows=(items,account)=>items.map(r=>`<article><div class="mh-saved-copy"><span>${esc(date(r))}</span><strong>${isWorkbookVersion(r.version)?'36-question check-in':'Earlier check-in'}</strong><small>${esc(new Intl.DisplayNames(['en'],{type:'language'}).of(r.language))}${account?' · Saved to your account':''}</small></div><div class="mh-saved-actions"><button class="mh-saved-open" ${account?'data-cloud-open':'data-open'}="${esc(r.id)}">${isWorkbookVersion(r.version)?'View full report':'View report'}</button>${!account&&isWorkbookVersion(r.version)?`<button data-cloud-save="${esc(r.id)}" ${saving?'disabled':''}>${saving?'Saving…':cloud.userId?'Save to account':'Sign in to save'}</button>`:''}<button class="report-delete-button" ${account?'data-cloud-delete':'data-delete'}="${esc(r.id)}">Delete</button></div></article>`).join('');
  if(!cloud.userId)return `<section class="mh-history history-welcome">${hero}<div class="history-welcome-benefits"><article><span aria-hidden="true">01</span><div><h2>Keep your moments</h2><p>Your completed reports, saved by date.</p></div></article><article><span aria-hidden="true">02</span><div><h2>Notice your patterns</h2><p>Compare two check-ins and explore what’s changed.</p></div></article><article><span aria-hidden="true">03</span><div><h2>Pick up where you left off</h2><p>Continue your check-in on any device after signing in.</p></div></article></div>${earlier.length?`<details class="history-earlier history-welcome-earlier"><summary>Looking for an earlier report? <span>${earlier.length} available</span></summary><p>These reports aren’t in your account yet. You can still open them here and choose which ones to save after signing in.</p><div class="mh-saved-list">${rows(earlier,false)}</div></details>`:''}</section>`;
  return `<section class="mh-history">${hero}<div class="history-toolbar"><p>Your check-ins save automatically to your account.</p><button class="mh-secondary" data-cloud-action="refresh" ${cloud.loading?'disabled':''}>Refresh reports</button></div>${config&&!config.cloudEnabled?'<p class="history-notice">Account saving is temporarily unavailable. Please keep this page open and try again.</p>':''}${status?`<p class="history-notice" role="status">${esc(status)}</p>`:''}${cloud.error&&cloud.userId?`<p class="history-notice" role="alert">${esc(cloud.error)} <button data-cloud-action="refresh">Try again</button></p>`:''}${cloud.loading?'<p role="status">Loading your reports…</p>':''}${reports.length?`<div class="mh-saved-list">${rows(reports,true)}</div>`:cloud.userId&&!cloud.loading?'<p class="mh-empty">Your completed reports will appear here automatically.</p>':''}${cloud.userId&&cloud.cursor?'<button class="mh-secondary" data-cloud-action="more">Load older reports</button>':''}${comparable?comparisonMarkup(reports,selection):''}${earlier.length?`<details class="history-earlier"><summary>Earlier reports (${earlier.length})</summary><p>These reports aren’t saved to your account yet. Review them and save the ones that belong to you.</p><div class="mh-saved-list">${rows(earlier,false)}</div></details>`:''}</section>`;
 }

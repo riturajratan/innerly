@@ -237,3 +237,19 @@ test('one-report checkout verifies the same selected report after payment',async
  assert.deepEqual(orders,[{plan:'report',reportId:'older-report'}]);
  assert.deepEqual(reads,['/billing/paddle/access?report=older-report']);
 });
+
+test('private testing requires a server discount before opening the payment window',async()=>{
+ let opened=0;
+ const states=[];
+ const session=checkoutSession({api:async()=>({items:[],customData:{}}),paddle:{Checkout:{open(){opened++}}},notify:state=>states.push(state)});
+ await session.open({plan:'report',reportId:'private',testReport:true});
+ assert.equal(opened,0);
+ assert.equal(states.at(-1),'error');
+});
+
+test('the private price is limited to the selected report and never travels in the checkout URL',()=>{
+ const offer=purchaseOptions('private','en','view',undefined,undefined,true);
+ assert.deepEqual([...offer.matchAll(/<bdi>(\$\d+)<\/bdi>/g)].map(m=>m[1]),['$0','$2','$19']);
+ assert.match(offer,/href="\/checkout\?plan=report"/);
+ assert.doesNotMatch(offer,/discountId|dsc_|user_|testReport/);
+});

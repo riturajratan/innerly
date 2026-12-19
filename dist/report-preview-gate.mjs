@@ -1,3 +1,6 @@
+import {gateCopy} from './report-gate-copy.mjs';
+import {offerCopy} from './report-offer-copy.mjs';
+import {paymentCopy} from './payment-copy.mjs';
 import {mapKey} from './reflection-map-view.mjs?v=3';
 import {checkinPanel} from './sprout-checkin.mjs';
 import {comicPanel} from './sprout-scene.mjs';
@@ -78,7 +81,39 @@ function summaryStory(snapshot,version,language){
  }).join('')}</div>`;
 }
 
-export function summaryMarkup(report,language='en',snapshot=reportSnapshot(report.answers,language,{allowSkips:true})){
+// This illustration deliberately has no answer data, hidden prose or paid HTML.
+// Removing the blur reveals only decorative paths and empty line shapes.
+function previewArtwork(){
+ return `<div class="teaser-paper" aria-hidden="true">
+  <svg viewBox="0 0 300 154" fill="none" stroke-linecap="round">
+   <path d="M20 20H118M20 34H74" stroke="#235b4b" stroke-width="7"/>
+   <g class="teaser-soft">
+    <circle cx="81" cy="98" r="36" stroke="#badbd0" stroke-width="21" stroke-dasharray="33 4.7"/>
+    ${['#65af87','#f7b365','#82b8cd','#da8f9b','#75b190','#eabc64'].map((color,i)=>`<circle cx="81" cy="62" r="7" fill="${color}" transform="rotate(${60*i} 81 98)"/>`).join('')}
+    ${[0,1,2].map(i=>`<g transform="translate(150 ${50+35*i})"><path d="M0 0H104M0 12H69" stroke="#76948b" stroke-width="7"/><circle cx="-16" r="5" fill="${['#88b579','#e0a36a','#ab95c7'][i]}"/></g>`).join('')}
+   </g>
+  </svg>
+  <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 15v3"/></svg></span>
+ </div>`;
+}
+
+function previewOffer(language,state){
+ const c=gateCopy(language),pay=paymentCopy(language),access=accessCopy(language);
+ const [map,,plan]=offerCopy(language).chapters;
+ if(state==='checking')return `<p role="status">${esc(siteCopy(language).loading)}</p>`;
+ if(state==='pending'||state==='error')return `<div class="snapshot-offer"><p role="status">${esc(state==='pending'?pay.pending:pay.failed)}</p>
+  <button class="mh-secondary" data-action="retry-report">${esc(pay.check)}</button></div>`;
+ const subscribed=state==='subscription';
+ return `<section class="snapshot-offer report-teaser">
+  ${previewArtwork()}
+  <div><h2>${esc(c.inside)}</h2>
+  <ul><li>${esc(map[0])}</li><li>${esc(plan[0])}</li></ul>
+  <p>${esc(subscribed?c.subscription:access.caption)}</p>
+  <div class="snapshot-actions"><button class="mh-primary" data-action="full-report">${esc(subscribed?access.view:state==='test'?c.test+' · $0':pay.choose)} ${icon('arrow')}</button><button class="mh-secondary" data-action="print">${icon('print')}${esc(access.download)}</button></div>
+  </div></section>`;
+}
+
+export function summaryMarkup(report,language='en',snapshot=reportSnapshot(report.answers,language,{allowSkips:true}),state='locked'){
  const t=siteCopy(language),copy=accessCopy(language);
  const {counts}=snapshot;
  const items=[['support',t.strengths],['focus',t.growth],['varies',t.sometimes]];
@@ -86,26 +121,23 @@ export function summaryMarkup(report,language='en',snapshot=reportSnapshot(repor
  const date=new Intl.DateTimeFormat(language,{dateStyle:'long'}).format(new Date(report.createdAt));
  const story=summaryStory(snapshot,report.version,language);
  return `<section class="report-snapshot" data-free-summary>
-  <div class="snapshot-heading"><h1>${esc(copy.summary)}</h1><time>${esc(date)}</time></div>
-  ${story}
-  <details class="snapshot-totals" ${story?'':'open'}>
-   <summary>${esc(language==='en'?'Answers by group':language==='hi'?'समूह के अनुसार जवाब':t.history)} · ${number.format(counts.support+counts.focus+counts.varies)}</summary>
+  <div class="snapshot-heading"><span class="summary-tag">${esc(gateCopy(language).free)}</span><h1>${esc(copy.summary)}</h1><time>${esc(date)}</time></div>
+  <div class="snapshot-totals">
+   <strong>${esc(t.history)} · ${number.format(counts.support+counts.focus+counts.varies)}</strong>
    <div class="snapshot-bar" aria-hidden="true">${items.map(([key])=>`<i class="${key}" style="flex:${counts[key]}"></i>`).join('')}</div>
    <dl>${items.map(([key,label])=>`<div><dt>${mapKey(key)}${esc(label)}</dt><dd>${number.format(counts[key])}</dd></div>`).join('')}</dl>
-  </details>
-  <p class="snapshot-limit">${esc(narrative(language).limits)}</p>
-  <div class="snapshot-offer">
-   <p>${esc(language==='hi'?'पूरी रिपोर्ट में सभी छह पहलुओं के जवाब और उन्हें समझने के लिए सुझाव देखें।':language==='en'?'Explore all six areas in the full report, with your answers and more ideas to try.':copy.caption)}</p>
-   <div class="snapshot-actions"><button class="mh-primary" data-action="full-report">${esc(copy.view)} ${icon('arrow')}</button><button class="mh-secondary" data-action="print">${icon('print')}${esc(copy.download)}</button></div>
   </div>
+  ${story}
+  <p class="snapshot-limit">${esc(narrative(language).limits)}</p>
+  ${previewOffer(language,state)}
   <p id="mh-report-status" role="status"></p>
   <button class="mh-link" data-action="history">${esc(t.reports)}</button>
  </section>`;
 }
 
-export function mountSummary(root,report,language='en'){
+export function mountSummary(root,report,language='en',state='locked'){
  const snapshot=reportSnapshot(report.answers,language,{allowSkips:true});
- root.innerHTML=summaryMarkup(report,language,snapshot);
+ root.innerHTML=summaryMarkup(report,language,snapshot,state);
  const summary=root.querySelector('[data-free-summary]');
  fillAreaGuidance(summary,snapshot,language);
  const pages=summary.querySelectorAll('.snapshot-page');

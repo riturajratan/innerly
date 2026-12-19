@@ -81,3 +81,23 @@ test('comparison does not mix original and revised wording',()=>{
  const newer2={...newer,id:'revised_2'};
  assert.equal(comparisonData([original,newer,newer2]).rows.length,2);
 });
+
+test('listing only offers purchase for locked rows and never promotes a local access flag',async()=>{
+ const {languages}=await import('../dist/languages.mjs');
+ const {gateCopy}=await import('../dist/report-gate-copy.mjs');
+ const {accessCopy}=await import('../dist/report-access-copy.mjs');
+ for(const {code:locale} of languages){
+  const copy=gateCopy(locale);
+  for(const access of ['purchased','subscription','locked']){
+   const cloud={userId:'private',reports:[{...report('cloud_note'),access}]};
+   const html=accountHistoryMarkup({cloud,config:{paddle:{enabled:true}},locale});
+   assert.ok(html.includes('data-access="'+access+'"'),locale);
+   assert.equal(html.includes('data-buy-report='),access==='locked');
+   assert.ok(html.includes(access==='locked'?copy.buy:accessCopy(locale).view));
+   assert.doesNotMatch(html,/undefined|\$0/);
+  }
+ }
+ const html=accountHistoryMarkup({cloud:{userId:null,reports:[]},config:{paddle:{enabled:true}},localReports:[{...report('guest_note'),access:'purchased'}]});
+ assert.doesNotMatch(html,/data-access="purchased"/);
+ assert.match(html,/data-buy-report="guest_note"/);
+});

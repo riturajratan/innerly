@@ -218,3 +218,20 @@ html[data-site-theme] .mh-history .history-book .memory-page h2{font-size:clamp(
  #report-comparison .consolidated-comparison{padding:12px}
  #report-comparison .consolidated-compare-bar span{print-color-adjust:exact}
 }
+
+.mh-history .mh-saved-list article{flex-wrap:wrap;justify-content:space-between;gap:16px;padding:20px;border-radius:18px}
+.mh-history .mh-saved-copy{min-width:0;overflow-wrap:anywhere;align-items:flex-start}
+.mh-history .mh-saved-copy .report-badge{display:inline-flex;width:fit-content;max-width:100%;margin-top:6px;color:#67420c;font-size:14px;line-height:1.4;border-radius:12px;padding:5px 10px}
+.mh-history .mh-saved-copy .report-badge:not([data-access=locked]){color:#23543e;background:#e0f2e6}
+#app .mh-history .mh-saved-actions{display:flex;align-items:center;gap:9px;max-width:100%}
+#app .mh-history .mh-saved-actions .report-buy{background:#ffda81;color:#273c31;font:inherit;font-weight:700;font-size:16px;line-height:1.35;border:1px solid #e9be61;border-radius:12px;padding:11px 16px;min-height:46px}
+#app .mh-history .mh-saved-actions .report-buy:hover{background:#ffe6a8}
+#app .mh-history .mh-saved-actions button:focus-visible{outline:3px solid #6155a4;outline-offset:3px}
+@media(max-width:700px){
+ .mh-history .mh-saved-list article{align-items:stretch;flex-direction:column}
+ #app .mh-history .mh-saved-actions{width:100%;justify-content:flex-start}
+ #app .mh-history .mh-saved-actions :is(.mh-saved-open,.report-buy){flex:1 1 100%;min-height:46px}
+}
+
+#app .mh-saved-list article:has(.report-badge:not([data-access=locked])) .mh-saved-open{background:#175c4b;border-color:#175c4b;color:white}
+#app .mh-saved-list article:has(.report-badge:not([data-access=locked])) .mh-saved-open:hover{background:#104538}

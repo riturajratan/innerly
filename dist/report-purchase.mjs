@@ -1,3 +1,4 @@
+import {gateCopy} from './report-gate-copy.mjs';
 import {languageHref} from './site-copy.mjs';
 import {accessCopy} from './report-access-copy.mjs';
 import {offerCopy} from './report-offer-copy.mjs';
@@ -6,10 +7,10 @@ import {offerScenes} from './sprout-offer.mjs';
 const esc=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 // Checkout links contain no account, report identifier or answers.
-export function purchaseOptions(reportId,language='en',intent='view',createdAt,reference) {
+export function purchaseOptions(reportId,language='en',intent='view',createdAt,reference,reportTester=false) {
  const hi=language==='hi',en=language==='en',copy=accessCopy(language),offer=offerCopy(language);
  const date=createdAt&&!Number.isNaN(Date.parse(createdAt))?new Intl.DateTimeFormat(language,{dateStyle:'long',timeStyle:'short'}).format(new Date(createdAt)):null;
- const plans=[['report',copy.once,'$1'],['monthly',copy.monthly,'$2'],['yearly',copy.yearly,'$19']];
+ const plans=[['report',reportTester?gateCopy(language).test:copy.once,reportTester?'$0':'$1'],['monthly',copy.monthly,'$2'],['yearly',copy.yearly,'$19']];
  const title=intent==='pdf'?copy.download:en?'Where does your story go next?':hi?'आपकी कहानी में आगे क्या है?':copy.view;
  const scope=hi?'एक बार का भुगतान सिर्फ़ इसी रिपोर्ट के लिए है। पिछली रिपोर्ट के लिए उसे “मेरी रिपोर्ट” में खोलें।':en?'Pay once for this report only. For an earlier report, open it in My reports.':'';
  const number=new Intl.NumberFormat(language);
@@ -34,14 +35,14 @@ export function purchaseOptions(reportId,language='en',intent='view',createdAt,r
  <div class="report-plans">${plans.map(([plan,label,price],i)=>`<a data-plan="${plan}" href="/checkout?plan=${plan}">
   <span>${esc(label)}</span><bdi>${price}</bdi><small>${esc(i===0?offer.once:offer.all)}</small><i aria-hidden="true">→</i>
  </a>`).join('')}</div>
- <footer>${scope&&date?`<p>${esc(scope)}</p>`:''}<p>${esc(offer.terms)}</p>
+ <footer>${reportTester?`<p>${esc(gateCopy(language).verifyZero)}</p>`: ''}${scope&&date?`<p>${esc(scope)}</p>`:''}<p>${esc(offer.terms)}</p>
  <div><a href="${languageHref('/refund',language)}">${esc(offer.refund)}</a> · <a href="https://paddle.net/" target="_blank" rel="noopener noreferrer">${esc(offer.manage)}</a></div></footer>
  </section>`;
 }
 
 // Navigation hints only. Both the view and PDF endpoints recheck the receipt.
-export function rememberSelection(storage,reportId,intent,plan){
- storage.setItem('kym-selection',JSON.stringify({reportId,intent,plan,created:Date.now()}));
+export function rememberSelection(storage,reportId,intent,plan,testReport=false){
+ storage.setItem('kym-selection',JSON.stringify({reportId,intent,plan,created:Date.now(),...(testReport?{testReport:true}:{})}));
 }
 export function takeSelection(storage,plan){
  try{
@@ -69,7 +70,7 @@ export async function downloadAccess({api,config,report,free,paid,offer,save,una
   if(result.active===true){
    if(viewing){
     if(!result.html) return unavailable('Please reopen the report.');
-    return paid(result.html);
+    return paid(result.html,result.access);
    }
    return paid(mode=>api('/reports/'+id+'/print?mode='+encodeURIComponent(mode)));
   }

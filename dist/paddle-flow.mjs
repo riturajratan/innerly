@@ -1,3 +1,4 @@
+import {gateCopy} from './report-gate-copy.mjs';
 import {paymentCopy} from './payment-copy.mjs';
 import {accessCopy} from './report-access-copy.mjs';
 import {offerCopy} from './report-offer-copy.mjs';
@@ -65,6 +66,7 @@ export function checkoutSession({paddle,api,notify,wait=ms=>new Promise(resolve=
       reportId=input.reportId;
       try {
         const {items,customData,discountId}=await api('/billing/paddle/checkout','POST',input);
+        if(input.testReport===true&&!discountId)throw new Error('Private discount unavailable.');
         state='open';
         paddle.Checkout.open({items,customData,...(discountId ? {
           discountId,settings:{allowDiscountRemoval:false,showAddDiscounts:false}
@@ -151,13 +153,48 @@ export async function showCheckout(win,doc,config,liveToken,loadPaddle,language=
   };
   button.disabled=true;
   button.textContent=local?ui.loading:'Loading checkout…';
-  if (config.launchTest && !(await api('/me')).paddleLaunchTester) {
+  const account=route==='report'?await api('/me'):null;
+  const tester=account?.paddleLaunchTester===true;
+  const gate=gateCopy(language);
+  if (config.launchTest && !tester) {
     title.textContent='Checkout is coming soon';
     status.textContent='This account is still on the free preview.';
     button.remove();
     return;
   }
   const selection=takeSelection(win.sessionStorage,route);
+  function reopen(reportId,confirmed=false){
+    controls.replaceChildren();
+    if(!confirmed){
+      title.textContent=reportId?access.view:ui.reports;
+      status.textContent=t.confirmed;
+    }
+    back.textContent=ui.reports;
+    if(reportId){
+      try{
+        win.sessionStorage.setItem('kym-receipt-intent',selection?.intent||'view');
+        win.sessionStorage.setItem('kym-receipt-report',reportId);
+        back.textContent=selection?.intent==='pdf'?access.download:access.view;
+      }catch{}
+    }
+    back.href=languageHref('/?view=history',language);
+    back.className='primary-button';
+  }
+  const relevantReport=route==='report'?selection?.reportId:null;
+  const accessPath='/billing/paddle/access'+(relevantReport?'?report='+encodeURIComponent(relevantReport):'');
+  if((await api(accessPath)).active){
+    reopen(selection?.reportId);
+    return;
+  }
+  if(account?.reportTestPending||(selection?.testReport&&!tester)){
+    title.textContent=gate.test;
+    status.textContent=t.failed+' '+gate.verifyZero;
+    button.remove();
+    back.textContent=ui.reports;
+    back.href=languageHref('/?view=history',language);
+    return;
+  }
+  if(tester)title.textContent=gate.test+' · $0';
   let select, targetCard, requestedReport;
   if (route==='report') {
     let {reports,nextCursor}=await api('/reports');
@@ -177,11 +214,17 @@ export async function showCheckout(win,doc,config,liveToken,loadPaddle,language=
       for (const report of rows.sort((a,b)=>b.assessedAt.localeCompare(a.assessedAt))) {
         const option=doc.createElement('option');
         option.value=report.id;
+        option.disabled=['purchased','subscription'].includes(report.access);
         option.textContent=new Date(report.assessedAt).toLocaleString(language)+' · '+report.language.toUpperCase();
+        if(option.disabled)option.textContent+=' · '+gate[report.access];
         select.append(option);
       }
     }
     appendPage(reports);
+    if(!selection&&!nextCursor&&[...select.options].every(o=>o.disabled)){
+      reopen(null);
+      return;
+    }
     const requested=selection?.reportId;
     requestedReport=requested;
     if (requested) {
@@ -196,15 +239,16 @@ export async function showCheckout(win,doc,config,liveToken,loadPaddle,language=
         nextCursor=cursor;
       }
       select.value=requested;
+      if(select.selectedOptions[0]?.disabled){reopen(requested);return;}
     }
     else select.value='';
     targetCard=doc.createElement('div');
     targetCard.className='checkout-report-target';
     const targetHeading=doc.createElement('strong');
-    targetHeading.textContent=local?offer.selected:requested?'You are paying for this report':'Choose a report to unlock';
+    targetHeading.textContent=local||tester?offer.selected:requested?'You are paying for this report':'Choose a report to unlock';
     const targetDetails=doc.createElement('p');
     const targetNote=doc.createElement('small');
-    targetNote.textContent=local?t.one:'This one-time payment covers only the selected check-in. To buy an earlier report, open it from My reports.';
+    targetNote.textContent=tester?gate.verifyZero:local?t.one:'This one-time payment covers only the selected check-in. To buy an earlier report, open it from My reports.';
     targetCard.append(targetHeading,targetDetails,targetNote);
     function updateTarget(){
       targetDetails.textContent=select.selectedOptions[0]?.value?select.selectedOptions[0].textContent:local?offer.selected:'Select a saved check-in below.';
@@ -234,7 +278,7 @@ export async function showCheckout(win,doc,config,liveToken,loadPaddle,language=
     }
   }
   const paddle=await loadPaddle();
-  const action=config.launchTest?'Open $0 checkout':test?'Open test checkout':t.action;
+  const action=tester?gate.test+' · $0':test?'Open test checkout':t.action;
   const messages=local?{opening:ui.loading,open:t.open,declined:t.declined,closed:t.closed,checking:ui.loading,pending:t.pending,confirmed:t.confirmed,error:t.failed}:{
     opening:'Preparing checkout…',open:'Review your order in the Paddle window.',declined:'Payment declined. Try another card in Paddle.',
     closed:'Checkout closed. If you completed payment, check your reports before trying again.',checking:'Checking payment with our server…',
@@ -246,25 +290,11 @@ export async function showCheckout(win,doc,config,liveToken,loadPaddle,language=
     button.disabled=!['pending','closed','error'].includes(state);
     button.textContent=state==='pending'?t.check:action;
     if (select && !requestedReport) select.disabled=button.disabled || state==='pending';
-    if (state==='confirmed') {
-      controls.replaceChildren();
-      const reportId=select?.value||selection?.reportId;
-      const intent=selection?.intent||'view';
-      back.textContent=local?ui.reports:'View my reports';
-      if (reportId) {
-        try {
-          win.sessionStorage.setItem('kym-receipt-intent',intent);
-          win.sessionStorage.setItem('kym-receipt-report',reportId);
-          back.textContent=local?(intent==='pdf'?access.download:access.view):intent==='pdf'?'Open my PDF':'View full report';
-        } catch {}
-      }
-      back.href=languageHref('/?view=history',language);
-      back.className='primary-button';
-    }
+    if(state==='confirmed')reopen(select?.value||selection?.reportId,true);
   }});
   initialize(paddle,session.event);
-  status.textContent=config.launchTest?'One report, no subscription. The private discount is applied automatically. Continue only if Paddle shows $0.':local&&!test?(select?t.one:t.all)+' '+offer.terms:(test?'Test cards only. ':'')+(select?'Choose a saved report for this one-time payment.':'Includes all saved reports and PDFs. Renews '+route+' until you cancel through the link in your Paddle receipt.')+' Applicable taxes appear in checkout.';
+  status.textContent=tester?access.once+' · '+offer.once:local&&!test?(select?t.one:t.all)+' '+offer.terms:(test?'Test cards only. ':'')+(select?'Choose a saved report for this one-time payment.':'Includes all saved reports and PDFs. Renews '+route+' until you cancel through the link in your Paddle receipt.')+' Applicable taxes appear in checkout.';
   button.textContent=action;
   button.disabled=!!select&&!select.value;
-  button.onclick=()=>{if(select&&!select.value)return;return session.open(select?{plan:route,reportId:select.value}:{plan:route});};
+  button.onclick=()=>{if(select&&!select.value)return;return session.open(select?{plan:route,reportId:select.value,...(tester?{testReport:true}:{})}:{plan:route});};
 }

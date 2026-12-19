@@ -10,7 +10,7 @@ import { authenticate, HttpError, fail, jsonBody, objectFields, id, seconds, enc
 import { publicPlans, billingReady, billingStatus, requireSubscription, razorpay, createSubscription, refreshSubscription, cancelSubscription, webhook } from './billing.mjs';
 import { signupWebhook } from './signup-notifications.mjs';
 import { paidReport, reportView } from './paid-report.mjs';
-import { paddleCheckout, paddleWebhook, paddleAccess, paddleConfig } from './paddle.mjs';
+import { paddleCheckout, paddleWebhook, paddleAccess, paddleConfig, reportAccessPage, reportTestDiscount, privateReportTester } from './paddle.mjs';
 import { incrementCheckinTotal, readCheckinTotals, recordCheckinPresence, readPublicCheckinStats, clearInactiveCheckins } from './checkin-metrics.mjs';
 
 const languages = new Set(['en','hi','zh','es','fr','ar','bn','pt','ru','ur','id','de','ja','mr','te','tr','ta','vi','ko','it']);
@@ -142,7 +142,7 @@ export function createApp({ authenticateUser = authenticate, fetcher = fetch, no
         } else if (path.startsWith('/api/billing/')) await rateLimit(env.DB, `billing:${userId}`, timestamp, 6);
         await env.DB.prepare('INSERT OR IGNORE INTO users(id,created_at) VALUES (?,?)').bind(userId, timestamp).run();
         if(path==='/api/draft'&&['GET','PUT','DELETE'].includes(request.method))return json(await draftRequest(request,env,userId,timestamp));
-        if (path === '/api/me' && request.method === 'GET') return json({ userId, ...(env.PADDLE_LAUNCH_TEST_ONLY==='true' && env.PADDLE_LAUNCH_USER_ID===userId ? {paddleLaunchTester:true}:{}), feedbackAdmin:isFeedbackAdmin(env,userId), billing: await billingStatus(env.DB, userId, timestamp) });
+        if (path === '/api/me' && request.method === 'GET') return json({ userId, ...(reportTestDiscount(env,userId) ? {paddleLaunchTester:true}:privateReportTester(env,userId)?{reportTestPending:true}:{}), feedbackAdmin:isFeedbackAdmin(env,userId), billing: await billingStatus(env.DB, userId, timestamp) });
         if (path === '/api/billing/paddle/checkout' && request.method === 'POST') {
           return json(await paddleCheckout(env, userId, await jsonBody(request), timestamp), 201);
         }
@@ -192,7 +192,7 @@ export function createApp({ authenticateUser = authenticate, fetcher = fetch, no
             id: row.id, clientId: row.client_id, version: row.version, language: row.language, createdAt: row.assessed_at,
             answers: await decryptReport(row.responses_ciphertext, env, `${userId}:${row.id}:${row.version}`),
           })));
-          return json({ reports, nextCursor: rows.results.length > 25 ? rows.results[24].id : null });
+          return json({ ...await reportAccessPage(env,userId,reports,timestamp), ...(reportTestDiscount(env,userId)?{reportTester:true}:{}), nextCursor: rows.results.length > 25 ? rows.results[24].id : null });
         }
         if (path === '/api/reports' && request.method === 'GET') {
           const url = new URL(request.url);
@@ -200,7 +200,7 @@ export function createApp({ authenticateUser = authenticate, fetcher = fetch, no
           if (cursor && !id(cursor)) fail(400, 'invalid_cursor');
           const rows = await env.DB.prepare(`SELECT id, version, language, assessed_at AS assessedAt, created_at AS createdAt
             FROM assessments WHERE user_id = ? AND (? = '' OR id < ?) ORDER BY id DESC LIMIT 51`).bind(userId, cursor, cursor).all();
-          return json({ reports: rows.results.slice(0,50), nextCursor: rows.results.length > 50 ? rows.results[49].id : null });
+          return json({ ...await reportAccessPage(env,userId,rows.results.slice(0,50),timestamp), nextCursor: rows.results.length > 50 ? rows.results[49].id : null });
         }
         const view = path.match(/^\/api\/reports\/([A-Za-z0-9_-]{8,100})\/view$/);
         if (view && request.method === 'GET') {

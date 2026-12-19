@@ -334,3 +334,95 @@ for (const currency of ['USD','INR']) {
     assert.equal((await access(env)).active,false);
   });
 }
+
+const listPage=async(env,path='history',user)=> (await app.fetch(request('/api/reports'+(path?'/'+path:''),'GET',undefined,user),env)).json();
+test('the report list follows the same grants as view and print, preserving a purchase after cancellation',async()=>{
+ const env=envForTest(),id=await save(env),other=await save(env);
+ const statuses=async()=>Object.fromEntries((await listPage(env)).reports.map(r=>[r.id,r.access]));
+ assert.deepEqual(await statuses(),{[id]:'locked',[other]:'locked'});
+ const one=paid(await (await post(env,{plan:'report',reportId:id})).json());
+ await send(env,one);
+ assert.deepEqual(await statuses(),{[id]:'purchased',[other]:'locked'});
+ const meta=await listPage(env,'');
+ assert.equal(meta.reports.find(r=>r.id===id).access,'purchased');
+ assert.doesNotMatch(JSON.stringify(meta),/answers|transaction_id|checkout_id|html/);
+ const monthly=paid(await (await post(env,{plan:'monthly'})).json(),'month');
+ await send(env,event('subscription.created',{id:monthly.data.subscription_id,status:'active'},-3));
+ await send(env,monthly);
+ assert.deepEqual(await statuses(),{[id]:'purchased',[other]:'subscription'});
+ assert.equal((await listPage(env)).subscription,true);
+ assert.deepEqual((await listPage(env,'history','user_Bob')).reports,[]);
+ await send(env,event('subscription.canceled',{id:monthly.data.subscription_id,status:'canceled'}));
+ assert.deepEqual(await statuses(),{[id]:'purchased',[other]:'locked'});
+ await send(env,event('adjustment.created',{transaction_id:one.data.id,action:'refund',type:'full',status:'approved'}));
+ assert.deepEqual(await statuses(),{[id]:'locked',[other]:'locked'});
+});
+
+test('owner-only report test coexists with public checkout, binds the order and requires a signed matching zero receipt',async()=>{
+ const env=envForTest(),id=await save(env),other=await save(env);
+ const otherId=(await (await app.fetch(request('/api/reports','POST',{
+  clientId:crypto.randomUUID(),version:'innerly-workbook-v2',language:'en',answers:Array(36).fill(1),
+  assessedAt:iso(-240),consent:CONSENT_VERSION},'user_Bob'),env)).json()).id;
+ const body={plan:'report',reportId:id,testReport:true};
+ const oldOrder=await (await post(env,{plan:'report',reportId:id})).json();
+ assert.equal((await post(env,body)).status,403);
+ Object.assign(env,{PADDLE_REPORT_TEST_ENABLED:'true',PADDLE_REPORT_TEST_USER_ID:'user_Alice',PADDLE_REPORT_TEST_DISCOUNT_ID:key('dsc')});
+ const config=await (await app.fetch(request('/api/config'),env)).json();
+ assert.deepEqual(config.paddle,{enabled:true,environment:'live',origin:env.APP_ORIGIN});
+ assert.equal((await listPage(env)).reportTester,true);
+ assert.equal((await listPage(env,'history','user_Bob')).reportTester,undefined);
+ assert.equal((await post(env,{...body,reportId:otherId})).status,404);
+ assert.equal((await post(env,{...body,reportId:otherId},'user_Bob')).status,403);
+ const publicOrder=await (await post(env,{plan:'report',reportId:otherId},'user_Bob')).json();
+ assert.equal(publicOrder.discountId,undefined);
+ const order=await (await post(env,body)).json();
+ assert.equal(order.discountId,env.PADDLE_REPORT_TEST_DISCOUNT_ID);
+ assert.deepEqual(Object.keys(order.customData),['checkout_id']);
+ const zero=o=>{
+  const message=paid(o);
+  message.data.payments=[];message.data.discount_id=order.discountId;
+  message.data.details.totals={grand_total:'0',total:'0',discount:'100',subtotal:'100',credit:'0'};
+  return message;
+ };
+ await send(env,zero(oldOrder));await send(env,zero(publicOrder));
+ const msg=zero(order);
+ await send(env,msg,{secret:'wrong'});
+ for(const change of [d=>d.discount_id=key('dsc'),d=>d.details.totals.credit='1',d=>d.details.totals.total='5',d=>d.payments=[{status:'captured',amount:'1'}]]){
+  const changed=structuredClone(msg);change(changed.data);await send(env,changed);
+ }
+ assert.equal((await access(env,id)).active,false);
+ assert.equal((await access(env,otherId,'user_Bob')).active,false);
+ await send(env,msg);await send(env,msg);
+ env.PADDLE_REPORT_TEST_ENABLED='false';
+ assert.equal((await post(env,{...body,reportId:other})).status,403);
+ assert.equal((await access(env,id)).active,true);
+ assert.equal((await access(env,other)).active,false);
+ assert.equal((await printReport(env,id)).status,200);
+ for(let i=0;i<2;i++){
+  const view=await (await app.fetch(request('/api/reports/'+id+'/view'),env)).json();
+  assert.equal(view.active,true);assert.match(view.html,/data-consolidated-report/);
+ }
+ assert.equal((await post(env,{plan:'report',reportId:id})).status,409);
+ await send(env,event('adjustment.created',{transaction_id:msg.data.id,action:'refund',type:'full',status:'approved'}));
+ assert.equal((await access(env,id)).active,false);
+});
+
+test('private report testing refuses client discounts, subscriptions and silent price changes',async()=>{
+ const env={...envForTest(),PADDLE_REPORT_TEST_ENABLED:'true',PADDLE_REPORT_TEST_USER_ID:'user_Alice',PADDLE_REPORT_TEST_DISCOUNT_ID:key('dsc')};
+ const id=await save(env),body={plan:'report',reportId:id,testReport:true};
+ assert.equal((await post(env,{...body,discountId:env.PADDLE_REPORT_TEST_DISCOUNT_ID})).status,400);
+ assert.equal((await post(env,{plan:'monthly',testReport:true})).status,403);
+ assert.equal((await post(env,{plan:'report',reportId:id})).status,409);
+});
+
+test('the selected tester cannot accidentally start a paid one-report order without the discount binding', async()=>{
+ const env={...envForTest(),PADDLE_REPORT_TEST_ENABLED:'true',PADDLE_REPORT_TEST_USER_ID:'user_Alice'};
+ const reportId=await save(env);
+ const me=async user=>(await app.fetch(request('/api/me','GET',undefined,user),env)).json();
+ assert.equal((await me('user_Alice')).reportTestPending,true);
+ assert.equal((await me('user_Bob')).reportTestPending,undefined);
+ assert.equal((await post(env,{plan:'report',reportId})).status,503);
+ assert.equal((await post(env,{plan:'report',reportId,testReport:true})).status,503);
+ assert.equal(env.DB.sqlite.prepare('SELECT COUNT(*) AS n FROM paddle_checkouts').get().n,0);
+ assert.equal((await post(env,{plan:'monthly'})).status,201);
+});

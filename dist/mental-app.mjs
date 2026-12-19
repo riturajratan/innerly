@@ -67,7 +67,7 @@ let resolvingRoute=false,routeGeneration=0,pendingReportId=null;
 const reportExporter=createReportExporter({getRoot:()=>view==='report'&&!reportDemo&&!usesLocalizedView(language)?app:null,getLanguage:()=>displayLanguage(language)});
 let reportSelection={dimension:'dimension-1',question:0};
 let previewSelection={};
-let fullView=null;
+let fullView=null,accessProbe=null;
 let draftEnabled=false,draftSynced=false;
 let initialDraft=null;
 if(!reportDemo)try{saved=[...readWorkbookReports(localStorage.getItem(INNERLY_V1_STORAGE)),...readReflectionReports(localStorage.getItem(REFLECTION60_STORAGE)),...readSavedCheckins(localStorage.getItem(MENTAL_STORAGE))];const draft=readDraft(localStorage.getItem(DRAFT_STORAGE));if(draft){initialDraft=draft;answers=draft.answers;draftEnabled=true;draftSynced=true;}}catch{}
@@ -76,7 +76,15 @@ let questionnaireVersion=initialDraft?.version||CURRENT_WORKBOOK_VERSION;
 const auth=createClerkAuth({publishableKey:reportDemo?'':clerkPublishableKey,window,document,getLanguage:()=>language,onChange:updateAuthHeader});
 let cloudConfig=null,historySource='account',comparisonSelection={},cloudStatus='',cloudSaving=false;
 const cloudApi=createCloudApi({getToken:()=>auth.getToken(),getUserId:()=>auth.state.user?.id||null});
-const accountReports=createAccountReportStore({api:cloudApi,onChange:()=>{queueMicrotask(()=>{if(view==='history')render(false);else if(view==='report')renderCloudBanner();});}});
+const accountReports=createAccountReportStore({api:cloudApi,onChange:()=>queueMicrotask(()=>{
+ if(view==='history')return render(false);
+ if(view!=='report')return;
+ const cloud=accountReports.state;
+ const match=matchingAccountCopy(report,cloud);
+ if(match){report=match;return render(false);}
+ if(cloud.loaded&&((!report?.cloudId&&cloud.subscription)||(accessProbe?.state==='locked'&&cloud.reportTester)))return render(false);
+ renderCloudBanner();
+})});
 const cloudConfiguration=reportDemo?Promise.resolve(null):fetch('/api/config',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(value=>{cloudConfig=value;if(view==='history')render(false);else if(view==='report')renderCloudBanner();return value;}).catch(()=>null);
 let syncStatus='';
 const checkinSync=createCheckinSync({api:cloudApi,storage:localStorage,
@@ -117,7 +125,47 @@ function newTest(){
  fresh();
 }
 
-function render(focus=true){
+function matchingAccountCopy(local,cloud){
+ if(!local||local.cloudId||!cloud.userId||!isWorkbookVersion(local.version))return null;
+ return cloud.reports.find(r=>r.clientId===local.id&&r.version===local.version&&r.createdAt===local.createdAt&&
+  r.language===local.language&&r.answers.every((value,i)=>value===local.answers[i]));
+}
+
+// Navigation, a list badge or a checkout return can request a fresh check, never
+// authorize HTML. Discard late responses after account, language or route changes.
+async function checkSavedView(probe){
+ const {target,owner,locale,intent}=probe;
+ const current=()=>probe===accessProbe&&view==='report'&&report===target&&owner===auth.state.user?.id&&locale===language;
+ let result;
+ try{
+  const path='/reports/'+encodeURIComponent(target.cloudId)+'/view?lang='+encodeURIComponent(locale);
+  [result]=await Promise.all([cloudApi(path),loadExtendedCopy(locale)]);
+ }catch{}
+ if(!current())return;
+ if(result?.active===true&&typeof result.html==='string'&&result.html){
+  accountReports.setAccess(target.cloudId,result.access);
+  fullView={target,owner,locale,html:result.html};
+  render();
+  if(intent==='pdf')await requestReport(null,'pdf');
+  return;
+ }
+ if(result?.active===false){
+  accountReports.setAccess(target.cloudId,'locked');
+  probe.state=intent==='return'||intent==='pdf'?'pending':'locked';
+ }else probe.state='error';
+ render(false);
+ if(intent==='buy'&&probe.state==='locked')choosePlan(target,'view',owner,app.querySelector('[data-action="full-report"]'));
+}
+
+function openSaved(target,intent='view'){
+ cancelRouteRestore();
+ cloudStatus='';report=target;view='report';reportView='snapshot';reportSelection={dimension:'dimension-1',question:0};
+ accessProbe=null;fullView=null;
+ render(true,intent);
+ if(!target.cloudId&&intent==='buy')requestReport(app.querySelector('[data-action="full-report"]'),'view');
+}
+
+function render(focus=true,intent='view'){
  if(!reportDemo&&!resolvingRoute&&!pendingReportId){
   const path=appRoutePath(view,report);
   if(path&&location.pathname!==path){
@@ -148,7 +196,16 @@ function render(focus=true){
  if(view==='quiz'){app.innerHTML=quizMarkup(answers,language,draftSynced,questionnaireVersion);draftStatus();const first=resumeQuestion(answers)??0;if(completedCount(answers)===0)showChapter(0,false);else setActiveQuestion(first);}
  if(view!=='report'||fullView?.target!==report||fullView?.owner!==auth.state.user?.id||fullView?.locale!==language)fullView=null;
  const locked=view==='report'&&!reportDemo&&isWorkbookVersion(report?.version)&&!fullView;
- if(locked)mountSummary(app,report,language);
+ if(!locked||accessProbe?.target!==report||accessProbe?.owner!==auth.state.user?.id||accessProbe?.locale!==language)accessProbe=null;
+ if(locked){
+  if(report.cloudId&&!accessProbe){
+   accessProbe={target:report,owner:auth.state.user?.id,locale:language,state:'checking',intent};
+   checkSavedView(accessProbe);
+  }
+  const cloud=accountReports.state;
+  const state=accessProbe?.state||(cloud.subscription?'subscription':'locked');
+  mountSummary(app,report,language,state==='locked'&&cloud.reportTester?'test':state);
+ }
  else if(view==='report'){
   app.innerHTML=showLocalizedReport?localizedReportMarkup(report,language,{content:fullView?.html,saved:!!report.cloudId||saved.some(row=>row.id===report.id)}):showPersonalReport?personalReportMarkup(report,reportHistory(),displayLanguage(language),fullView?.html):reportDemo?sampleReportMarkup({report,history:saved,language,preset:samplePreset,view:reportView,selection:reportSelection}):reportMarkup(report,reportHistory(),language,reportView,{...reportSelection,unlocked:!!fullView,preview:previewSelection});
   if(showLocalizedReport||reportDemo)fillLocalizedGuidance(app.querySelector('.six-report'),report,language);
@@ -294,7 +351,7 @@ function openReportPDF(button){return requestReport(button,'pdf');}
 
 function choosePlan(target,intent,owner,trigger){
  const reference=app.querySelector('[data-free-summary] [data-glimpse-source]')?.dataset;
- showDialog(purchaseOptions(target.cloudId,language,intent,target.createdAt,reference));
+ showDialog(purchaseOptions(target.cloudId,language,intent,target.createdAt,reference,accountReports.state.reportTester));
  // The initiating control was disabled while access was being checked.
  if(trigger){
   lastFocus=trigger;
@@ -302,7 +359,9 @@ function choosePlan(target,intent,owner,trigger){
    if(!dialog.open&&trigger.isConnected)trigger.focus({preventScroll:true});
   },{once:true});
  }
- bindOffer(dialog.querySelector('.report-offer'));
+ const offer=dialog.querySelector('.report-offer');
+ dialog.addEventListener('close',()=>{if(!dialog.open&&offer.isConnected)offer.remove();},{once:true});
+ bindOffer(offer);
  for(const link of dialog.querySelectorAll('[data-plan]'))link.onclick=async event=>{
   event.preventDefault();
   const plan=link.dataset.plan;
@@ -333,11 +392,11 @@ async function requestReport(button,intent,plan=null){
  try{
   const config=await cloudConfiguration;
   if(!current())return;
-  const production=location.origin==='https://knowyourmind.ai';
-  await downloadAccess({api:cloudApi,config,report:target,intent,language:locale,free,unavailable,production,
-   paid:content=>{
+  // Require receipts for personal workbooks on every host, including previews.
+  await downloadAccess({api:cloudApi,config,report:target,intent,language:locale,free,unavailable,production:true,
+   paid:(content,access)=>{
     if(!current())return;
-    if(intent==='view'){fullView={target,owner,locale,html:content};render();return;}
+    if(intent==='view'){accountReports.setAccess(target.cloudId,access);fullView={target,owner,locale,html:content};render();return;}
     reportExporter.open(button,async mode=>{
      if(!current())throw new Error('Please reopen the report.');
      const result=await content(mode);
@@ -365,8 +424,9 @@ async function requestReport(button,intent,plan=null){
    },
    offer:()=>{
     if(!current())return;
+    accountReports.setAccess(target.cloudId,'locked');
     if(!plan)return choosePlan(target,intent,owner,button);
-    try{rememberSelection(sessionStorage,target.cloudId,intent,plan);}
+    try{rememberSelection(sessionStorage,target.cloudId,intent,plan,plan==='report'&&accountReports.state.reportTester);}
     catch{return unavailable('Enable session storage to continue with this report.');}
     try{localStorage.setItem(LANGUAGE_STORAGE,locale);}catch{}
     location.assign('/checkout?plan='+plan);
@@ -395,7 +455,7 @@ async function saveAccountReport(target){
  if(cloudSaving)throw new Error('A report is still saving. Please wait for it to finish.');const owner=accountReports.state.userId;
  cloudSaving=true;cloudStatus='Saving your report to your account…';if(view==='history')render(false);else renderCloudBanner();
  try{const savedReport=await accountReports.save(target,cloudConfig.consentVersion);if(!savedReport||owner!==accountReports.state.userId)return;
-  cloudStatus='Saved to your account.';if(report===target)report=savedReport;
+  cloudStatus='Saved to your account.';if(report===target)report=savedReport;else accountReports.load();
  }catch(error){if(owner===accountReports.state.userId)cloudStatus=error.message+' You can retry saving this report.';}
  finally{if(owner===accountReports.state.userId){cloudSaving=false;if(view==='report')render(false);else if(view==='history')render(false);}}
 }
@@ -411,7 +471,7 @@ async function handleCloudAction(button){
  if(action==='refresh'||action==='more'){await accountReports.load(action==='more');return;}
  if(action==='autosave')return;
  if(button.dataset.cloudSave){const target=button.dataset.cloudSave==='current'?report:saved.find(r=>r.id===button.dataset.cloudSave);if(target)await cloudConsent(target);return;}
- if(button.dataset.cloudOpen){const target=accountReports.state.reports.find(r=>r.id===button.dataset.cloudOpen);if(target){report=target;cloudStatus='';view='report';render();await requestReport(null,'view');}return;}
+ if(button.dataset.cloudOpen){const target=accountReports.state.reports.find(r=>r.id===button.dataset.cloudOpen);if(target)openSaved(target);return;}
  if(button.dataset.cloudDelete){const target=accountReports.state.reports.find(r=>r.id===button.dataset.cloudDelete),owner=accountReports.state.userId;if(!target)return;
   const ui=siteCopy(language);
   showDialog(language!=='en'?`<h2>${esc(ui.remove)}</h2><p>${esc(paymentCopy(language).remove)}</p><p id="cloud-delete-error" role="alert"></p><button class="mh-primary" id="cloud-delete-confirm">${esc(ui.remove)}</button>`:`<h2>Delete this account report?</h2><p>This permanently removes this report from your account. A separate copy saved in this browser or downloaded as a PDF stays available until you delete it.</p><p id="cloud-delete-error" role="alert"></p><button class="mh-primary" id="cloud-delete-confirm">Delete account report</button>`);
@@ -428,7 +488,7 @@ function updateAuthHeader(state){
  if(!reportDemo&&typeof accountReports!=='undefined'){
   const previous=accountReports.state.userId,next=state.status==='signed-in'?state.user?.id:null;
   if(previous!==next){
-   fullView=null;
+   fullView=null;accessProbe=null;
    if(next)queueMicrotask(resumePlanAfterSignIn);
    dialog.querySelector('#mh-account-admin')?.remove();
    answers=Array(QUESTION_TOTAL).fill(null);draftEnabled=false;draftSynced=false;
@@ -557,7 +617,13 @@ app.addEventListener('click',e=>{
  if(button.dataset.reportView){reportView=button.dataset.reportView;const y=window.scrollY;render(false);app.querySelector(`[data-report-view="${reportView}"]`).focus({preventScroll:true});window.scrollTo({top:y,behavior:'instant'});return;}
  if(button.dataset.screenDetail){for(const b of app.querySelectorAll('[data-screen-detail]'))b.setAttribute('aria-pressed',String(b===button));app.querySelector('#mh-score-reading').innerHTML=screeningDetail(report,button.dataset.screenDetail,displayLanguage(language));return;}
  if(button.dataset.historyPoint){const r=button.dataset.historyPoint===report.id?report:saved.find(r=>r.id===button.dataset.historyPoint);if(r){showDialog(`<h2>${say(language,'A check-in snapshot','परीक्षण की झलक')}</h2><p>${new Date(r.createdAt).toLocaleDateString(language)} · PHQ-4 ${r.scores.total}/12</p>${screenBars(r.scores,displayLanguage(language))}<p>${say(language,'This describes that two-week period, not a prediction.','यह उस दो-सप्ताह की अवधि के बारे में है, आगे का अनुमान नहीं।')}</p>`);}return;}
- if(button.dataset.open){cloudStatus='';report=saved.find(r=>r.id===button.dataset.open);if(report){view='report';reportView='snapshot';reportSelection={dimension:'dimension-1',question:0};render();if(isWorkbookVersion(report.version))requestReport(null,'view');}return;}
+ if(button.dataset.buyReport||button.dataset.open){
+  const source=button.dataset.source==='cloud'?accountReports.state.reports:saved;
+  const target=source.find(r=>r.id===(button.dataset.buyReport||button.dataset.open));
+  if(target)openSaved(matchingAccountCopy(target,accountReports.state)||target,button.dataset.buyReport?'buy':'view');
+  return;
+ }
+ if(button.dataset.action==='retry-report'&&accessProbe){openSaved(report,accessProbe.intent);return;}
  if(button.dataset.delete){const id=button.dataset.delete;showDialog(`<h2>${(language==='en'?'Delete this saved check-in?':siteCopy(language).remove)}</h2><p>${(language==='en'?'This removes its answers and report from this browser. Downloaded copies are not affected.':draftCopy(language).remove)}</p><button class="mh-primary" id="mh-delete-confirm">${(language==='en'?'Delete this check-in':siteCopy(language).remove)}</button>`);dialog.querySelector('#mh-delete-confirm').onclick=()=>{try{const key=reportStorage(saved.find(r=>r.id===id));updateSavedReports(key,removeLocalReport(localStorage,key,id));if(report?.id===id){report=null;answers=Array(QUESTION_TOTAL).fill(null);draftEnabled=false;draftSynced=false;}view='history';closeDialog();render();}catch{dialog.querySelector('p').textContent=(language==='en'?'Deletion failed. Please try again.':paymentCopy(language).failed);}};return;}
  switch(button.dataset.action){case'dimension-overview':{const target=app.querySelector(`[data-infographic][data-workbook-dimension="${reportSelection.dimension}"]`);target?.focus({preventScroll:true});target?.scrollIntoView({behavior:motion(),block:'center'});break;}case'full-report':case'report-offer':case'unlock-preview':requestReport(button,'view');break;case'begin':begin();break;case'new-test':newTest();break;case'history':goHistory();break;case'home':view='home';render();break;case'resume':resume();break;case'break':takeBreak();break;case'chapter-continue':goToQuestion(activeChapter*6,'instant');break;case'previous-question':cancelGuide();goToQuestion(Math.max(0,activeQuizQuestion-1),'instant');break;case'next-question':cancelGuide();nextQuizQuestion(activeQuizQuestion);break;case'discard':discardDraft();break;case'review':reviewAnswers();break;case'unanswered':cancelGuide();goToQuestion(resumeQuestion(answers),'instant');break;case'finish':finish();break;case'preview':{const p=app.querySelector('#mh-report-preview');p.tabIndex=-1;p.focus({preventScroll:true});p.scrollIntoView({behavior:motion(),block:'start'});break;}case'save':saveReport();break;case'share-report':{
   const l=language;
@@ -573,8 +639,7 @@ async function openPurchasedReport(id,intent){
  if(!owner||view!=='history')return;
  const row=await cloudApi('/reports/'+encodeURIComponent(id));
  if(owner!==auth.state.user?.id||view!=='history'||row.id!==id)return;
- report={...row,cloudId:id};view='report';render();
- await requestReport(null,intent==='view'?'view':'pdf');
+ openSaved({...row,cloudId:id},intent==='pdf'?'pdf':'return');
 }
 function goHome(){cancelRouteRestore();if(reportDemo){const next=new URL('./',location.href);next.searchParams.set('lang',language);location.assign(next.href);return;}view='home';render();}
 document.querySelector('#mh-home').onclick=goHome;document.querySelector('.mh-brand').onclick=e=>{e.preventDefault();goHome();};document.querySelector('#mh-history').onclick=goHistory;
@@ -648,7 +713,7 @@ async function restoreAppRoute(){
   if(accountReports.state.userId&&!accountReports.state.loaded)accountReports.load();
  }else{
   const local=saved.find(r=>r.id===route.reportId||r.cloudId===route.reportId);
-  if(local){pendingReportId=null;report=local;view='report';render();}
+  if(local){pendingReportId=null;report=matchingAccountCopy(local,accountReports.state)||local;view='report';render();}
   else{
    report=null;view='history';cloudStatus='Opening your report…';render();
    try{
